@@ -1,4 +1,4 @@
-html_content = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -91,7 +91,7 @@ html_content = """<!DOCTYPE html>
             เปลี่ยนกะ/สาขา & สลับวันหยุด
           </button>
           <button onclick="switchTab('leave')" id="tabLeave" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
-            ยื่นใบลา & Memo
+            ยื่นใบลา
           </button>
           <button onclick="switchTab('kpi')" id="tabKpi" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
             ประเมิน KPI
@@ -228,7 +228,7 @@ html_content = """<!DOCTYPE html>
               ข้อมูลการจ้างงาน & ประวัติ
             </button>
             <button type="button" onclick="setDossierSubTab('leave_entitlement')" id="dTab_leave_entitlement" class="py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800">
-              ข้อมูลสิทธิ์การลาและผู้อนุมัติ
+              สิทธิ์การลา & รายงานประจำเดือน
             </button>
             <button type="button" onclick="setDossierSubTab('salary_history')" id="dTab_salary_history" class="py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800">
               ประวัติปรับเงินเดือน
@@ -426,96 +426,104 @@ html_content = """<!DOCTYPE html>
         </div>
       </section>
 
-      <!-- ==================== หน้า 5: ยื่นใบลา & สร้าง Memo ส่ง LINE ==================== -->
+      <!-- ==================== หน้า 5: ยื่นใบลา & ประเภทการลา ==================== -->
       <section id="viewLeave" class="hidden space-y-4">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <form id="leaveForm" class="lg:col-span-2 bg-white rounded-2xl shadow-sm p-4 space-y-4 border border-slate-200">
+        <form id="leaveForm" class="bg-white rounded-2xl shadow-sm p-5 space-y-4 border border-slate-200 max-w-4xl mx-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h2 class="font-bold text-lg text-slate-900">ยื่นใบลา / ขอใช้วันหยุด H13-H18 / สร้าง Memo ส่งอนุมัติ</h2>
-              <p class="text-xs text-slate-500">ตรวจสอบยอดวันหยุดคงเหลือได้ที่เมนู <b>ประวัติพนักงาน &rarr; ข้อมูลสิทธิ์การลาและผู้อนุมัติ</b></p>
+              <h2 class="font-bold text-lg text-slate-900">ยื่นใบลา / ขอใช้สิทธิ์วันหยุด</h2>
+              <p class="text-xs text-slate-500">ตรวจสอบยอดสิทธิ์คงเหลือและลงนามรับทราบรายงานประจำเดือนได้ที่เมนู <b>ประวัติพนักงาน &rarr; ข้อมูลสิทธิ์การลาและรายงานประจำเดือน</b></p>
             </div>
+            <span id="leaveQuotaQuickBadge" class="px-3 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200 text-xs font-bold">-</span>
+          </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold mb-1">ผู้ขอลา</label>
-                <input type="text" id="leaveEmpDisplay" disabled class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50 font-semibold" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1">ประเภทการลา / สิทธิ์ที่ขอใช้ *</label>
-                <select id="leaveTypeSelect" onchange="updateLeaveMemoPreview()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-                  <option value="sick">ลาป่วย (Sick Leave)</option>
-                  <option value="personal">ลากิจ (Personal Leave)</option>
-                  <option value="annual">ลาพักร้อน (Annual Leave)</option>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">ผู้ขอลา</label>
+              <input type="text" id="leaveEmpDisplay" disabled class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50 font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">ประเภทการลา / สิทธิ์ที่ขอใช้ *</label>
+              <select id="leaveTypeSelect" onchange="onLeaveTypeChange()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+                <optgroup label="ประเภทการลาหลัก & วันหยุด H">
                   <option value="h_day">วันหยุด H (H18 พนักงานเก่า / H13 พนักงานใหม่)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-xs font-semibold mb-1">วันที่เริ่มลา *</label>
-                <input type="date" id="leaveStartDate" onchange="calculateLeaveDays(); updateLeaveMemoPreview();" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1">วันที่สิ้นสุด *</label>
-                <input type="date" id="leaveEndDate" onchange="calculateLeaveDays(); updateLeaveMemoPreview();" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1">จำนวนวันลา (วัน)</label>
-                <input type="number" step="0.5" min="0.5" id="leaveDaysInput" value="1" oninput="toggleMemoRequired(); updateLeaveMemoPreview();" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50" />
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold mb-1">รายละเอียดเหตุผล / ผู้รับผิดชอบงานแทน *</label>
-              <input type="text" id="leaveReasonInput" oninput="updateLeaveMemoPreview()" required placeholder="เช่น ลาไปพบแพทย์ / ฝากคุณก้อยดูแลเคสลูกค้าแทน" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-            </div>
-
-            <div id="memoBox" class="rounded-xl p-3 border border-slate-200 bg-slate-50 space-y-2">
-              <div class="flex items-center justify-between">
-                <label id="memoLabel" class="text-xs font-semibold text-slate-800">แนบไฟล์เอกสาร / ใบรับรองแพทย์ / MEMO (ถ้ามี)</label>
-                <span id="memoBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold">ไม่บังคับ</span>
-              </div>
-              <input type="file" id="memoFileInput" accept="image/*,.pdf" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
-            </div>
-
-            <button type="submit" id="submitLeaveBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow">
-              บันทึกใบลาเข้าระบบ & ส่งอนุมัติ
-            </button>
-            <p id="leaveMsg" class="text-xs text-center font-semibold"></p>
-          </form>
-
-          <!-- กล่องสร้างข้อความ Memo สำหรับคัดลอกส่งเข้า LINE -->
-          <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-200 flex flex-col justify-between space-y-3">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <h3 class="font-bold text-sm text-slate-900">ข้อความ Memo สำหรับส่งเข้า LINE</h3>
-                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Auto Memo</span>
-              </div>
-              <p class="text-[11px] text-slate-500">ระบบจัดรูปแบบ Memo ให้อัตโนมัติ กดคัดลอกเพื่อนำไปวางส่งในกลุ่ม LINE ให้หัวหน้าและ HR อนุมัติได้ทันที</p>
-              <textarea id="leaveMemoTextArea" rows="10" readonly class="w-full border border-slate-200 rounded-xl p-3 text-xs bg-slate-50 font-mono leading-relaxed text-slate-800"></textarea>
-            </div>
-            <div class="space-y-1.5">
-              <button type="button" onclick="copyLeaveMemoToClipboard()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow">
-                📋 คัดลอกข้อความ Memo ส่งเข้า LINE
-              </button>
-              <p id="copyMemoStatus" class="text-[11px] text-center font-semibold text-emerald-700"></p>
+                  <option value="annual">ลาพักร้อน (Annual Leave)</option>
+                  <option value="personal">ลากิจ (Business / Personal Leave)</option>
+                  <option value="sick">ลาป่วย (Sick Leave)</option>
+                </optgroup>
+                <optgroup label="การลาตามกฎหมาย & สวัสดิการ">
+                  <option value="maternity">ลาคลอด (Maternity Leave - สูงสุด 98 วัน)</option>
+                  <option value="childcare_sick">ลาเพื่อดูแลบุตรป่วย</option>
+                  <option value="parental">ลาเลี้ยงดูบุตร</option>
+                  <option value="ordination">ลาอุปสมบท (Ordination Leave)</option>
+                  <option value="training">ลาฝึกอบรม / สัมมนา (Training Leave)</option>
+                </optgroup>
+                <optgroup label="การลาไม่รับค่าจ้าง (Leave Without Pay)">
+                  <option value="personal_unpaid">ลากิจไม่รับค่าจ้าง</option>
+                  <option value="sick_unpaid">ลาป่วยไม่รับค่าจ้าง</option>
+                  <option value="maternity_unpaid">ลาคลอดไม่รับค่าจ้าง</option>
+                </optgroup>
+                <optgroup label="อื่นๆ">
+                  <option value="time_correction">ขอรับรองเวลา (Time Adjustment)</option>
+                  <option value="other">ลาประเภทอื่นๆ (โปรดระบุ)</option>
+                </optgroup>
+              </select>
             </div>
           </div>
-        </div>
+
+          <div id="leavePolicyHint" class="text-xs text-sky-900 bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+            <b>เงื่อนไขการลา:</b> กรุณายื่นล่วงหน้าตามระเบียบบริษัท และระบุผู้รับผิดชอบงานแทนให้ชัดเจน
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">วันที่เริ่มลา *</label>
+              <input type="date" id="leaveStartDate" onchange="calculateLeaveDays()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">วันที่สิ้นสุด *</label>
+              <input type="date" id="leaveEndDate" onchange="calculateLeaveDays()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">จำนวนวันลา (วัน)</label>
+              <input type="number" step="0.5" min="0.5" id="leaveDaysInput" value="1" oninput="toggleMemoRequired()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1">รายละเอียดเหตุผล / ผู้รับผิดชอบงานแทน *</label>
+            <input type="text" id="leaveReasonInput" required placeholder="เช่น ลาไปพบแพทย์ / ฝากคุณก้อยดูแลเคสลูกค้าแทน" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          </div>
+
+          <div id="memoBox" class="rounded-xl p-3 border border-slate-200 bg-slate-50 space-y-2">
+            <div class="flex items-center justify-between">
+              <label id="memoLabel" class="text-xs font-semibold text-slate-800">แนบไฟล์เอกสาร / ใบรับรองแพทย์ / MEMO (ถ้ามี)</label>
+              <span id="memoBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold">ไม่บังคับ</span>
+            </div>
+            <input type="file" id="memoFileInput" accept="image/*,.pdf" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
+          </div>
+
+          <button type="submit" id="submitLeaveBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow">
+            ส่งคำขอลาเข้าระบบเพื่อรออนุมัติ
+          </button>
+          <p id="leaveMsg" class="text-xs text-center font-semibold"></p>
+        </form>
 
         <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-200 space-y-3">
-          <h3 class="font-bold text-base text-slate-900">ประวัติคำขอลา & สถานะการอนุมัติ</h3>
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base text-slate-900">รายการคำขอลา & การอนุมัติในระบบ</h3>
+            <button type="button" onclick="loadLeaveRequests()" class="text-xs px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">รีเฟรช</button>
+          </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="border-b border-slate-200 text-slate-500">
                   <th class="py-2 px-2">ชื่อจริง - ชื่อเล่น</th>
-                  <th class="py-2 px-2">ประเภท</th>
+                  <th class="py-2 px-2">ประเภทการลา</th>
                   <th class="py-2 px-2">ช่วงวันที่ / เหตุผล</th>
                   <th class="py-2 px-2">เอกสารแนบ</th>
                   <th class="py-2 px-2">สถานะ</th>
-                  <th class="py-2 px-2">การอนุมัติ</th>
+                  <th class="py-2 px-2">จัดการอนุมัติ</th>
                 </tr>
               </thead>
               <tbody id="leaveTableBody" class="divide-y divide-slate-100"></tbody>
@@ -1673,48 +1681,180 @@ html_content = """<!DOCTYPE html>
         const empLeaves = schedLeavesData.filter((l) => l.employee_id === emp.id);
         const hQuota = isH18 ? 18 : 13;
         const hUsed = empLeaves.filter((l) => l.leave_type === "h_day").reduce((s, l) => s + Number(l.total_days || 0), 0);
-        const otherUsed = empLeaves.filter((l) => l.leave_type !== "h_day").reduce((s, l) => s + Number(l.total_days || 0), 0);
+
+        const qObj = emp.leave_quotas || { annual: 6, personal: 3, sick: 30, maternity: 98 };
+        const rep = emp.monthly_attendance_report || {};
+        const repLeaves = rep.leaves || {};
+        const repStats = rep.stats || {};
+        const repWarnings = Array.isArray(rep.warnings) ? rep.warnings : [];
+
+        // รวมยอดใช้ไปจากรายงานประจำเดือน + รายการอนุมัติใหม่ในระบบ
+        const sysAnnualUsed = empLeaves.filter((l) => l.leave_type === "annual" && l.status === "approved").reduce((s, l) => s + Number(l.total_days || 0), 0);
+        const sysPersonalUsed = empLeaves.filter((l) => l.leave_type === "personal" && l.status === "approved").reduce((s, l) => s + Number(l.total_days || 0), 0);
+        const sysSickUsed = empLeaves.filter((l) => l.leave_type === "sick" && l.status === "approved").reduce((s, l) => s + Number(l.total_days || 0), 0);
+
+        const totalAnnualUsed = Number(repLeaves.annual_used || 0) + sysAnnualUsed;
+        const totalPersonalUsed = Number(repLeaves.personal_used || 0) + sysPersonalUsed;
+        const totalSickUsed = Number(repLeaves.sick_used || 0) + sysSickUsed;
+        const totalUnpaidUsed = Number(repLeaves.unpaid_used || 0);
+        const totalMaternityUsed = Number(repLeaves.maternity_used || 0);
+        const totalOrdinationUsed = Number(repLeaves.ordination_used || 0);
+
         const superadminEmp = employeesData.find((x) => x.role === "superadmin");
         const hrEmp = employeesData.find((x) => x.role === "hr");
+        const canAckReport = emp.id === currentUserEmp?.id || isHrOrExec();
 
         area.innerHTML = `
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div class="border border-slate-200 rounded-xl p-4 space-y-2">
-              <div class="font-bold text-sm text-slate-900">ผู้อนุมัติการลา & วันหยุดประจำสัปดาห์</div>
-              <div><b>ผู้อนุมัติหลัก (Superadmin / ผู้บริหาร):</b> ${superadminEmp ? `${superadminEmp.full_name} (${superadminEmp.nickname || "-"})` : "ผู้บริหาร"}</div>
-              <div><b>ผู้อนุมัติสิทธิ์การลา / วัน H (HR):</b> ${hrEmp ? `${hrEmp.full_name} (${hrEmp.nickname || "-"})` : "ฝ่ายบุคคล (HR)"}</div>
-              <div><b>วันหยุดประจำสัปดาห์ตั้งต้น:</b> <span class="font-bold text-orange-700">วัน${offDays}</span> (ทำงาน ${workDaysPerWeek} วัน / หยุด ${offList.length} วัน)</div>
+            <div class="border border-slate-200 rounded-xl p-4 space-y-2 bg-slate-50/50">
+              <div class="font-bold text-sm text-slate-900">ผู้อนุมัติสิทธิ์การลา & รูปแบบวันหยุด</div>
+              <div><b>ผู้อนุมัติหลัก (ผู้บริหาร / Superadmin):</b> ${superadminEmp ? `${superadminEmp.full_name} (${superadminEmp.nickname || "-"})` : "นางสาวญดา ป้องฉัตรศิวกร"}</div>
+              <div><b>ผู้จัดทำ / ตรวจสอบสิทธิ์การลา (HR):</b> ${hrEmp ? `${hrEmp.full_name} (${hrEmp.nickname || "-"})` : "นางสาวมัณฑิรา สังข์ศรีแก้ว"}</div>
+              <div><b>วันหยุดประจำสัปดาห์:</b> <span class="font-bold text-orange-700">วัน${offDays}</span> (ทำงาน ${workDaysPerWeek} วัน / หยุด ${offList.length} วัน)</div>
             </div>
 
-            <div class="border border-slate-200 rounded-xl p-4 space-y-2">
-              <div class="font-bold text-sm text-slate-900">สรุปสิทธิ์วันหยุด ${isH18 ? "H18" : "H13"} และการลาปีนี้</div>
+            <div class="border border-orange-200 rounded-xl p-4 space-y-2 bg-orange-50/40">
+              <div class="flex items-center justify-between">
+                <div class="font-bold text-sm text-slate-900">สิทธิ์วันหยุด ${isH18 ? "H18" : "H13"} ประจำปี</div>
+                <span class="px-2 py-0.5 rounded ${isH18 ? "bg-orange-500" : "bg-cyan-600"} text-white font-bold text-[11px]">${isH18 ? "H18 (18 วัน)" : "H13 (13 วัน)"}</span>
+              </div>
               <div class="grid grid-cols-3 gap-2 text-center pt-1">
-                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <div class="text-[11px] text-slate-500">สิทธิ์ ${isH18 ? "H18" : "H13"}</div>
+                <div class="p-2 rounded-xl bg-white border border-slate-200">
+                  <div class="text-[11px] text-slate-500">สิทธิ์ทั้งหมด</div>
                   <div class="text-base font-extrabold text-slate-900">${hQuota} วัน</div>
                 </div>
-                <div class="p-2.5 rounded-xl bg-orange-50 border border-orange-200">
-                  <div class="text-[11px] text-orange-700">ใช้ไปแล้ว</div>
+                <div class="p-2 rounded-xl bg-white border border-orange-200">
+                  <div class="text-[11px] text-orange-700">ใช้ไป / รออนุมัติ</div>
                   <div class="text-base font-extrabold text-orange-700">${hUsed} วัน</div>
                 </div>
-                <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div class="p-2 rounded-xl bg-white border border-emerald-200">
                   <div class="text-[11px] text-emerald-700">คงเหลือ</div>
                   <div class="text-base font-extrabold text-emerald-700">${Math.max(0, hQuota - hUsed)} วัน</div>
                 </div>
               </div>
-              <div class="text-[11px] text-slate-500 pt-1">วันลาประเภทอื่นปีนี้: <b>${otherUsed} วัน</b></div>
             </div>
           </div>
 
-          <div class="border border-slate-200 rounded-xl p-4 space-y-2 text-xs">
-            <div class="font-bold text-sm text-slate-900">รายการวันที่กำหนด / ใช้วันหยุดและวันลาของพนักงานคนนี้</div>
-            ${empLeaves.length
-              ? `<div class="flex flex-wrap gap-2 pt-1">${empLeaves.map((l) => {
-                  const tag = l.leave_type === "h_day" ? (isH18 ? "H18" : "H13") : l.leave_type;
-                  const st = l.status === "approved" ? "อนุมัติแล้ว" : "รออนุมัติ";
-                  return `<span class="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 font-semibold"><b>${tag}</b>: ${l.start_date} ถึง ${l.end_date} (${l.total_days} วัน · ${st})</span>`;
-                }).join("")}</div>`
-              : `<div class="text-slate-400">ยังไม่มีรายการกำหนดใช้วันหยุด H หรือวันลาในปีนี้</div>`}
+          <!-- ส่วน A: ตารางสิทธิ์การลาตามกฎหมาย/นโยบายและยอดคงเหลือ -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden text-xs">
+            <div class="bg-slate-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold">ส่วน A: สรุปสิทธิ์การลาตามกฎหมาย/นโยบาย และยอดคงเหลือ (รอบรายงาน ${rep.report_month || "2569-11"})</span>
+              <span class="text-[11px] text-slate-300">อัปเดตข้อมูลล่าสุด: ${rep.prepared_date || "2569-12-01"}</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                    <th class="py-2 px-3">ประเภทการลา</th>
+                    <th class="py-2 px-3 text-center">สิทธิ์ (วัน/ปี)</th>
+                    <th class="py-2 px-3 text-center">วันที่ใช้ไป (วัน)</th>
+                    <th class="py-2 px-3 text-center">วันลาคงเหลือ (วัน)</th>
+                    <th class="py-2 px-3">หมายเหตุ / อ้างอิง</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr>
+                    <td class="py-2 px-3 font-semibold">1. วันลาพักผ่อนประจำปี (Annual Leave)</td>
+                    <td class="py-2 px-3 text-center font-bold">${Number(qObj.annual || 0)}</td>
+                    <td class="py-2 px-3 text-center text-orange-700 font-bold">${totalAnnualUsed}</td>
+                    <td class="py-2 px-3 text-center text-emerald-700 font-extrabold">${Math.max(0, Number(qObj.annual || 0) - totalAnnualUsed)}</td>
+                    <td class="py-2 px-3 text-slate-500">${Number(qObj.annual || 0) > 0 ? "สิทธิ์ประจำปี 2569" : "ยังไม่ครบกำหนดสิทธิ์"}</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3 font-semibold">2. วันลากิจ (Business / Personal Leave)</td>
+                    <td class="py-2 px-3 text-center font-bold">${Number(qObj.personal || 3)}</td>
+                    <td class="py-2 px-3 text-center text-orange-700 font-bold">${totalPersonalUsed}</td>
+                    <td class="py-2 px-3 text-center text-emerald-700 font-extrabold">${Math.max(0, Number(qObj.personal || 3) - totalPersonalUsed)}</td>
+                    <td class="py-2 px-3 text-slate-500">สิทธิบริษัท (ต้องลาล่วงหน้าอย่างน้อย 3 วัน)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3 font-semibold">3. วันลาป่วย (Sick Leave)</td>
+                    <td class="py-2 px-3 text-center font-bold">${Number(qObj.sick || 30)}</td>
+                    <td class="py-2 px-3 text-center text-orange-700 font-bold">${totalSickUsed}</td>
+                    <td class="py-2 px-3 text-center text-emerald-700 font-extrabold">${Math.max(0, Number(qObj.sick || 30) - totalSickUsed)}</td>
+                    <td class="py-2 px-3 text-slate-500">จ่ายค่าจ้างสูงสุด 30 วัน/ปี</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3 font-semibold">4. วันลาไม่ได้รับค่าจ้าง (Leave Without Pay)</td>
+                    <td class="py-2 px-3 text-center text-slate-400">-</td>
+                    <td class="py-2 px-3 text-center font-bold">${totalUnpaidUsed}</td>
+                    <td class="py-2 px-3 text-center text-slate-400">-</td>
+                    <td class="py-2 px-3 text-slate-500">หักค่าจ้างตามวันที่ลาจริง</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3 font-semibold">5. วันลาเพื่อคลอดบุตร (Maternity Leave)</td>
+                    <td class="py-2 px-3 text-center font-bold">${Number(qObj.maternity || 98)}</td>
+                    <td class="py-2 px-3 text-center font-bold">${totalMaternityUsed}</td>
+                    <td class="py-2 px-3 text-center font-extrabold text-emerald-700">${Math.max(0, Number(qObj.maternity || 98) - totalMaternityUsed)}</td>
+                    <td class="py-2 px-3 text-slate-500">ตามกฎหมายสูงสุด 98 วัน (นายจ้างจ่ายไม่เกิน 45 วัน)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-3 font-semibold">6. วันลาอุปสมบท / ลาฝึกอบรม / ดูแลบุตร</td>
+                    <td class="py-2 px-3 text-center text-slate-400">ตามระเบียบ</td>
+                    <td class="py-2 px-3 text-center font-bold">${totalOrdinationUsed}</td>
+                    <td class="py-2 px-3 text-center text-slate-400">-</td>
+                    <td class="py-2 px-3 text-slate-500">ยื่นเอกสารล่วงหน้าตามเงื่อนไขบริษัท</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ส่วน B & D: สถิติการมาทำงานและใบแจ้งเตือนประจำเดือน -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="border border-slate-200 rounded-xl p-4 space-y-2">
+              <div class="font-bold text-sm text-slate-900">ส่วน B: สรุปสถิติการมาทำงานและวินัย</div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="text-slate-500">วันทำงานตามปฏิทิน</div>
+                  <div class="text-sm font-extrabold text-slate-900">${repStats.calendar_days || 0} วัน</div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                  <div class="text-slate-500">วันทำงานจริง (หักวันลา)</div>
+                  <div class="text-sm font-extrabold text-emerald-700">${repStats.actual_work_days || 0} วัน</div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200">
+                  <div class="text-slate-500">จำนวนครั้งที่มาสาย</div>
+                  <div class="text-sm font-extrabold text-amber-800">${repStats.late_count || 0} ครั้ง</div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-sky-50 border border-sky-200">
+                  <div class="text-slate-500">วันหยุดพิเศษ / OT</div>
+                  <div class="text-sm font-extrabold text-sky-800">${repStats.holiday_days || 0} วัน / ${repStats.ot_hours || 0} ชม.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl p-4 space-y-2">
+              <div class="font-bold text-sm text-slate-900">ส่วน D: บันทึกการตักเตือน / ใบแจ้งเตือน (Warning Letter)</div>
+              ${repWarnings.length
+                ? `<div class="space-y-1.5 pt-1">${repWarnings.map((w) => `
+                    <div class="p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-900">
+                      <div><b>วันที่ ${w.date}:</b> ${w.offense} (${w.level})</div>
+                      ${w.penalty ? `<div class="text-[11px] text-rose-700">มาตรการ: ${w.penalty}</div>` : ""}
+                    </div>
+                  `).join("")}</div>`
+                : `<div class="p-4 text-center text-slate-400 bg-slate-50 rounded-lg border border-dashed border-slate-200 mt-1">ไม่มีประวัติใบแจ้งเตือน / การตักเตือน</div>`}
+            </div>
+          </div>
+
+          <!-- ส่วนลงนามรับทราบรายงานประจำเดือนในเว็บ (แทนการเซ็นในกระดาษ/Excel ทุกเดือน) -->
+          <div class="border-2 border-indigo-200 bg-indigo-50/50 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="space-y-1">
+              <div class="font-bold text-sm text-indigo-950">การลงนามรับทราบและตรวจสอบสิทธิ์การลาประจำเดือน (${rep.report_month || "2569-11"})</div>
+              <div class="text-slate-700">
+                สถานะพนักงาน: ${rep.acknowledged_by_employee
+                  ? `<span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold">✓ ลงนามรับทราบแล้ว (${rep.acknowledged_at || "2569-12-01"})</span>`
+                  : `<span class="px-2 py-0.5 rounded bg-amber-500 text-white font-bold">รอพนักงานกดลงนามรับทราบ</span>`}
+              </div>
+              <div class="text-[11px] text-slate-500">
+                ผู้จัดทำ (HR): <b>${rep.checked_by_hr || "นางสาวมัณฑิรา สังข์ศรีแก้ว"}</b> · ผู้อนุมัติ: <b>${rep.approved_by || "นางสาวญดา ป้องฉัตรศิวกร"}</b>
+              </div>
+            </div>
+            ${canAckReport ? `
+              <button type="button" onclick="openAckReportModal('${emp.id}')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow">
+                ✍️ เซ็นรับทราบสิทธิ์การลา & สถิติประจำเดือน
+              </button>
+            ` : ""}
           </div>
         `;
         return;
@@ -1903,12 +2043,28 @@ html_content = """<!DOCTYPE html>
         signed_at: new Date().toLocaleString("th-TH", { timeZone: "Asia/Bangkok" })
       });
 
-      const { error } = await sb.from("employees").update({ signed_contracts: curDocs }).eq("id", empId);
-      if (error) { alert("บันทึกสัญญาที่ลงนามไม่สำเร็จ: " + error.message); return; }
+      const docTitle = document.getElementById("esignDocTitle").value.trim();
+      const updatePayload = { signed_contracts: curDocs };
+      if (docTitle.includes("สรุปรายงานการมาทำงาน")) {
+        const rep = Object.assign({}, emp.monthly_attendance_report || {}, {
+          acknowledged_by_employee: true,
+          acknowledged_note: "ลงนามรับทราบแบบอิเล็กทรอนิกส์ในระบบ HiveWork",
+          acknowledged_at: new Date().toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok" })
+        });
+        updatePayload.monthly_attendance_report = rep;
+        emp.monthly_attendance_report = rep;
+      }
+
+      const { error } = await sb.from("employees").update(updatePayload).eq("id", empId);
+      if (error) { alert("บันทึกเอกสารที่ลงนามไม่สำเร็จ: " + error.message); return; }
 
       emp.signed_contracts = curDocs;
       closeEsignModal();
-      setDossierSubTab("esign_contracts");
+      if (docTitle.includes("สรุปรายงานการมาทำงาน")) {
+        setDossierSubTab("leave_entitlement");
+      } else {
+        setDossierSubTab("esign_contracts");
+      }
     });
 
     function openSignedDocModal(empId, idx) {
@@ -2579,7 +2735,34 @@ html_content = """<!DOCTYPE html>
       await loadSchedulePeriodData();
     }
 
-    // ==================== 7. ยื่นใบลา & สร้าง Memo ส่ง LINE ====================
+    // ==================== 7. ยื่นใบลา & เซ็นรับทราบรายงานประจำเดือน ====================
+    const LEAVE_TYPE_META = {
+      h_day: { name: "วันหยุด H", hint: "ใช้สิทธิ์ H18 (พนักงานเก่า 18 วัน/ปี) หรือ H13 (พนักงานใหม่ 13 วัน/ปี) ภายในเดือนเดียวกันและรอ HR อนุมัติ" },
+      annual: { name: "ลาพักร้อน (Annual Leave)", hint: "ลาพักผ่อนประจำปี สิทธิ์ 6 วัน/ปี (เมื่อทำงานครบตามเกณฑ์) ยื่นล่วงหน้าอย่างน้อย 3 วัน" },
+      personal: { name: "ลากิจ (Business Leave)", hint: "ลากิจธุระจำเป็น สิทธิ์บริษัท 3 วัน/ปี ต้องยื่นล่วงหน้าอย่างน้อย 3 วัน" },
+      sick: { name: "ลาป่วย (Sick Leave)", hint: "ลาป่วยตามจริง จ่ายค่าจ้างสูงสุด 30 วัน/ปี (หากลาป่วยตั้งแต่ 3 วันขึ้นไปควรแนบใบรับรองแพทย์)" },
+      maternity: { name: "ลาคลอดบุตร", hint: "ลาคลอดบุตรตามกฎหมายสูงสุด 98 วัน (นายจ้างจ่ายค่าจ้างไม่เกิน 45 วัน)" },
+      childcare_sick: { name: "ลาเพื่อดูแลบุตรป่วย", hint: "ลาเพื่อดูแลบุตรเจ็บป่วย กรุณาระบุรายละเอียดและแนบเอกสารประกอบ" },
+      parental: { name: "ลาเลี้ยงดูบุตร", hint: "ลาเลี้ยงดูบุตรตามเงื่อนไขสวัสดิการบริษัท" },
+      ordination: { name: "ลาอุปสมบท", hint: "ลาอุปสมบท ยื่นล่วงหน้าและแนบเอกสารประกอบให้ HR ตรวจสอบ" },
+      training: { name: "ลาฝึกอบรม / สัมมนา", hint: "ลาฝึกอบรมหรือสัมมนาที่เกี่ยวข้องกับการปฏิบัติงาน" },
+      personal_unpaid: { name: "ลากิจไม่รับค่าจ้าง", hint: "ลากิจกรณีใช้สิทธิ์ครบแล้วหรือไม่อยู่ในเกณฑ์รับค่าจ้าง" },
+      sick_unpaid: { name: "ลาป่วยไม่รับค่าจ้าง", hint: "ลาป่วยกรณีเกินโควตาที่ได้รับค่าจ้าง" },
+      maternity_unpaid: { name: "ลาคลอดไม่รับค่าจ้าง", hint: "ลาคลอดส่วนที่เกินจากสิทธิรับค่าจ้าง" },
+      time_correction: { name: "ขอรับรองเวลา", hint: "ขอรับรองเวลาเข้า-ออกงานกรณีลืมสแกนหรือปฏิบัติงานนอกสถานที่" },
+      other: { name: "ลาประเภทอื่นๆ", hint: "โปรดระบุรายละเอียดประเภทการลาและเหตุผลในช่องด้านล่าง" }
+    };
+
+    function onLeaveTypeChange() {
+      const val = document.getElementById("leaveTypeSelect").value;
+      const meta = LEAVE_TYPE_META[val] || LEAVE_TYPE_META.other;
+      document.getElementById("leavePolicyHint").innerHTML = `<b>เงื่อนไข${meta.name}:</b> ${meta.hint}`;
+      if (currentUserEmp) {
+        const isH18 = currentUserEmp.tenure_tier === "old_18";
+        document.getElementById("leaveQuotaQuickBadge").textContent = `สิทธิ์วัน H ของคุณ: ${isH18 ? "H18 (18 วัน/ปี)" : "H13 (13 วัน/ปี)"}`;
+      }
+    }
+
     function calculateLeaveDays() {
       const s = document.getElementById("leaveStartDate").value, e = document.getElementById("leaveEndDate").value;
       if (!s || !e) return;
@@ -2596,36 +2779,7 @@ html_content = """<!DOCTYPE html>
     }
 
     function updateLeaveMemoPreview() {
-      if (!currentUserEmp) return;
-      const typeMap = { sick: "ลาป่วย", personal: "ลากิจ", annual: "ลาพักร้อน", h_day: currentUserEmp.tenure_tier === "old_18" ? "วันหยุด H18" : "วันหยุด H13" };
-      const lTypeLabel = typeMap[document.getElementById("leaveTypeSelect").value] || "ลางาน";
-      const sDate = document.getElementById("leaveStartDate").value || "-";
-      const eDate = document.getElementById("leaveEndDate").value || "-";
-      const days = document.getElementById("leaveDaysInput").value || "1";
-      const reason = document.getElementById("leaveReasonInput").value.trim() || "-";
-      const br = branchesData.find((b) => b.id === currentUserEmp.current_branch_id);
-      const brCode = getShortLocationMeta(br ? br.branch_code : "NONE").code;
-
-      const memoText = [
-        `📌 MEMO แจ้ง${lTypeLabel} (HIVEWORK)`,
-        `• ผู้แจ้ง: ${currentUserEmp.full_name} (${currentUserEmp.nickname || "-"}) [${currentUserEmp.emp_code}]`,
-        `• สังกัด: ${brCode}`,
-        `• ประเภท: ${lTypeLabel} (${days} วัน)`,
-        `• วันที่: ${sDate} ถึง ${eDate}`,
-        `• เหตุผล / ส่งต่องาน: ${reason}`,
-        `• เรียน: หัวหน้างาน & ฝ่ายบุคคล (HR) เพื่อพิจารณาอนุมัติ`
-      ].join("\\n");
-
-      document.getElementById("leaveMemoTextArea").value = memoText;
-    }
-
-    async function copyLeaveMemoToClipboard() {
-      const txt = document.getElementById("leaveMemoTextArea").value;
-      if (!txt) return;
-      await navigator.clipboard.writeText(txt);
-      const st = document.getElementById("copyMemoStatus");
-      st.textContent = "คัดลอกข้อความ Memo แล้ว! นำไปวางส่งใน LINE ได้ทันที";
-      setTimeout(() => { st.textContent = ""; }, 3000);
+      onLeaveTypeChange();
     }
 
     document.getElementById("leaveForm").addEventListener("submit", async (e) => {
@@ -2649,41 +2803,68 @@ html_content = """<!DOCTYPE html>
         status: lType === "h_day" ? "pending_hr" : "pending_sup"
       });
       if (insErr) { msg.textContent = "ส่งคำขอไม่สำเร็จ: " + insErr.message; return; }
-      msg.textContent = "บันทึกใบลา & Memo เรียบร้อยแล้ว"; msg.className = "text-xs text-center font-bold text-emerald-700";
+      msg.textContent = "บันทึกใบลาเข้าระบบเรียบร้อยแล้ว"; msg.className = "text-xs text-center font-bold text-emerald-700";
       document.getElementById("leaveReasonInput").value = "";
       document.getElementById("memoFileInput").value = "";
       toggleMemoRequired();
-      updateLeaveMemoPreview();
       await loadLeaveRequests();
     });
 
     async function loadLeaveRequests() {
       const { data } = await sb.from("leave_requests").select("*").order("created_at", { ascending: false });
       const statusMap = {
-        pending_sup: `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">รอหัวหน้ารับทราบ</span>`,
+        pending_sup: `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">รอหัวหน้า/HR อนุมัติ</span>`,
         pending_hr: `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-semibold">รอ HR อนุมัติ</span>`,
         approved: `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">อนุมัติแล้ว</span>`,
         rejected: `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold">ไม่อนุมัติ</span>`
       };
-      const typeLabels = { sick: "ลาป่วย", personal: "ลากิจ", annual: "ลาพักร้อน" };
 
       document.getElementById("leaveTableBody").innerHTML = (data || []).map((r) => {
         const emp = employeesData.find((x) => x.id === r.employee_id), isH18 = emp?.tenure_tier === "old_18";
+        const meta = LEAVE_TYPE_META[r.leave_type] || { name: r.leave_type };
         const typeLabel = r.leave_type === "h_day"
           ? `<span class="px-2 py-0.5 rounded ${isH18 ? "bg-orange-500" : "bg-cyan-600"} text-white font-bold">${isH18 ? "H18" : "H13"}</span>`
-          : `<span class="font-semibold text-slate-800">${typeLabels[r.leave_type] || r.leave_type}</span>`;
+          : `<span class="font-semibold text-slate-800">${meta.name}</span>`;
 
         let btns = "-";
-        if (r.status === "pending_sup" && r.leave_type !== "h_day" && isManagerRole()) btns = `<button onclick="approveOrRejectLeave('${r.id}', 'approved_sup')" class="px-2 py-1 rounded bg-sky-600 text-white font-semibold mr-1">รับทราบ</button><button onclick="approveOrRejectLeave('${r.id}', 'rejected')" class="px-2 py-1 rounded bg-rose-600 text-white font-semibold">ปฏิเสธ</button>`;
-        else if ((r.status === "pending_hr" || (r.status === "pending_sup" && r.leave_type === "h_day")) && isHrOrExec()) btns = `<button onclick="approveOrRejectLeave('${r.id}', 'approved_hr')" class="px-2 py-1 rounded bg-emerald-600 text-white font-semibold mr-1">HR อนุมัติ</button><button onclick="approveOrRejectLeave('${r.id}', 'rejected')" class="px-2 py-1 rounded bg-rose-600 text-white font-semibold">ปฏิเสธ</button>`;
+        if ((r.status === "pending_sup" || r.status === "pending_hr") && isManagerRole()) {
+          btns = `<button onclick="approveOrRejectLeave('${r.id}', 'approved')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold mr-1">อนุมัติ</button><button onclick="approveOrRejectLeave('${r.id}', 'rejected')" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-semibold">ไม่อนุมัติ</button>`;
+        }
         return `<tr><td class="py-2 px-2 font-bold text-slate-900">${emp ? `${emp.full_name} (${emp.nickname || "-"})` : "-"}</td><td class="py-2 px-2">${typeLabel}</td><td class="py-2 px-2">${r.start_date} ถึง ${r.end_date} (${r.total_days} วัน) · ${r.reason || ""}</td><td class="py-2 px-2">${r.memo_file_url ? `<button onclick="openEvidenceFile('${r.memo_file_url}')" class="text-emerald-700 underline font-semibold">ดูไฟล์</button>` : "-"}</td><td class="py-2 px-2">${statusMap[r.status] || r.status}</td><td class="py-2 px-2">${btns}</td></tr>`;
       }).join("");
     }
 
-    async function approveOrRejectLeave(reqId, action) {
+    async function approveOrRejectLeave(reqId, nextStatus) {
       if (!isManagerRole()) return;
-      await sb.from("leave_requests").update({ status: action === "approved_sup" ? "pending_hr" : action === "approved_hr" ? "approved" : "rejected", updated_at: new Date().toISOString() }).eq("id", reqId);
+      await sb.from("leave_requests").update({ status: nextStatus, updated_at: new Date().toISOString() }).eq("id", reqId);
       await loadLeaveRequests();
+    }
+
+    function openAckReportModal(empId) {
+      const emp = employeesData.find((x) => x.id === empId);
+      if (!emp) return;
+      const rep = emp.monthly_attendance_report || {};
+      const monthLabel = rep.report_month || "2569-11";
+      const isH18 = emp.tenure_tier === "old_18";
+      const qObj = emp.leave_quotas || { annual: 6, personal: 3, sick: 30, maternity: 98 };
+      const repLeaves = rep.leaves || {};
+      const repStats = rep.stats || {};
+
+      document.getElementById("esignContractModal").dataset.targetEmpId = empId;
+      document.getElementById("esignDocTitle").value = `รับทราบสรุปรายงานการมาทำงานและสิทธิ์การลา ประจำเดือน ${monthLabel}`;
+      document.getElementById("esignDocBody").value = [
+        `ข้าพเจ้า ${emp.full_name} (${emp.nickname || "-"}) รหัสพนักงาน ${emp.emp_code}`,
+        `ได้ตรวจสอบและรับทราบสถิติการมาทำงานและสิทธิ์การลาคงเหลือ ประจำเดือน ${monthLabel} ดังนี้:`,
+        `• สิทธิ์วันหยุด ${isH18 ? "H18" : "H13"}: ${isH18 ? 18 : 13} วัน/ปี`,
+        `• วันลาพักผ่อนประจำปี: สิทธิ์ ${qObj.annual || 0} วัน / ใช้ไป ${repLeaves.annual_used || 0} วัน`,
+        `• วันลากิจ: สิทธิ์ ${qObj.personal || 3} วัน / ใช้ไป ${repLeaves.personal_used || 0} วัน`,
+        `• วันลาป่วย: สิทธิ์ ${qObj.sick || 30} วัน / ใช้ไป ${repLeaves.sick_used || 0} วัน`,
+        `• วันทำงานจริง: ${repStats.actual_work_days || 0} วัน / มาสาย: ${repStats.late_count || 0} ครั้ง`
+      ].join("\n");
+
+      clearSignaturePad();
+      initSignaturePad();
+      document.getElementById("esignContractModal").classList.remove("hidden");
     }
 
     async function openEvidenceFile(path) {
@@ -2780,9 +2961,3 @@ html_content = """<!DOCTYPE html>
   </script>
 </body>
 </html>
-"""
-
-with open("index.html", "w", encoding="utf-8") as f:
-    f.write(html_content)
-
-print("Saved index.html successfully, size:", len(html_content))
