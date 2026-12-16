@@ -10,6 +10,7 @@
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
+      #printableLeaveSlip { display: block !important; }
     }
   </style>
 </head>
@@ -101,12 +102,13 @@
                 <option value="ALL">ทุกสังกัดหลัก</option>
                 <option value="RP">RP</option>
                 <option value="L36">L36</option>
-                <option value="S91">S91</option>
+                <option value="S91">S91 (ศุภาลัย จรัญฯ)</option>
                 <option value="RB">RB</option>
                 <option value="RV">RV</option>
                 <option value="HO">HO</option>
                 <option value="NONE">ไม่มีสังกัด</option>
               </select>
+              <button type="button" onclick="resetScheduleFilters()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">รีเซ็ต</button>
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5">
@@ -126,11 +128,12 @@
           <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-600">
             <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-900 font-semibold">RP</span>
             <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold">L36</span>
-            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-semibold">S91</span>
+            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-semibold">S91 (ศุภาลัย จรัญฯ)</span>
             <span class="px-2 py-0.5 rounded bg-pink-100 text-pink-900 font-semibold">RB</span>
             <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-900 font-semibold">RV</span>
             <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-900 font-semibold">HO</span>
             <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-semibold">WFH</span>
+            <span class="px-2 py-0.5 rounded bg-violet-100 text-violet-900 font-semibold">ยืดหยุ่น (Hybird)</span>
             <span class="px-2 py-0.5 rounded bg-slate-200/80 text-slate-600 font-semibold">W = วันหยุด</span>
             <span class="text-slate-400">• ทำงาน 5 วัน / หยุด 2 วัน · คลิกช่องวันเพื่อไปยังหน้าเปลี่ยนกะ/สาขา & สลับวันหยุด</span>
           </div>
@@ -226,7 +229,7 @@
             </div>
             <div class="rounded-xl border border-orange-200 bg-orange-50/50 p-3.5">
               <div id="dashLeaveCount" class="text-xl font-extrabold text-orange-700">0</div>
-              <div class="text-[11px] text-orange-800 font-medium mt-0.5">ลา / วันหยุดประจำปี</div>
+              <div class="text-[11px] text-orange-800 font-medium mt-0.5">ลากิจ / ลาป่วย / พักร้อน / H</div>
             </div>
             <div class="rounded-xl border border-slate-200 bg-slate-100/70 p-3.5">
               <div id="dashOffCount" class="text-xl font-extrabold text-slate-700">0</div>
@@ -238,7 +241,10 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-3">
-          <h3 class="font-bold text-sm text-slate-900">รายชื่อผู้มาปฏิบัติงานวันนี้</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-sm text-slate-900">รายชื่อผู้มาปฏิบัติงานวันนี้</h3>
+            <button type="button" onclick="resetDashboardFilter()" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">รีเซ็ตตัวกรองจุดเข้างาน</button>
+          </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -295,7 +301,10 @@
               <label class="block text-xs font-semibold mb-1">เหตุผลการขอเปลี่ยนเวลา / สาขา *</label>
               <input type="text" id="scReason" required placeholder="ระบุเหตุผล" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
             </div>
-            <button type="submit" id="scSubmitBtn" class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm">ยืนยันเปลี่ยนเวลา / สาขา</button>
+            <div class="flex gap-2">
+              <button type="button" onclick="resetShiftChangeForm()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">รีเซ็ต</button>
+              <button type="submit" id="scSubmitBtn" class="flex-1 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm">ยืนยันเปลี่ยนเวลา / สาขา</button>
+            </div>
             <p id="scMsg" class="text-xs text-center font-semibold"></p>
           </form>
 
@@ -303,7 +312,7 @@
             <div>
               <h2 class="font-bold text-sm text-slate-900">2. ขอสลับวันหยุดประจำสัปดาห์</h2>
               <p class="text-xs text-sky-900 bg-sky-50 border border-sky-200 rounded-xl p-2.5 mt-2">
-                สลับวันหยุดประจำสัปดาห์ภายในรอบ โดยไม่หักสิทธิ์วันหยุดประจำปี
+                สลับวันหยุดประจำสัปดาห์ภายในรอบ โดยไม่หักสิทธิ์ H13 / H18
               </p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -320,7 +329,10 @@
               <label class="block text-xs font-semibold mb-1">เหตุผลการสลับวันหยุด *</label>
               <input type="text" id="swapReason" required placeholder="ระบุเหตุผล" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
             </div>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">ส่งคำขอสลับวันหยุดประจำสัปดาห์</button>
+            <div class="flex gap-2">
+              <button type="button" onclick="resetSwapForm()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">รีเซ็ต</button>
+              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">ส่งคำขอสลับวันหยุดประจำสัปดาห์</button>
+            </div>
             <p id="swapMsg" class="text-xs text-center font-semibold"></p>
           </form>
         </div>
@@ -363,15 +375,41 @@
         </div>
       </section>
 
-      <!-- ==================== หน้า 5: ยื่นใบลา & แสดงวันหยุดพิเศษประจำเดือนที่เลือก ==================== -->
+      <!-- ==================== หน้า 5: ยื่นใบลา (ค้นหารายเดือน + สิทธิ์คงเหลือ + เลขที่ใบลา + ปริ้น + รีเซ็ต/กรอง) ==================== -->
       <section id="viewLeave" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 max-w-4xl mx-auto space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">ปฏิทินวันหยุดพิเศษรายเดือน & ค้นหารายการใบลา</h3>
+              <p class="text-[11px] text-slate-500">เลือกเดือนที่ต้องการ เพื่อดูวันหยุดพิเศษของเดือนนั้นและเปิดดูข้อมูลใบลาแยกตามเดือน</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="month" id="leaveMonthSearchPicker" onchange="onLeaveMonthPickerChange()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs bg-white font-semibold" />
+              <button type="button" onclick="resetLeaveMonthAndFilters()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                รีเซ็ต
+              </button>
+            </div>
+          </div>
+
+          <div id="selectedMonthSpecialHolidaysBox" class="rounded-2xl border border-amber-200 bg-amber-50/60 p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold text-amber-950" id="selectedMonthHolidayTitle">วันหยุดพิเศษประจำเดือน</div>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white text-amber-800 border border-amber-200 font-semibold">คลิกวันที่เพื่อนำไปใช้สิทธิ์</span>
+            </div>
+            <div id="selectedMonthHolidayChips" class="flex flex-wrap gap-2 text-xs"></div>
+          </div>
+        </div>
+
         <form id="leaveForm" class="bg-white rounded-2xl p-5 sm:p-6 space-y-4 border border-slate-200/90 max-w-4xl mx-auto">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
             <div>
               <h2 class="font-bold text-base text-slate-900">ยื่นใบลา / ขอใช้สิทธิ์วันหยุด</h2>
-              <p class="text-xs text-slate-500 mt-0.5">เลือกวันที่เริ่มลาเพื่อดูรายการวันหยุดพิเศษในเดือนนั้นและใช้สิทธิ์ของคุณ</p>
+              <p class="text-xs text-slate-500 mt-0.5">เลือกประเภทการลาเพื่อตรวจสอบยอดสิทธิ์คงเหลือและออกเลขที่ใบลาอัตโนมัติ</p>
             </div>
-            <span id="leaveQuotaQuickBadge" class="px-3 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200 text-xs font-bold">-</span>
+            <div class="flex items-center gap-2">
+              <span id="leaveDocNoBadge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-800 border border-slate-200 font-mono text-xs font-bold">เลขที่: LV-2569-001</span>
+              <button type="button" onclick="resetLeaveForm()" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">รีเซ็ตฟอร์ม</button>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -381,11 +419,11 @@
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1 text-slate-700">ประเภทการลา / สิทธิ์ที่ขอใช้ *</label>
-              <select id="leaveTypeSelect" onchange="onLeaveTypeChange()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-                <option value="h_day">วันหยุดประจำปี (สิทธิ์วันหยุดประจำปีของฉัน)</option>
-                <option value="annual">ลาพักร้อน</option>
+              <select id="leaveTypeSelect" onchange="onLeaveTypeChange()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white font-semibold">
                 <option value="personal">ลากิจ</option>
                 <option value="sick">ลาป่วย</option>
+                <option value="annual">ลาพักร้อน</option>
+                <option value="h_day">วันหยุดประจำปี (H13 / H18)</option>
                 <option value="hdl">ลาครึ่งวัน</option>
                 <option value="hds">ลาป่วยครึ่งวัน</option>
                 <option value="training">อบรม / ดูงาน</option>
@@ -393,6 +431,11 @@
                 <option value="other">ลาประเภทอื่นๆ</option>
               </select>
             </div>
+          </div>
+
+          <div id="leaveTypeQuotaSummaryBox" class="rounded-xl border border-orange-200 bg-orange-50/60 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div id="leaveQuotaSummaryText" class="font-bold text-orange-950">ลากิจ: ใช้ไปแล้ว 0 วัน เหลือ 3 วัน</div>
+            <span id="leaveQuotaQuickBadge" class="px-2.5 py-0.5 rounded-full bg-white text-orange-700 border border-orange-200 font-bold">-</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -410,20 +453,11 @@
             </div>
           </div>
 
-          <!-- กล่องแสดงวันหยุดพิเศษในเดือนที่เลือก เพื่อให้พนักงานนำไปใช้สิทธิ์ของตนเอง -->
-          <div id="selectedMonthSpecialHolidaysBox" class="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs font-bold text-amber-950" id="selectedMonthHolidayTitle">วันหยุดพิเศษประจำเดือนที่เลือก</div>
-              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white text-amber-800 border border-amber-200 font-semibold">คลิกวันที่เพื่อเลือกใช้สิทธิ์</span>
-            </div>
-            <div id="selectedMonthHolidayChips" class="flex flex-wrap gap-2 text-xs"></div>
-          </div>
-
           <div id="leavePolicyHint" class="text-xs text-sky-900 bg-sky-50/80 border border-sky-200 rounded-xl p-3"></div>
 
           <div>
             <label class="block text-xs font-semibold mb-1 text-slate-700">รายละเอียดเหตุผล / ผู้รับผิดชอบงานแทน *</label>
-            <input type="text" id="leaveReasonInput" required placeholder="เช่น ใช้วันหยุดพิเศษประจำเดือน / ฝากดูแลเคสลูกค้าแทน" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <input type="text" id="leaveReasonInput" required placeholder="เช่น ลาไปพบแพทย์ / ฝากดูแลเคสลูกค้าแทน" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
           </div>
 
           <div id="memoBox" class="rounded-xl p-3.5 border border-slate-200 bg-slate-50/70 space-y-2">
@@ -438,21 +472,40 @@
           <p id="leaveMsg" class="text-xs text-center font-semibold"></p>
         </form>
 
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 space-y-3 max-w-4xl mx-auto">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 max-w-4xl mx-auto space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-bold text-sm text-slate-900">รายการคำขอลา & การอนุมัติในระบบ</h3>
-            <button type="button" onclick="loadLeaveRequests()" class="text-xs px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">รีเฟรช</button>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <input type="text" id="leaveFilterKeyword" oninput="renderLeaveTableFiltered()" placeholder="ค้นหาเลขที่ / ชื่อ / เหตุผล..." class="border border-slate-300 rounded-xl px-2.5 py-1.5 bg-white w-44" />
+              <select id="leaveFilterType" onchange="renderLeaveTableFiltered()" class="border border-slate-300 rounded-xl px-2.5 py-1.5 bg-white">
+                <option value="ALL">ทุกประเภทการลา</option>
+                <option value="personal">ลากิจ</option>
+                <option value="sick">ลาป่วย</option>
+                <option value="annual">ลาพักร้อน</option>
+                <option value="h_day">H13 / H18</option>
+              </select>
+              <select id="leaveFilterStatus" onchange="renderLeaveTableFiltered()" class="border border-slate-300 rounded-xl px-2.5 py-1.5 bg-white">
+                <option value="ALL">ทุกสถานะ</option>
+                <option value="pending_sup">รอหัวหน้า/ฝ่ายบุคคลอนุมัติ</option>
+                <option value="pending_hr">รอฝ่ายบุคคลอนุมัติ</option>
+                <option value="approved">อนุมัติแล้ว</option>
+                <option value="rejected">ไม่อนุมัติ</option>
+              </select>
+              <button type="button" onclick="resetLeaveTableFilters()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">รีเซ็ตตัวกรอง</button>
+              <button type="button" onclick="loadLeaveRequests()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">รีเฟรช</button>
+            </div>
           </div>
+
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
                 <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 px-2">เลขที่ใบลา</th>
                   <th class="py-2 px-2">ชื่อจริง - ชื่อเล่น</th>
-                  <th class="py-2 px-2">ประเภทการลา</th>
+                  <th class="py-2 px-2">ประเภท</th>
                   <th class="py-2 px-2">ช่วงวันที่ / เหตุผล</th>
-                  <th class="py-2 px-2">เอกสารแนบ</th>
                   <th class="py-2 px-2">สถานะ</th>
-                  <th class="py-2 px-2">จัดการอนุมัติ</th>
+                  <th class="py-2 px-2 text-right">จัดการ / ปริ้น</th>
                 </tr>
               </thead>
               <tbody id="leaveTableBody" class="divide-y divide-slate-100"></tbody>
@@ -544,7 +597,7 @@
         </div>
       </section>
 
-      <!-- ==================== หน้า 7: แฟ้มประวัติพนักงาน (รูปแบบ empeo + ไม่มีแผนก/ฝ่าย + คลิกชื่อเปิดแฟ้มส่วนตัวให้ Superadmin เพิ่ม/ลบ) ==================== -->
+      <!-- ==================== หน้า 7: แฟ้มประวัติพนักงาน ==================== -->
       <section id="viewEmployees" class="hidden space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
@@ -553,14 +606,22 @@
               <p class="text-xs text-slate-500">คลิกที่ชื่อพนักงานเพื่อเปิดแฟ้มส่วนตัว · สิทธิ์ Superadmin สามารถเพิ่มหรือลบข้อมูลในแฟ้มส่วนตัวได้</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <input type="text" id="searchEmpInput" oninput="renderEmployeeTable()" placeholder="ค้นหารหัส / ชื่อ / ตำแหน่ง..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-60 bg-white" />
-              <button type="button" onclick="toggleAddEmployeeDrawer()" class="hr-only px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold">
-                + เพิ่มพนักงาน
-              </button>
+              <input type="text" id="searchEmpInput" oninput="renderEmployeeTable()" placeholder="ค้นหารหัส / ชื่อ / ตำแหน่ง..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-52 bg-white" />
+              <select id="filterEmpBranchSelect" onchange="renderEmployeeTable()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs bg-white">
+                <option value="ALL">ทุกสังกัด</option>
+                <option value="RP">RP</option>
+                <option value="L36">L36</option>
+                <option value="S91">S91 (ศุภาลัย จรัญฯ)</option>
+                <option value="RB">RB</option>
+                <option value="RV">RV</option>
+                <option value="HO">HO</option>
+                <option value="NONE">ไม่มีสังกัด</option>
+              </select>
+              <button type="button" onclick="resetEmployeeFilters()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">รีเซ็ต</button>
+              <button type="button" onclick="toggleAddEmployeeDrawer()" class="hr-only px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold">+ เพิ่มพนักงาน</button>
             </div>
           </div>
 
-          <!-- ฟอร์มเพิ่มพนักงานแบบพับเปิดได้เพื่อความสะอาดของหน้า -->
           <form id="employeeForm" class="hr-only hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3.5 text-xs">
             <div class="flex items-center justify-between border-b border-slate-200 pb-2">
               <span class="font-bold text-sm text-slate-900">เพิ่มข้อมูลพนักงานใหม่</span>
@@ -647,7 +708,7 @@
                 <select id="empWorkPattern" onchange="toggleFixedBranchDayBox('add')" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white">
                   <option value="onsite">ประจำสาขาหลัก</option>
                   <option value="branch_1day_wfh">เข้าสาขา 1 วัน/สัปดาห์ + WFH</option>
-                  <option value="hybrid">ยืดหยุ่น (เข้าสาขาได้ทุกแห่ง + WFH)</option>
+                  <option value="hybrid">ยืดหยุ่น (Hybird)</option>
                   <option value="bhub">ดูแลหลังการเช่า + WFH</option>
                   <option value="wfh_only">ทำงานที่บ้านเต็มเวลา</option>
                 </select>
@@ -690,7 +751,6 @@
             </div>
           </form>
 
-          <!-- ตารางรายชื่อพนักงานสไตล์ empeo (สะอาด ไม่แสดงแผนก/ฝ่าย) -->
           <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -772,6 +832,47 @@
     </main>
   </div>
 
+  <!-- โมดอลปริ้นใบลา (มีเลขที่ใบลากำกับ) -->
+  <div id="printLeaveModal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl border border-slate-200">
+      <div id="printableLeaveSlip" class="space-y-3 text-xs text-slate-800">
+        <div class="flex items-start justify-between border-b border-slate-200 pb-3">
+          <div>
+            <div class="font-extrabold text-base text-slate-900">ใบลาปฏิบัติงาน / ขอใช้สิทธิ์วันหยุด</div>
+            <div class="text-[11px] text-slate-500">ระบบบริหารงานบุคคล HIVEWORK</div>
+          </div>
+          <div class="text-right">
+            <div class="font-mono font-extrabold text-sm text-orange-700" id="printLeaveDocNo">เลขที่: -</div>
+            <div class="text-[11px] text-slate-500" id="printLeaveStatus">-</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+          <div><span class="text-slate-500">ผู้ขอลา:</span> <b id="printLeaveEmpName">-</b></div>
+          <div><span class="text-slate-500">รหัสพนักงาน:</span> <b id="printLeaveEmpCode">-</b></div>
+          <div><span class="text-slate-500">ประเภทการลา:</span> <b id="printLeaveType">-</b></div>
+          <div><span class="text-slate-500">จำนวนวัน:</span> <b id="printLeaveDays">-</b></div>
+          <div class="col-span-2"><span class="text-slate-500">ช่วงวันที่ลา:</span> <b id="printLeaveDateRange">-</b></div>
+          <div class="col-span-2"><span class="text-slate-500">เหตุผล / ผู้รับผิดชอบงานแทน:</span> <b id="printLeaveReason">-</b></div>
+        </div>
+        <div class="grid grid-cols-2 gap-6 pt-6 text-center text-[11px]">
+          <div class="space-y-1">
+            <div class="border-b border-slate-300 pb-5"></div>
+            <div class="font-semibold">ลายมือชื่อผู้ยื่นใบลา</div>
+          </div>
+          <div class="space-y-1">
+            <div class="border-b border-slate-300 pb-5"></div>
+            <div class="font-semibold">ลายมือชื่อผู้อนุมัติ</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="no-print flex gap-2 pt-2">
+        <button type="button" onclick="closePrintLeaveModal()" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs">ปิด</button>
+        <button type="button" onclick="window.print()" class="flex-1 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs">🖨️ ปริ้นใบลา</button>
+      </div>
+    </div>
+  </div>
+
   <!-- โมดอลแฟ้มส่วนตัวเมื่อคลิกที่ชื่อพนักงาน (ให้ Superadmin เพิ่ม/ลบข้อมูลได้) -->
   <div id="personalFileModal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-xl border border-slate-200 max-h-[88vh] overflow-y-auto">
@@ -795,7 +896,7 @@
         </div>
 
         <form id="pfAddItemForm" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2 bg-orange-50/50 p-3 rounded-xl border border-orange-200/80 text-xs">
-          <input type="text" id="pfItemTopic" required placeholder="หัวข้อแฟ้มส่วนตัว เช่น สัญญา / เอกสาร / หมายเหตุ" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+          <input type="text" id="pfItemTopic" required placeholder="หัวข้อแฟ้มส่วนตัว" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
           <input type="text" id="pfItemDetail" required placeholder="รายละเอียดข้อมูล" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
           <button type="submit" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white font-bold">+ เพิ่มข้อมูล</button>
         </form>
@@ -878,7 +979,7 @@
             <select id="editEmpWorkPattern" onchange="toggleFixedBranchDayBox('edit')" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
               <option value="onsite">ประจำสาขาหลัก</option>
               <option value="branch_1day_wfh">เข้าสาขา 1 วัน/สัปดาห์ + WFH</option>
-              <option value="hybrid">ยืดหยุ่น (เข้าสาขาได้ทุกแห่ง + WFH)</option>
+              <option value="hybrid">ยืดหยุ่น (Hybird)</option>
               <option value="bhub">ดูแลหลังการเช่า + WFH</option>
               <option value="wfh_only">ทำงานที่บ้านเต็มเวลา</option>
             </select>
@@ -1015,6 +1116,7 @@
     let employeesData = [];
     let branchesData = [];
     let schedLeavesData = [];
+    let allLeavesCache = [];
     let schedAttendanceData = [];
     let schedShiftChangesData = [];
     let kpiRecordsCache = [];
@@ -1028,7 +1130,6 @@
     let scheduleOffset = 0;
     let activeDossierTab = "overview";
 
-    // รายการวันหยุดพิเศษประจำเดือน เพื่อแสดงให้พนักงานเลือกนำไปใช้สิทธิ์ของตนเอง
     const SPECIAL_HOLIDAYS_BY_MM = {
       "01": [{ day: "01", name: "วันขึ้นปีใหม่" }],
       "02": [{ day: "21", name: "วันมาฆบูชา" }],
@@ -1068,7 +1169,7 @@
     const WORK_PATTERN_LABELS = {
       onsite: { label: "ประจำสาขาหลัก", short: "ประจำสาขา", cls: "bg-slate-100 text-slate-700" },
       branch_1day_wfh: { label: "เข้าสาขา 1 วัน/สัปดาห์ + WFH", short: "สาขา 1 วัน+WFH", cls: "bg-purple-100 text-purple-900" },
-      hybrid: { label: "ยืดหยุ่น (เข้าสาขาได้ทุกแห่ง + WFH)", short: "ยืดหยุ่น", cls: "bg-violet-100 text-violet-950" },
+      hybrid: { label: "ยืดหยุ่น (Hybird)", short: "ยืดหยุ่น (Hybird)", cls: "bg-violet-100 text-violet-950" },
       bhub: { label: "ดูแลหลังการเช่า + WFH", short: "ดูแลหลังเช่า", cls: "bg-teal-100 text-teal-950" },
       wfh_only: { label: "ทำงานที่บ้านเต็มเวลา", short: "ที่บ้าน", cls: "bg-emerald-100 text-emerald-950" }
     };
@@ -1118,12 +1219,12 @@
       if (!s || s === "NONE") return { code: "NONE", label: "ไม่มีสังกัด", blockCls: "bg-slate-100 text-slate-600", pillCls: "bg-slate-100 text-slate-700 font-semibold" };
       if (s.includes("RICHPARK") || s === "RP") return { code: "RP", label: "RP", blockCls: "bg-purple-100 text-purple-900", pillCls: "bg-purple-100 text-purple-900 font-semibold" };
       if (s.includes("RATCHADA") || s === "L36") return { code: "L36", label: "L36", blockCls: "bg-amber-100 text-amber-950", pillCls: "bg-amber-100 text-amber-900 font-semibold" };
-      if (s.includes("SPL") || s === "S91") return { code: "S91", label: "S91", blockCls: "bg-sky-100 text-sky-900", pillCls: "bg-sky-100 text-sky-900 font-semibold" };
+      if (s.includes("SPL") || s === "S91") return { code: "S91", label: "S91 (ศุภาลัย จรัญฯ)", blockCls: "bg-sky-100 text-sky-900", pillCls: "bg-sky-100 text-sky-900 font-semibold" };
       if (s.includes("UDRB") || s === "RB") return { code: "RB", label: "RB", blockCls: "bg-pink-100 text-pink-900", pillCls: "bg-pink-100 text-pink-900 font-semibold" };
       if (s.includes("UDRV") || s === "RV") return { code: "RV", label: "RV", blockCls: "bg-rose-100 text-rose-900", pillCls: "bg-rose-100 text-rose-900 font-semibold" };
       if (s.includes("HEADOFFICE") || s === "HO") return { code: "HO", label: "HO", blockCls: "bg-indigo-100 text-indigo-950", pillCls: "bg-indigo-100 text-indigo-900 font-semibold" };
       if (s === "WFH") return { code: "WFH", label: "WFH", blockCls: "bg-emerald-100 text-emerald-950", pillCls: "bg-emerald-100 text-emerald-900 font-semibold" };
-      if (s === "HYBRID") return { code: "Hybrid", label: "ยืดหยุ่น", blockCls: "bg-violet-100 text-violet-950", pillCls: "bg-violet-100 text-violet-900 font-semibold" };
+      if (s === "HYBRID") return { code: "Hybrid", label: "ยืดหยุ่น (Hybird)", blockCls: "bg-violet-100 text-violet-950", pillCls: "bg-violet-100 text-violet-900 font-semibold" };
       if (s === "BHUB") return { code: "BHub", label: "ดูแลหลังเช่า", blockCls: "bg-teal-100 text-teal-950", pillCls: "bg-teal-100 text-teal-900 font-semibold" };
       return { code: rawCodeOrName, label: rawCodeOrName, blockCls: "bg-slate-100 text-slate-700", pillCls: "bg-slate-100 text-slate-700 font-semibold" };
     }
@@ -1269,15 +1370,17 @@
       document.getElementById("scTargetDate").value = todayStr;
       document.getElementById("leaveStartDate").value = todayStr;
       document.getElementById("leaveEndDate").value = todayStr;
+      document.getElementById("leaveMonthSearchPicker").value = todayStr.slice(0, 7);
 
       document.getElementById("kpiPrivacyHint").textContent = isHrOrExec()
         ? "สิทธิ์ฝ่ายบุคคล/ผู้บริหาร/Superadmin: แสดงผลประเมินตามสิทธิ์"
         : (currentUserEmp?.role === "supervisor" ? "สิทธิ์หัวหน้า: แสดงผลประเมินเฉพาะของตนเองและลูกน้อง" : "สิทธิ์พนักงานทั่วไป: แสดงผลประเมินเฉพาะของตนเองเท่านั้น");
 
       checkMobileGuard();
+      await loadMasterData();
+      await loadLeaveRequests();
       onLeaveTypeChange();
       renderSelectedMonthHolidays(todayStr);
-      await loadMasterData();
       await loadDashboardData();
       resetIdleLogoutTimer();
     }
@@ -1304,7 +1407,8 @@
       if (tab === "dashboard") loadDashboardData();
       if (tab === "shiftchange") { loadShiftChanges(); loadDayOffSwaps(); }
       if (tab === "leave") {
-        const sVal = document.getElementById("leaveStartDate").value || toBangkokDateStr(new Date());
+        const pickerVal = document.getElementById("leaveMonthSearchPicker").value;
+        const sVal = document.getElementById("leaveStartDate").value || (pickerVal ? `${pickerVal}-01` : toBangkokDateStr(new Date()));
         renderSelectedMonthHolidays(sVal);
         loadLeaveRequests();
       }
@@ -1359,11 +1463,36 @@
       await loadSchedulePeriodData();
     }
 
-    // ==================== วันหยุดพิเศษประจำเดือนที่เลือกในหน้ายื่นใบลา ====================
+    // ==================== วันหยุดพิเศษตามเดือนที่เลือกในหน้ายื่นใบลา ====================
+    function onLeaveMonthPickerChange() {
+      const ym = document.getElementById("leaveMonthSearchPicker").value;
+      if (!ym) return;
+      const sampleIso = `${ym}-01`;
+      document.getElementById("leaveStartDate").value = sampleIso;
+      document.getElementById("leaveEndDate").value = sampleIso;
+      calculateLeaveDays();
+      renderSelectedMonthHolidays(sampleIso);
+      renderLeaveTableFiltered();
+    }
+
     function onLeaveDateOrMonthChange() {
       const startVal = document.getElementById("leaveStartDate").value;
-      if (startVal) renderSelectedMonthHolidays(startVal);
+      if (startVal) {
+        document.getElementById("leaveMonthSearchPicker").value = startVal.slice(0, 7);
+        renderSelectedMonthHolidays(startVal);
+      }
       calculateLeaveDays();
+    }
+
+    function resetLeaveMonthAndFilters() {
+      const todayStr = toBangkokDateStr(new Date());
+      document.getElementById("leaveMonthSearchPicker").value = todayStr.slice(0, 7);
+      document.getElementById("leaveStartDate").value = todayStr;
+      document.getElementById("leaveEndDate").value = todayStr;
+      document.getElementById("leaveDaysInput").value = "1";
+      calculateLeaveDays();
+      renderSelectedMonthHolidays(todayStr);
+      renderLeaveTableFiltered();
     }
 
     function renderSelectedMonthHolidays(isoDateStr) {
@@ -1407,14 +1536,43 @@
       if (f) f.classList.toggle("hidden");
     }
 
+    function resetScheduleFilters() {
+      const sEl = document.getElementById("schedSearch");
+      const bEl = document.getElementById("schedBranchFilter");
+      if (sEl) sEl.value = "";
+      if (bEl) bEl.value = "ALL";
+      scheduleOffset = 0;
+      loadSchedulePeriodData();
+    }
+
+    function resetDashboardFilter() {
+      window._dashActiveFilter = "ALL";
+      renderDashboardFilteredTable();
+      loadDashboardData();
+    }
+
+    function resetEmployeeFilters() {
+      const sEl = document.getElementById("searchEmpInput");
+      const bEl = document.getElementById("filterEmpBranchSelect");
+      if (sEl) sEl.value = "";
+      if (bEl) bEl.value = "ALL";
+      renderEmployeeTable();
+    }
+
     function renderEmployeeTable() {
       const q = (document.getElementById("searchEmpInput")?.value || "").trim().toLowerCase();
-      const filtered = employeesData.filter((e) => !q
-        || (e.emp_code || "").toLowerCase().includes(q)
-        || (e.full_name || "").toLowerCase().includes(q)
-        || (e.nickname || "").toLowerCase().includes(q)
-        || (e.position_title || "").toLowerCase().includes(q)
-      );
+      const brFilter = document.getElementById("filterEmpBranchSelect")?.value || "ALL";
+
+      const filtered = employeesData.filter((e) => {
+        const matchQ = !q
+          || (e.emp_code || "").toLowerCase().includes(q)
+          || (e.full_name || "").toLowerCase().includes(q)
+          || (e.nickname || "").toLowerCase().includes(q)
+          || (e.position_title || "").toLowerCase().includes(q);
+        const br = branchesData.find((b) => b.id === e.current_branch_id);
+        const shortCode = getShortLocationMeta(br ? br.branch_code : "NONE").code;
+        return matchQ && (brFilter === "ALL" || shortCode === brFilter);
+      });
 
       document.getElementById("empTableBody").innerHTML = filtered.map((e) => {
         const br = branchesData.find((b) => b.id === e.current_branch_id);
@@ -1730,7 +1888,7 @@
       document.getElementById("dossierDeptLine").textContent = `สังกัด: ${br ? br.branch_name : "ไม่มีสังกัด"}`;
       document.getElementById("dossierEmpCode").textContent = `#${emp.emp_code}`;
       document.getElementById("dossierTenureText").textContent = `เริ่มงาน: ${emp.join_date || "-"}`;
-      document.getElementById("dossierHBadge").textContent = isH18 ? "18 วัน/ปี" : "13 วัน/ปี";
+      document.getElementById("dossierHBadge").textContent = isH18 ? "H18 (18 วัน/ปี)" : "H13 (13 วัน/ปี)";
       document.getElementById("dossierBranchBadge").textContent = `${shortMeta.label} · ${(emp.shift_start || "10:00").slice(0,5)}-${(emp.shift_end || "18:00").slice(0,5)}`;
 
       const area = document.getElementById("dossierContentArea");
@@ -1771,7 +1929,7 @@
               <div><b>วันหยุดประจำสัปดาห์:</b> <span class="font-bold text-orange-700">วัน${offDays}</span></div>
             </div>
             <div class="border border-orange-200 rounded-xl p-4 space-y-2 bg-orange-50/40">
-              <div class="font-bold text-sm text-slate-900">สิทธิ์วันหยุดประจำปีของคุณ</div>
+              <div class="font-bold text-sm text-slate-900">สิทธิ์วันหยุดประจำปี (${isH18 ? "H18" : "H13"})</div>
               <div class="grid grid-cols-3 gap-2 text-center pt-1">
                 <div class="p-2 rounded-xl bg-white border border-slate-200">
                   <div class="text-[11px] text-slate-500">สิทธิ์ทั้งหมด</div>
@@ -1858,6 +2016,22 @@
       renderVisualSchedule();
     }
 
+    function getLeaveDisplayName(leaveType, emp) {
+      const isH18 = emp?.tenure_tier === "old_18";
+      const map = {
+        personal: "ลากิจ",
+        sick: "ลาป่วย",
+        annual: "ลาพักร้อน",
+        h_day: isH18 ? "H18" : "H13",
+        hdl: "ลาครึ่งวัน",
+        hds: "ลาป่วยครึ่งวัน",
+        training: "อบรม / ดูงาน",
+        personal_unpaid: "ลาไม่รับค่าจ้าง",
+        other: "ลาอื่นๆ"
+      };
+      return map[leaveType] || leaveType;
+    }
+
     function renderVisualSchedule() {
       const daysArr = getScheduleDatesArray();
       const todayIso = toBangkokDateStr(new Date());
@@ -1894,19 +2068,16 @@
 
         const cellsHtml = daysArr.map((d) => {
           const defaultCellMeta = getEmployeeDefaultCellDisplay(emp, d.dayCode);
-          const hLeave = schedLeavesData.find((l) => l.employee_id === emp.id && l.leave_type === "h_day" && d.iso >= l.start_date && d.iso <= l.end_date);
-          const otherLeave = schedLeavesData.find((l) => l.employee_id === emp.id && l.leave_type !== "h_day" && d.iso >= l.start_date && d.iso <= l.end_date);
+          const leaveRow = schedLeavesData.find((l) => l.employee_id === emp.id && d.iso >= l.start_date && d.iso <= l.end_date);
           const att = schedAttendanceData.find((a) => a.employee_id === emp.id && a.work_date === d.iso);
           const sc = schedShiftChangesData.find((s) => s.employee_id === emp.id && s.target_date === d.iso);
 
           let blockCls = defaultCellMeta.blockCls, centerLabel = defaultCellMeta.label, cornerBadge = "", subTime = scheduleHorizon === "week" ? shiftShort : "";
 
-          if (hLeave) {
-            blockCls = "bg-pink-100 text-pink-900"; centerLabel = "วันหยุด";
-            cornerBadge = `<span class="px-1 py-0.5 rounded text-[9px] font-extrabold bg-black/20">H</span>`;
-            subTime = "";
-          } else if (otherLeave) {
-            blockCls = "bg-purple-200 text-purple-950"; centerLabel = "ลา";
+          if (leaveRow) {
+            blockCls = leaveRow.leave_type === "h_day" ? "bg-pink-100 text-pink-900" : "bg-purple-100 text-purple-950";
+            centerLabel = getLeaveDisplayName(leaveRow.leave_type, emp);
+            cornerBadge = `<span class="px-1 py-0.5 rounded text-[9px] font-bold bg-black/15">ลา</span>`;
             subTime = "";
           } else if ((att && (att.status === "absent" || att.work_mode === "off")) || (!att && offSet.has(d.dayCode))) {
             blockCls = "bg-slate-200/80 text-slate-500"; centerLabel = "W";
@@ -2034,7 +2205,7 @@
       const pillConfigs = [
         { code: "RP", name: "ริชพาร์ค", cls: "bg-purple-100 text-purple-950 border-purple-300" },
         { code: "L36", name: "รัชดา 36", cls: "bg-amber-100 text-amber-950 border-amber-300" },
-        { code: "S91", name: "สุทธิสาร 91", cls: "bg-sky-100 text-sky-950 border-sky-300" },
+        { code: "S91", name: "ศุภาลัย จรัญฯ", cls: "bg-sky-100 text-sky-950 border-sky-300" },
         { code: "RB", name: "สาขา RB", cls: "bg-pink-100 text-pink-950 border-pink-300" },
         { code: "RV", name: "สาขา RV", cls: "bg-rose-100 text-rose-950 border-rose-300" },
         { code: "HO", name: "สำนักงานใหญ่", cls: "bg-indigo-100 text-indigo-950 border-indigo-300" },
@@ -2071,6 +2242,20 @@
     }
 
     // ==================== เปลี่ยนกะ/สาขา & สลับวันหยุด ====================
+    function resetShiftChangeForm() {
+      const todayStr = toBangkokDateStr(new Date());
+      document.getElementById("scTargetDate").value = todayStr;
+      document.getElementById("scNewShiftPreset").value = "10:00-18:00";
+      document.getElementById("scReason").value = "";
+      document.getElementById("scMsg").textContent = "";
+    }
+    function resetSwapForm() {
+      document.getElementById("swapWorkDate").value = "";
+      document.getElementById("swapOffDate").value = "";
+      document.getElementById("swapReason").value = "";
+      document.getElementById("swapMsg").textContent = "";
+    }
+
     document.getElementById("shiftChangeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUserEmp) return;
@@ -2154,13 +2339,60 @@
     }
 
     // ==================== ยื่นใบลา ====================
-    function onLeaveTypeChange() {
-      document.getElementById("leavePolicyHint").innerHTML = `<b>เงื่อนไขการลา:</b> กรุณายื่นล่วงหน้าตามระเบียบบริษัท และระบุผู้รับผิดชอบงานแทนให้ชัดเจน`;
-      if (currentUserEmp) {
-        const isH18 = currentUserEmp.tenure_tier === "old_18";
-        document.getElementById("leaveQuotaQuickBadge").textContent = `สิทธิ์วันหยุดประจำปีของคุณ: ${isH18 ? 18 : 13} วัน`;
-      }
+    function getQuotaForType(leaveType, emp) {
+      const isH18 = emp?.tenure_tier === "old_18";
+      const quotaMap = {
+        personal: 3,
+        sick: 30,
+        annual: 6,
+        h_day: isH18 ? 18 : 13
+      };
+      const totalQuota = quotaMap[leaveType] ?? null;
+      if (totalQuota === null || !emp) return null;
+
+      const usedDays = (allLeavesCache || [])
+        .filter((l) => l.employee_id === emp.id && l.leave_type === leaveType && l.status !== "rejected")
+        .reduce((sum, l) => sum + Number(l.total_days || 0), 0);
+      const remainingDays = Math.max(0, totalQuota - usedDays);
+      return { totalQuota, usedDays, remainingDays };
     }
+
+    function updateNextLeaveDocNoBadge() {
+      const yrBe = new Date().getFullYear() + 543;
+      const nextNum = String((allLeavesCache.length || 0) + 1).padStart(3, "0");
+      const el = document.getElementById("leaveDocNoBadge");
+      if (el) el.textContent = `เลขที่: LV-${yrBe}-${nextNum}`;
+    }
+
+    function onLeaveTypeChange() {
+      const val = document.getElementById("leaveTypeSelect").value;
+      const labelName = getLeaveDisplayName(val, currentUserEmp);
+      const qInfo = getQuotaForType(val, currentUserEmp);
+
+      if (qInfo) {
+        document.getElementById("leaveQuotaSummaryText").textContent = `${labelName}: ใช้ไปแล้ว ${qInfo.usedDays} วัน เหลือ ${qInfo.remainingDays} วัน`;
+        document.getElementById("leaveQuotaQuickBadge").textContent = `สิทธิ์เต็ม ${qInfo.totalQuota} วัน/ปี`;
+      } else {
+        document.getElementById("leaveQuotaSummaryText").textContent = `${labelName}: ตามเงื่อนไขที่กำหนด`;
+        document.getElementById("leaveQuotaQuickBadge").textContent = "ตามระเบียบ";
+      }
+      document.getElementById("leavePolicyHint").innerHTML = `<b>เงื่อนไข${labelName}:</b> กรุณายื่นล่วงหน้าตามระเบียบบริษัท และระบุผู้รับผิดชอบงานแทนให้ชัดเจน`;
+    }
+
+    function resetLeaveForm() {
+      const todayStr = toBangkokDateStr(new Date());
+      document.getElementById("leaveTypeSelect").value = "personal";
+      document.getElementById("leaveStartDate").value = todayStr;
+      document.getElementById("leaveEndDate").value = todayStr;
+      document.getElementById("leaveDaysInput").value = "1";
+      document.getElementById("leaveReasonInput").value = "";
+      document.getElementById("memoFileInput").value = "";
+      document.getElementById("leaveMsg").textContent = "";
+      toggleMemoRequired();
+      onLeaveTypeChange();
+      renderSelectedMonthHolidays(todayStr);
+    }
+
     function calculateLeaveDays() {
       const s = document.getElementById("leaveStartDate").value, e = document.getElementById("leaveEndDate").value;
       if (!s || !e) return;
@@ -2195,35 +2427,123 @@
       document.getElementById("leaveReasonInput").value = "";
       document.getElementById("memoFileInput").value = "";
       await loadLeaveRequests();
+      onLeaveTypeChange();
     });
+
+    function formatLeaveDocNumber(r, idx) {
+      const yr = (r.start_date || toBangkokDateStr(new Date())).slice(0, 4);
+      const yrBe = parseInt(yr, 10) + 543;
+      const suffix = String(r.id || idx + 1).replace(/[^A-Za-z0-9]/g, "").slice(-4).toUpperCase() || String(idx + 1).padStart(3, "0");
+      return `LV-${yrBe}-${suffix}`;
+    }
 
     async function loadLeaveRequests() {
       const { data } = await sb.from("leave_requests").select("*").order("created_at", { ascending: false });
-      const allLeaves = data || [];
+      allLeavesCache = data || [];
+      updateNextLeaveDocNoBadge();
+      renderLeaveTableFiltered();
+    }
+
+    function resetLeaveTableFilters() {
+      const fKw = document.getElementById("leaveFilterKeyword");
+      const fType = document.getElementById("leaveFilterType");
+      const fSt = document.getElementById("leaveFilterStatus");
+      if (fKw) fKw.value = "";
+      if (fType) fType.value = "ALL";
+      if (fSt) fSt.value = "ALL";
+      renderLeaveTableFiltered();
+    }
+
+    function renderLeaveTableFiltered() {
       const statusMap = {
         pending_sup: `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">รอหัวหน้า/ฝ่ายบุคคลอนุมัติ</span>`,
         pending_hr: `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-semibold">รอฝ่ายบุคคลอนุมัติ</span>`,
         approved: `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">อนุมัติแล้ว</span>`,
         rejected: `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold">ไม่อนุมัติ</span>`
       };
-      const visibleLeaves = allLeaves.filter((r) => canViewOrManageSubordinate(r.employee_id));
+      const statusTextPlain = {
+        pending_sup: "รอหัวหน้า/ฝ่ายบุคคลอนุมัติ",
+        pending_hr: "รอฝ่ายบุคคลอนุมัติ",
+        approved: "อนุมัติแล้ว",
+        rejected: "ไม่อนุมัติ"
+      };
+
+      const selectedMonth = document.getElementById("leaveMonthSearchPicker")?.value || "";
+      const kw = (document.getElementById("leaveFilterKeyword")?.value || "").trim().toLowerCase();
+      const selectedType = document.getElementById("leaveFilterType")?.value || "ALL";
+      const selectedStatus = document.getElementById("leaveFilterStatus")?.value || "ALL";
+
+      const visibleLeaves = allLeavesCache.filter((r, idx) => {
+        if (!canViewOrManageSubordinate(r.employee_id)) return false;
+        const emp = employeesData.find((x) => x.id === r.employee_id);
+        const docNo = formatLeaveDocNumber(r, idx).toLowerCase();
+        const matchMonth = !selectedMonth || (r.start_date || "").startsWith(selectedMonth) || (r.end_date || "").startsWith(selectedMonth);
+        const matchType = selectedType === "ALL" || r.leave_type === selectedType;
+        const matchStatus = selectedStatus === "ALL" || r.status === selectedStatus;
+        const matchKw = !kw
+          || docNo.includes(kw)
+          || (r.reason || "").toLowerCase().includes(kw)
+          || (emp?.full_name || "").toLowerCase().includes(kw)
+          || (emp?.nickname || "").toLowerCase().includes(kw);
+        return matchMonth && matchType && matchStatus && matchKw;
+      });
+
+      window._filteredLeavesList = visibleLeaves;
+
       document.getElementById("leaveTableBody").innerHTML = visibleLeaves.length
-        ? visibleLeaves.map((r) => {
+        ? visibleLeaves.map((r, idx) => {
             const emp = employeesData.find((x) => x.id === r.employee_id);
+            const docNo = formatLeaveDocNumber(r, idx);
+            const typeName = getLeaveDisplayName(r.leave_type, emp);
             const canApproveThisLeave = isHrOrExec() || (currentUserEmp?.role === "supervisor" && isDirectSubordinate(emp));
-            let btns = "-";
-            if ((r.status === "pending_sup" || r.status === "pending_hr") && canApproveThisLeave) {
-              btns = `<button onclick="approveOrRejectLeave('${r.id}', 'approved')" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-semibold mr-1">อนุมัติ</button><button onclick="approveOrRejectLeave('${r.id}', 'rejected')" class="px-2.5 py-1 rounded bg-rose-600 text-white font-semibold">ไม่อนุมัติ</button>`;
-            }
-            return `<tr><td class="py-2 px-2 font-bold text-slate-900">${emp ? `${emp.full_name} (${emp.nickname || "-"})` : "-"}</td><td class="py-2 px-2">${r.leave_type}</td><td class="py-2 px-2">${r.start_date} ถึง ${r.end_date} (${r.total_days} วัน) · ${r.reason || ""}</td><td class="py-2 px-2">${r.memo_file_url ? `<button onclick="openEvidenceFile('${r.memo_file_url}')" class="text-emerald-700 underline font-semibold">ดูไฟล์</button>` : "-"}</td><td class="py-2 px-2">${statusMap[r.status] || r.status}</td><td class="py-2 px-2">${btns}</td></tr>`;
+            const approveBtns = ((r.status === "pending_sup" || r.status === "pending_hr") && canApproveThisLeave)
+              ? `<button type="button" onclick="approveOrRejectLeave('${r.id}', 'approved')" class="px-2 py-1 rounded bg-emerald-600 text-white font-semibold mr-1">อนุมัติ</button><button type="button" onclick="approveOrRejectLeave('${r.id}', 'rejected')" class="px-2 py-1 rounded bg-rose-600 text-white font-semibold mr-1">ไม่อนุมัติ</button>`
+              : "";
+            const printBtn = `<button type="button" onclick="openPrintLeaveSlip(${idx})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">🖨️ ปริ้น</button>`;
+
+            return `<tr>
+              <td class="py-2.5 px-2 font-mono font-bold text-slate-800 whitespace-nowrap">${docNo}</td>
+              <td class="py-2.5 px-2 font-bold text-slate-900">${emp ? `${emp.full_name} (${emp.nickname || "-"})` : "-"}</td>
+              <td class="py-2.5 px-2 font-semibold text-slate-800 whitespace-nowrap">${typeName}</td>
+              <td class="py-2.5 px-2">${r.start_date} ถึง ${r.end_date} (${r.total_days} วัน) · ${r.reason || ""}</td>
+              <td class="py-2.5 px-2 whitespace-nowrap">${statusMap[r.status] || (statusTextPlain[r.status] || r.status)}</td>
+              <td class="py-2.5 px-2 text-right whitespace-nowrap">${approveBtns}${printBtn}</td>
+            </tr>`;
           }).join("")
-        : `<tr><td colspan="6" class="py-4 text-center text-slate-400">ไม่มีรายการใบลาของตนเองหรือลูกน้อง</td></tr>`;
+        : `<tr><td colspan="6" class="py-5 text-center text-slate-400">ไม่พบรายการใบลาตามเงื่อนไขที่เลือก</td></tr>`;
+    }
+
+    function openPrintLeaveSlip(idx) {
+      const r = (window._filteredLeavesList || [])[idx];
+      if (!r) return;
+      const emp = employeesData.find((x) => x.id === r.employee_id) || currentUserEmp;
+      const statusTextPlain = {
+        pending_sup: "รอหัวหน้า/ฝ่ายบุคคลอนุมัติ",
+        pending_hr: "รอฝ่ายบุคคลอนุมัติ",
+        approved: "อนุมัติแล้ว",
+        rejected: "ไม่อนุมัติ"
+      };
+
+      document.getElementById("printLeaveDocNo").textContent = `เลขที่: ${formatLeaveDocNumber(r, idx)}`;
+      document.getElementById("printLeaveStatus").textContent = statusTextPlain[r.status] || r.status;
+      document.getElementById("printLeaveEmpName").textContent = emp ? `${emp.full_name} (${emp.nickname || "-"})` : "-";
+      document.getElementById("printLeaveEmpCode").textContent = emp?.emp_code || "-";
+      document.getElementById("printLeaveType").textContent = getLeaveDisplayName(r.leave_type, emp);
+      document.getElementById("printLeaveDays").textContent = `${r.total_days} วัน`;
+      document.getElementById("printLeaveDateRange").textContent = `${r.start_date} ถึง ${r.end_date}`;
+      document.getElementById("printLeaveReason").textContent = r.reason || "-";
+      document.getElementById("printLeaveModal").classList.remove("hidden");
+    }
+
+    function closePrintLeaveModal() {
+      document.getElementById("printLeaveModal").classList.add("hidden");
     }
 
     async function approveOrRejectLeave(reqId, nextStatus) {
       if (!isManagerRole()) return;
       await sb.from("leave_requests").update({ status: nextStatus, updated_at: new Date().toISOString() }).eq("id", reqId);
       await loadLeaveRequests();
+      onLeaveTypeChange();
     }
 
     async function openEvidenceFile(path) {
