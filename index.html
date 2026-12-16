@@ -101,7 +101,7 @@
             ประเมิน KPI
           </button>
           <button onclick="switchTab('employees')" id="tabEmployees" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
-            บุคลากร
+            แฟ้มประวัติพนักงาน
           </button>
           <button onclick="switchTab('checkin')" id="tabCheckin" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
             เช็กอิน–เอาต์
@@ -182,8 +182,8 @@
       <section id="viewCareer" class="hidden space-y-4">
         <div class="no-print bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-slate-700">เลือกดูประวัติ:</span>
-            <select id="profileViewerSelect" onchange="renderEmployeeDossier()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white"></select>
+            <span class="text-xs font-bold text-slate-700">แฟ้มประวัติส่วนตัวของฉัน</span>
+            <select id="profileViewerSelect" class="hidden"></select>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btnSelfEditProfile" onclick="openSelfEditProfileModal()" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold">
@@ -193,7 +193,7 @@
               📷 อัปโหลดรูปโปรไฟล์
               <input type="file" id="avatarFileInput" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden" />
             </label>
-            <button type="button" onclick="openAddCareerModal()" class="manager-only px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold">
+            <button type="button" onclick="openAddCareerModal()" class="exec-only px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold">
               + เพิ่มข้อตกลง / ผลงาน
             </button>
           </div>
@@ -708,10 +708,417 @@
         </div>
 
                 <form id="kpiFullForm" class="manager-only bg-white rounded-2xl shadow-sm p-4 space-y-4 border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="font-bold text-lg text-slate-900">กรอกประเมิน KPI รายเดือน (กรอกคะแนนแล้วคำนวณเกรดและส่งผลไปหน้าพนักงานทันที)</h2>
+              <p class="text-xs text-slate-500">ขั้นตอนกระบวนการทำงาน (80%) ประเมินโดยหัวหน้า/ผู้บริหาร · วินัย (20%) กำหนดโดย HR · กดบันทึกแล้วแสดงในหน้าของพนักงานทันที</p>
+            </div>
+            <div class="px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-right">
+              <div class="text-[11px] text-emerald-800 font-semibold">คะแนนรวม & เกรดอัตโนมัติ</div>
+              <div id="liveKpiNetPreview" class="text-lg font-extrabold text-emerald-700">100.00 (Grade A)</div>
+            </div>
+          </div>
+
+          <!-- แถวกรอกหลักแบบกระชับคล้าย Google Sheet -->
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">พนักงานที่ประเมิน *</label>
+              <select id="kpiTargetEmp" onchange="syncDisciplineForKpi()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white font-semibold"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">รอบเดือน *</label>
+              <input type="month" id="kpiTargetMonth" onchange="syncDisciplineForKpi()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">คะแนนขั้นตอนงานรวม (เต็ม 80 + Bonus)</label>
+              <input type="number" step="0.25" min="0" max="100" id="kpiQuickSopTotal" value="80" oninput="applyQuickKpiScore()" class="w-full border border-sky-300 rounded-xl px-3 py-2 text-sm bg-sky-50/60 font-bold text-sky-950" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">คะแนนวินัยโดย HR (เต็ม 20)</label>
+              <input type="number" step="0.5" min="0" max="20" id="kpiDiscInput" value="20" oninput="recalcKpiPreview()" required class="w-full border border-amber-300 rounded-xl px-3 py-2 text-sm bg-amber-50 font-bold text-amber-950" />
+            </div>
+          </div>
+
+          <!-- รายละเอียดย่อย 7 ข้อ + Bonus (ปรับแยกได้หรือซิงก์กับช่องรวมด้านบน) -->
+          <details class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <summary class="cursor-pointer font-bold text-xs text-slate-800">แยกกรอกรายหัวข้อ SOP (7 ข้อ + Bonus) — คลิกเพื่อเปิด/พับ</summary>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">1. คัดทรัพย์ใหม่ (10)</label>
+                <input type="number" step="0.25" min="0" max="10" id="sopListing" value="10" oninput="recalcKpiPreview(true)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">2. บันทึก Inventory (20)</label>
+                <input type="number" step="0.25" min="0" max="20" id="sopInventory" value="20" oninput="recalcKpiPreview(true)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">3. โพสต์งาน/หา Lead (20)</label>
+                <input type="number" step="0.25" min="0" max="20" id="sopMarketing" value="20" oninput="recalcKpiPreview(true)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">4. พร้อมก่อนเปิดห้อง (5)</label>
+                <input type="number" step="0.25" min="0" max="5" id="sopRoomReady" value="5" oninput="recalcKpiPreview(true)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">5. จัดทำเอกสารก่อน-หลัง (5)</label>
+                <input type="number" step="0.25" min="0" max="5" id="sopDocs" value="5" oninput="recalcKpiPreview(true)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">6. ส่งมอบห้อง BHub (10)</label>
+                <input type="number" step="0.25" min="0" max="10" id="sopHandover" value="10" oninput="recalcKpiPreview(true)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">7. ประสานงาน BHub (10)</label>
+                <input type="number" step="0.25" min="0" max="10" id="sopCoordination" value="10" oninput="recalcKpiPreview(true)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Bonus ปิดจอง/ปิดเคส</label>
+                <input type="number" step="0.25" min="0" id="sopBonus" value="0" oninput="recalcKpiPreview(true)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+              </div>
+            </div>
+          </details>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">สาเหตุหักคะแนนวินัย (ถ้ามี)</label>
+              <input type="text" id="kpiDeductionReason" placeholder="เช่น มาสายเกิน 15 นาที / ไม่เช็กอิน" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">ความเห็น / หมายเหตุส่งถึงพนักงาน</label>
+              <input type="text" id="kpiEvalNotes" placeholder="ข้อเสนอแนะหรือคำชมเชย" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <button type="submit" id="saveKpiFullBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow">
+            บันทึกและส่งผลเกรดไปหน้าพนักงานทันที
+          </button>
+          <p id="kpiFullMsg" class="text-sm text-center font-semibold"></p>
+        </form>
+
+        <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-200 space-y-3">
+          <h3 class="font-bold text-base text-slate-900">รายการขอสลับวันหยุดประจำสัปดาห์</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 px-2">พนักงาน</th>
+                  <th class="py-2 px-2">วันหยุดเดิมที่มาทำงาน</th>
+                  <th class="py-2 px-2">วันที่ขอหยุดแทน (OFF)</th>
+                  <th class="py-2 px-2">เหตุผล</th>
+                  <th class="py-2 px-2">สถานะ</th>
+                  <th class="py-2 px-2">อนุมัติ</th>
+                </tr>
+              </thead>
+              <tbody id="swapHistoryBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-200 space-y-3">
+          <h3 class="font-bold text-base text-slate-900">ประวัติการขอเปลี่ยนเวลาทำงานและเปลี่ยนสาขาล่าสุด</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 px-2">วันที่</th>
+                  <th class="py-2 px-2">ชื่อจริง - ชื่อเล่น</th>
+                  <th class="py-2 px-2">เวลาเดิม → เวลาใหม่</th>
+                  <th class="py-2 px-2">จุดปฏิบัติงาน</th>
+                  <th class="py-2 px-2">เหตุผล</th>
+                </tr>
+              </thead>
+              <tbody id="scHistoryBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== หน้า 5: ยื่นใบลา & ประเภทการลา ==================== -->
+      <section id="viewLeave" class="hidden space-y-4">
+        <!-- ฐานข้อมูลวันหยุดบริษัท & กติกาสิทธิ์วันหยุดประจำเดือน -->
+        <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-200 max-w-4xl mx-auto space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">ฐานข้อมูลวันหยุดบริษัท & กติกาการใช้สิทธิ์วันหยุดประจำเดือน</h3>
+              <p class="text-[11px] text-slate-500">บริษัทเปิดให้บริการตามปกติเกือบตลอดทั้งปี ยกเว้นช่วง <b>ปีใหม่</b> และ <b>สงกรานต์</b> พนักงานนำสิทธิ์วันหยุดประจำปี (H18 / H13) มาใช้หยุดได้ในแต่ละเดือน</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">ปิดทำการเฉพาะ ปีใหม่ / สงกรานต์</span>
+          </div>
+
+          <div class="space-y-3 text-xs" id="companyHolidaysList">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-900">ปฏิทินบริษัทฯ ประจำปี 2570 / 2027 (18 รายการ)</span>
+                  <button type="button" onclick="toggleCalendarDetailTable('cal2570Box')" class="text-[11px] text-orange-600 font-bold underline">ดูครบ 18 วัน</button>
+                </div>
+                <div class="text-[11px] text-slate-600 space-y-1">
+                  <div>• <b>ปิดทำการ:</b> 1 ม.ค. 2570 (ปีใหม่), 13–15 เม.ย. 2570 (สงกรานต์), 1 พ.ค. 2570 (วันแรงงานฯ), 30–31 ธ.ค. 2570 (วันหยุดพิเศษ & วันสิ้นปี)</div>
+                  <div>• <b>สลับวันหยุด (12 วัน):</b> 21 ก.พ., 6 เม.ย., 4 พ.ค., 20 พ.ค., 3 มิ.ย., 18 ก.ค., 28 ก.ค., 12 ส.ค., 13 ต.ค., 23 ต.ค., 5 ธ.ค. 2570</div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-cyan-50/50 border border-cyan-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-900">ปฏิทินบริษัทฯ ประจำปี 2569 / 2026 (เฉพาะพนักงานใหม่ H13 · 13 รายการ)</span>
+                  <button type="button" onclick="toggleCalendarDetailTable('cal2569Box')" class="text-[11px] text-cyan-700 font-bold underline">ดูครบ 13 วัน</button>
+                </div>
+                <div class="text-[11px] text-slate-600 space-y-1">
+                  <div>• <b>ปิดทำการ:</b> 1 ม.ค. 2570 (ปีใหม่), 13–15 เม.ย. 2570 (สงกรานต์), 1 พ.ค. 2570 (วันแรงงานฯ), 31 ธ.ค. 2570 (วันสิ้นปี)</div>
+                  <div>• <b>สลับวันหยุด (8 วัน):</b> 21 ก.พ., 20 พ.ค., 3 มิ.ย., 28 ก.ค., 12 ส.ค., 13 ต.ค., 5 ธ.ค. 2570</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ตารางรายละเอียดวันหยุด 2570 (ซ่อน/เปิดได้) -->
+            <div id="cal2570Box" class="hidden border border-slate-200 rounded-xl overflow-hidden bg-white">
+              <div class="bg-slate-800 text-white px-3 py-2 font-bold flex items-center justify-between">
+                <span>รายละเอียดปฏิทินบริษัทฯ ประจำปี 2570 / 2027</span>
+                <button type="button" onclick="toggleCalendarDetailTable('cal2570Box')" class="text-[11px] underline">ซ่อน</button>
+              </div>
+              <div class="overflow-x-auto max-h-60 overflow-y-auto">
+                <table class="w-full text-left border-collapse text-[11px]">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                      <th class="py-1.5 px-2.5">ลำดับ</th>
+                      <th class="py-1.5 px-2.5">เดือน</th>
+                      <th class="py-1.5 px-2.5">วัน</th>
+                      <th class="py-1.5 px-2.5">วันที่</th>
+                      <th class="py-1.5 px-2.5">เทศกาล</th>
+                      <th class="py-1.5 px-2.5">กรณีปฏิบัติ</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    <tr><td class="py-1.5 px-2.5">1</td><td class="py-1.5 px-2.5">มกราคม</td><td class="py-1.5 px-2.5">ศุกร์</td><td class="py-1.5 px-2.5">1 มกราคม 2570</td><td class="py-1.5 px-2.5">วันขึ้นปีใหม่</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">2</td><td class="py-1.5 px-2.5">กุมภาพันธ์</td><td class="py-1.5 px-2.5">อาทิตย์</td><td class="py-1.5 px-2.5">21 กุมภาพันธ์ 2570</td><td class="py-1.5 px-2.5">วันมาฆบูชา</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">3</td><td class="py-1.5 px-2.5">เมษายน</td><td class="py-1.5 px-2.5">อังคาร</td><td class="py-1.5 px-2.5">6 เมษายน 2570</td><td class="py-1.5 px-2.5">วันจักรี</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">4</td><td class="py-1.5 px-2.5">เมษายน</td><td class="py-1.5 px-2.5">อังคาร</td><td class="py-1.5 px-2.5">13 เมษายน 2570</td><td class="py-1.5 px-2.5">วันสงกรานต์</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">5</td><td class="py-1.5 px-2.5">เมษายน</td><td class="py-1.5 px-2.5">พุธ</td><td class="py-1.5 px-2.5">14 เมษายน 2570</td><td class="py-1.5 px-2.5">วันสงกรานต์</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">6</td><td class="py-1.5 px-2.5">เมษายน</td><td class="py-1.5 px-2.5">พฤหัสบดี</td><td class="py-1.5 px-2.5">15 เมษายน 2570</td><td class="py-1.5 px-2.5">วันสงกรานต์</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">7</td><td class="py-1.5 px-2.5">พฤษภาคม</td><td class="py-1.5 px-2.5">เสาร์</td><td class="py-1.5 px-2.5">1 พฤษภาคม 2570</td><td class="py-1.5 px-2.5">วันแรงงานแห่งชาติ (หยุดเอกชน/ธนาคาร)</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">8</td><td class="py-1.5 px-2.5">พฤษภาคม</td><td class="py-1.5 px-2.5">อังคาร</td><td class="py-1.5 px-2.5">4 พฤษภาคม 2570</td><td class="py-1.5 px-2.5">วันฉัตรมงคล</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">9</td><td class="py-1.5 px-2.5">พฤษภาคม</td><td class="py-1.5 px-2.5">พฤหัสบดี</td><td class="py-1.5 px-2.5">20 พฤษภาคม 2570</td><td class="py-1.5 px-2.5">วันวิสาขบูชา</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">10</td><td class="py-1.5 px-2.5">มิถุนายน</td><td class="py-1.5 px-2.5">พฤหัสบดี</td><td class="py-1.5 px-2.5">3 มิถุนายน 2570</td><td class="py-1.5 px-2.5">วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าสุทิดาฯ พระบรมราชินี</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">11</td><td class="py-1.5 px-2.5">กรกฎาคม</td><td class="py-1.5 px-2.5">อาทิตย์</td><td class="py-1.5 px-2.5">18 กรกฎาคม 2570</td><td class="py-1.5 px-2.5">วันอาสาฬหบูชา</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">12</td><td class="py-1.5 px-2.5">กรกฎาคม</td><td class="py-1.5 px-2.5">พุธ</td><td class="py-1.5 px-2.5">28 กรกฎาคม 2570</td><td class="py-1.5 px-2.5">วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">13</td><td class="py-1.5 px-2.5">สิงหาคม</td><td class="py-1.5 px-2.5">พฤหัสบดี</td><td class="py-1.5 px-2.5">12 สิงหาคม 2570</td><td class="py-1.5 px-2.5">วันแม่แห่งชาติ</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">14</td><td class="py-1.5 px-2.5">ตุลาคม</td><td class="py-1.5 px-2.5">พุธ</td><td class="py-1.5 px-2.5">13 ตุลาคม 2570</td><td class="py-1.5 px-2.5">วันนวมินทรมหาราช (วันคล้ายวันสวรรคต ร.9)</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">15</td><td class="py-1.5 px-2.5">ตุลาคม</td><td class="py-1.5 px-2.5">เสาร์</td><td class="py-1.5 px-2.5">23 ตุลาคม 2570</td><td class="py-1.5 px-2.5">วันปิยมหาราช</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">16</td><td class="py-1.5 px-2.5">ธันวาคม</td><td class="py-1.5 px-2.5">อาทิตย์</td><td class="py-1.5 px-2.5">5 ธันวาคม 2570</td><td class="py-1.5 px-2.5">วันพ่อแห่งชาติ 5 ธ.ค.</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">17</td><td class="py-1.5 px-2.5">ธันวาคม</td><td class="py-1.5 px-2.5">พฤหัสบดี</td><td class="py-1.5 px-2.5">30 ธันวาคม 2570</td><td class="py-1.5 px-2.5">วันหยุดพิเศษ</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">18</td><td class="py-1.5 px-2.5">ธันวาคม</td><td class="py-1.5 px-2.5">ศุกร์</td><td class="py-1.5 px-2.5">31 ธันวาคม 2570</td><td class="py-1.5 px-2.5">วันสิ้นปี</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- ตารางรายละเอียดวันหยุด 2569/2026 (เฉพาะพนักงานใหม่) -->
+            <div id="cal2569Box" class="hidden border border-cyan-200 rounded-xl overflow-hidden bg-white">
+              <div class="bg-cyan-800 text-white px-3 py-2 font-bold flex items-center justify-between">
+                <span>รายละเอียดปฏิทินบริษัทฯ ประจำปี 2569 / 2026 (เฉพาะพนักงานใหม่*)</span>
+                <button type="button" onclick="toggleCalendarDetailTable('cal2569Box')" class="text-[11px] underline">ซ่อน</button>
+              </div>
+              <div class="overflow-x-auto max-h-60 overflow-y-auto">
+                <table class="w-full text-left border-collapse text-[11px]">
+                  <thead>
+                    <tr class="bg-cyan-50 border-b border-cyan-200 text-cyan-950">
+                      <th class="py-1.5 px-2.5">ลำดับ</th>
+                      <th class="py-1.5 px-2.5">เดือน</th>
+                      <th class="py-1.5 px-2.5">วัน</th>
+                      <th class="py-1.5 px-2.5">วันที่</th>
+                      <th class="py-1.5 px-2.5">เทศกาล</th>
+                      <th class="py-1.5 px-2.5">กรณีปฏิบัติ</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    <tr><td class="py-1.5 px-2.5">1</td><td class="py-1.5 px-2.5">มกราคม</td><td class="py-1.5 px-2.5">ศุกร์</td><td class="py-1.5 px-2.5">1 มกราคม 2570</td><td class="py-1.5 px-2.5">วันขึ้นปีใหม่</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">2</td><td class="py-1.5 px-2.5">กุมภาพันธ์</td><td class="py-1.5 px-2.5">อาทิตย์</td><td class="py-1.5 px-2.5">21 กุมภาพันธ์ 2570</td><td class="py-1.5 px-2.5">วันมาฆบูชา</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">3</td><td class="py-1.5 px-2.5">เมษายน</td><td class="py-1.5 px-2.5">อังคาร</td><td class="py-1.5 px-2.5">13 เมษายน 2570</td><td class="py-1.5 px-2.5">วันสงกรานต์</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">4</td><td class="py-1.5 px-2.5">เมษายน</td><td class="py-1.5 px-2.5">พุธ</td><td class="py-1.5 px-2.5">14 เมษายน 2570</td><td class="py-1.5 px-2.5">วันสงกรานต์</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">5</td><td class="py-1.5 px-2.5">เมษายน</td><td class="py-1.5 px-2.5">พฤหัสบดี</td><td class="py-1.5 px-2.5">15 เมษายน 2570</td><td class="py-1.5 px-2.5">วันสงกรานต์</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">6</td><td class="py-1.5 px-2.5">พฤษภาคม</td><td class="py-1.5 px-2.5">เสาร์</td><td class="py-1.5 px-2.5">1 พฤษภาคม 2570</td><td class="py-1.5 px-2.5">วันแรงงานแห่งชาติ (หยุดเอกชน/ธนาคาร)</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">7</td><td class="py-1.5 px-2.5">พฤษภาคม</td><td class="py-1.5 px-2.5">พฤหัสบดี</td><td class="py-1.5 px-2.5">20 พฤษภาคม 2570</td><td class="py-1.5 px-2.5">วันวิสาขบูชา</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">8</td><td class="py-1.5 px-2.5">มิถุนายน</td><td class="py-1.5 px-2.5">พฤหัสบดี</td><td class="py-1.5 px-2.5">3 มิถุนายน 2570</td><td class="py-1.5 px-2.5">วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าสุทิดาฯ พระบรมราชินี</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">9</td><td class="py-1.5 px-2.5">กรกฎาคม</td><td class="py-1.5 px-2.5">พุธ</td><td class="py-1.5 px-2.5">28 กรกฎาคม 2570</td><td class="py-1.5 px-2.5">วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">10</td><td class="py-1.5 px-2.5">สิงหาคม</td><td class="py-1.5 px-2.5">พฤหัสบดี</td><td class="py-1.5 px-2.5">12 สิงหาคม 2570</td><td class="py-1.5 px-2.5">วันแม่แห่งชาติ</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">11</td><td class="py-1.5 px-2.5">ตุลาคม</td><td class="py-1.5 px-2.5">พุธ</td><td class="py-1.5 px-2.5">13 ตุลาคม 2570</td><td class="py-1.5 px-2.5">วันนวมินทรมหาราช (วันคล้ายวันสวรรคต ร.9)</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">12</td><td class="py-1.5 px-2.5">ธันวาคม</td><td class="py-1.5 px-2.5">อาทิตย์</td><td class="py-1.5 px-2.5">5 ธันวาคม 2570</td><td class="py-1.5 px-2.5">วันพ่อแห่งชาติ 5 ธ.ค.</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">13</td><td class="py-1.5 px-2.5">ธันวาคม</td><td class="py-1.5 px-2.5">ศุกร์</td><td class="py-1.5 px-2.5">31 ธันวาคม 2570</td><td class="py-1.5 px-2.5">วันสิ้นปี</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-amber-50/80 border border-amber-200 p-3 text-[11px] text-amber-950 space-y-1">
+            <div><b>หมายเหตุจากปฏิทินบริษัทฯ:</b> กรณีวันหยุดประจำปีตรงกับวันทำงานบริษัทฯ ให้พนักงานใช้สิทธิ์ลาหยุดในวันอื่น (ลงสัญลักษณ์ <b>"H"</b> วันที่สลับ และระบุโน้ตว่าหยุดแทนวันไหน)</div>
+            <div><b>การหยุดต่อเนื่องช่วงปีใหม่หรือสงกรานต์:</b> หากต้องการใช้สิทธิ์หยุดต่อเนื่องกันเกิน 3 วัน เฉพาะช่วงเทศกาลปีใหม่หรือสงกรานต์ ให้แจ้งใช้สิทธิ์ล่วงหน้า <b>ไม่น้อยกว่า 60 วัน</b> โดยหัวหน้าจะตรวจสอบว่าจะมีคนพร้อมปฏิบัติหน้าที่แทน</div>
+            <div><b>การตรวจสอบก่อน HR อนุมัติ:</b> หากพนักงานลงวันหยุดตรงกันเกิน 3 วัน หรือหยุดแล้วสาขาไม่มีคนอยู่ ระบบจะแจ้งเตือนให้ HR ตรวจสอบก่อนอนุมัติ (อนุมัติหรือไม่อนุมัติแล้วโทรชี้แจงเพื่อขอแก้ไขได้)</div>
+            <div><b>การเซ็ตซีโรสิทธิ์การลา:</b> ทุกรายการลาเซ็ตซีโรในวันที่ <b>31/12</b> ของทุกปี ยกเว้น <b>ลาพักร้อน</b> ที่ใช้ได้ถึง <b>31/05 ของปีถัดไป</b></div>
+          </div>
+        </div>
+
+                <form id="leaveForm" class="bg-white rounded-2xl shadow-sm p-5 space-y-4 border border-slate-200 max-w-4xl mx-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="font-bold text-lg text-slate-900">ยื่นใบลา / ขอใช้สิทธิ์วันหยุด</h2>
+              <p class="text-xs text-slate-500">ตรวจสอบยอดสิทธิ์คงเหลือและลงนามรับทราบรายงานประจำเดือนได้ที่เมนู <b>ประวัติพนักงาน &rarr; ข้อมูลสิทธิ์การลาและรายงานประจำเดือน</b></p>
+            </div>
+            <span id="leaveQuotaQuickBadge" class="px-3 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200 text-xs font-bold">-</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">ผู้ขอลา</label>
+              <input type="text" id="leaveEmpDisplay" disabled class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50 font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">ประเภทการลา / สิทธิ์ที่ขอใช้ *</label>
+              <select id="leaveTypeSelect" onchange="onLeaveTypeChange()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+                <optgroup label="ประเภทการลาหลัก & วันหยุด H">
+                  <option value="h_day">วันหยุด H (H18 พนักงานเก่า / H13 พนักงานใหม่)</option>
+                  <option value="annual">AL — ลาพักร้อน (Annual Leave)</option>
+                  <option value="personal">BL — ลากิจ (Business Leave)</option>
+                  <option value="sick">SL — ลาป่วย (Sick Leave)</option>
+                  <option value="hdl">HDL — ลาครึ่งวัน (Half-day Leave)</option>
+                  <option value="hds">HDS — ลาป่วยครึ่งวัน (Half-day Sick)</option>
+                </optgroup>
+                <optgroup label="การลาตามกฎหมาย & สวัสดิการ">
+                  <option value="maternity">ลาคลอด (Maternity Leave - สูงสุด 98 วัน)</option>
+                  <option value="childcare_sick">ลาเพื่อดูแลบุตรป่วย</option>
+                  <option value="parental">ลาเลี้ยงดูบุตร</option>
+                  <option value="ordination">ลาอุปสมบท (Ordination Leave)</option>
+                  <option value="training">OB — อบรม / ดูงาน (Observe / Train)</option>
+                </optgroup>
+                <optgroup label="การลาไม่รับค่าจ้าง (Leave Without Pay)">
+                  <option value="personal_unpaid">LWP — ลาไม่รับค่าจ้าง (Leave Without Pay)</option>
+                  <option value="sick_unpaid">ลาป่วยไม่รับค่าจ้าง</option>
+                  <option value="maternity_unpaid">ลาคลอดไม่รับค่าจ้าง</option>
+                </optgroup>
+                <optgroup label="อื่นๆ">
+                  <option value="time_correction">ขอรับรองเวลา (Time Adjustment)</option>
+                  <option value="other">ลาประเภทอื่นๆ (โปรดระบุ)</option>
+                </optgroup>
+              </select>
+            </div>
+          </div>
+
+          <div id="leavePolicyHint" class="text-xs text-sky-900 bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+            <b>เงื่อนไขการลา:</b> กรุณายื่นล่วงหน้าตามระเบียบบริษัท และระบุผู้รับผิดชอบงานแทนให้ชัดเจน
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">วันที่เริ่มลา *</label>
+              <input type="date" id="leaveStartDate" onchange="calculateLeaveDays()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">วันที่สิ้นสุด *</label>
+              <input type="date" id="leaveEndDate" onchange="calculateLeaveDays()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">จำนวนวันลา (วัน)</label>
+              <input type="number" step="0.5" min="0.5" id="leaveDaysInput" value="1" oninput="toggleMemoRequired()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1">รายละเอียดเหตุผล / ผู้รับผิดชอบงานแทน *</label>
+            <input type="text" id="leaveReasonInput" required placeholder="เช่น ลาไปพบแพทย์ / ฝากคุณก้อยดูแลเคสลูกค้าแทน" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          </div>
+
+          <div id="memoBox" class="rounded-xl p-3 border border-slate-200 bg-slate-50 space-y-2">
+            <div class="flex items-center justify-between">
+              <label id="memoLabel" class="text-xs font-semibold text-slate-800">แนบไฟล์เอกสาร / ใบรับรองแพทย์ / MEMO (ถ้ามี)</label>
+              <span id="memoBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold">ไม่บังคับ</span>
+            </div>
+            <input type="file" id="memoFileInput" accept="image/*,.pdf" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
+          </div>
+
+          <button type="submit" id="submitLeaveBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow">
+            ส่งคำขอลาเข้าระบบเพื่อรออนุมัติ
+          </button>
+          <p id="leaveMsg" class="text-xs text-center font-semibold"></p>
+        </form>
+
+        <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="font-bold text-lg text-slate-900">แบบประเมิน KPIs รายเดือน (SOP 80 + วินัย 20 = 100 คะแนน)</h2>
-              <p class="text-xs text-slate-500">หัวหน้า / HR / ผู้บริหาร / Superadmin ประเมินและดูได้ทุกคน • พนักงานทั่วไปดูผลได้เฉพาะของตนเองเท่านั้น</p>
+              <h3 class="font-bold text-base text-slate-900">รายการคำขอลา & การอนุมัติในระบบ</h3>
+              <p class="text-[11px] text-slate-500">ระบบช่วยตรวจวันหยุดชนกันเกิน 3 วัน และตรวจกำลังคนเข้าสาขาอัตโนมัติก่อน HR กดอนุมัติ</p>
+            </div>
+            <button type="button" onclick="loadLeaveRequests()" class="text-xs px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">รีเฟรช</button>
+          </div>
+          <div id="hrLeaveConflictAlertBox" class="hidden rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-900 space-y-1"></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 px-2">ชื่อจริง - ชื่อเล่น</th>
+                  <th class="py-2 px-2">ประเภทการลา</th>
+                  <th class="py-2 px-2">ช่วงวันที่ / เหตุผล</th>
+                  <th class="py-2 px-2">เอกสารแนบ</th>
+                  <th class="py-2 px-2">สถานะ</th>
+                  <th class="py-2 px-2">จัดการอนุมัติ</th>
+                </tr>
+              </thead>
+              <tbody id="leaveTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== หน้า 6: ประเมิน KPI ==================== -->
+      <section id="viewKpi" class="hidden space-y-4">
+        <!-- ลำดับขั้นของใบเตือน & เกณฑ์วินัย (ตามองค์ประกอบของใบแจ้งเตือน Warning Letter) -->
+        <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">องค์ประกอบของใบแจ้งเตือน (Warning Letter) & ระดับการเตือน (ตาม ม. 119)</h3>
+              <p class="text-[11px] text-slate-500">แสดงให้พนักงานและ HR รับทราบตรงกันตามระเบียบและเอกสารที่ลงนาม</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">คะแนนวินัยเต็ม 20 คะแนน</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
+              <div class="font-bold text-amber-900">1. ตักเตือนด้วยวาจา</div>
+              <div class="text-[11px] text-amber-800">ใช้กับความผิดเล็กน้อยครั้งแรก หรือความผิดที่ไม่ร้ายแรง เป็นการแจ้งให้ทราบอย่างไม่เป็นทางการ</div>
+            </div>
+            <div class="p-3 rounded-xl bg-orange-50 border border-orange-200 space-y-1">
+              <div class="font-bold text-orange-900">2. หนังสือเตือน (ฉบับที่ 1)</div>
+              <div class="text-[11px] text-orange-800">ใช้เมื่อกระทำผิดซ้ำหลังถูกตักเตือนด้วยวาจา หรือความผิดรุนแรงปานกลาง · มีผลตาม ม. 119 หากผิดซ้ำเรื่องเดิมภายใน 1 ปี</div>
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 space-y-1">
+              <div class="font-bold text-rose-900">3. หนังสือเตือน (ฉบับที่ 2 หรือสุดท้าย)</div>
+              <div class="text-[11px] text-rose-800">ใช้เมื่อกระทำผิดซ้ำอีกครั้งในเรื่องเดิมหลังจากได้รับหนังสือเตือนฉบับที่ 1 · มีผลตาม ม. 119 ใช้เป็นหลักฐานเลิกจ้างโดยไม่ต้องจ่ายค่าชดเชย</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-100 border border-slate-300 space-y-1">
+              <div class="font-bold text-slate-900">4. เลิกจ้าง</div>
+              <div class="text-[11px] text-slate-700">ใช้เมื่อกระทำผิดซ้ำเป็นครั้งที่ 3 ภายใน 1 ปี (ตามกฎหมาย) หรือกระทำผิดร้ายแรงที่กำหนดให้เลิกจ้างได้ทันที · เป็นบทลงโทษสูงสุด</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] text-slate-700 pt-1">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-0.5">
+              <div class="font-bold text-slate-900">หมวดความผิดเกี่ยวกับเวลา วินัย & ซื่อสัตย์/จริยธรรม</div>
+              <div>• <b>เวลา/เข้างาน:</b> มาสาย/เข้างานเกินเวลาบ่อยครั้ง, ไม่บันทึกเวลาเข้า/ออกงาน, ออกนอกสถานที่โดยไม่ได้รับอนุญาต</div>
+              <div>• <b>วินัยปฏิบัติงาน:</b> ละเลยการทำงาน/ประมาทเลินเล่อ, ไม่ปฏิบัติตามคำสั่งที่ชอบด้วยกฎหมาย, ขาดความรับผิดชอบ, ก่อกวน/ทำลายบรรยากาศ</div>
+              <div>• <b>ซื่อสัตย์/จริยธรรม:</b> ทุจริต/ประพฤติมิชอบ, นำทรัพย์สินบริษัทไปใช้ส่วนตัวโดยไม่ได้รับอนุญาต, เปิดเผยความลับบริษัท</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-0.5">
+              <div class="font-bold text-slate-900">ความผิดร้ายแรง & มาตรการทางวินัย (Disciplinary Action)</div>
+              <div>• <b>ความผิดร้ายแรงอื่น ๆ:</b> ทำลายทรัพย์สินบริษัทโดยเจตนา, กระทำความผิดอาญาโดยเจตนา, ล่วงเกินทางเพศ (Sexual Harassment)</div>
+              <div>• <b>มาตรการ:</b> ทำหนังสือเตือน (ระดับ 2–3), พักงาน/หยุดงานไม่ได้รับค่าจ้าง (ไม่เกิน 7 วันทำการ), งดขึ้นเงินเดือน/ตัดโบนัส, ลดตำแหน่ง/ลดค่าจ้าง (ต้องยินยอมตาม ม. 75/1), เลิกจ้าง</div>
+            </div>
+          </div>
+        </div>
+
+                <form id="kpiFullForm" class="manager-only bg-white rounded-2xl shadow-sm p-4 space-y-4 border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-lg text-slate-900">แบบประเมิน KPIs รายเดือน (ขั้นตอนกระบวนการทำงาน 80% + วินัย 20% = 100 คะแนน)</h2>
+              <p class="text-xs text-slate-500">ขั้นตอนงาน (80%) ประเมินโดยหัวหน้าผู้รับผิดชอบ/ผู้บริหาร • คะแนนวินัย (20%) กำหนดโดยฝ่ายบุคคล (HR) • พนักงานดูผลของตนเองได้</p>
             </div>
             <div class="text-right">
               <div class="text-xs text-slate-500">คะแนนรวมสุทธิ</div>
@@ -890,7 +1297,7 @@
                 2. ตำแหน่ง สังกัดหลัก & รูปแบบการทำงาน
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">ทีม / ฝ่าย *</label>
                   <select id="empTeam" required class="w-full border border-slate-300 focus:border-orange-500 outline-none rounded-xl px-3 py-2 text-sm bg-white">
@@ -911,6 +1318,12 @@
                     <option value="hr">ฝ่ายบุคคล (HR)</option>
                     <option value="executive">ผู้บริหาร</option>
                     <option value="superadmin">Superadmin</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">ผู้บังคับบัญชา / หัวหน้าผู้ประเมิน</label>
+                  <select id="empSupervisor" class="w-full border border-slate-300 focus:border-orange-500 outline-none rounded-xl px-3 py-2 text-sm bg-white">
+                    <option value="">ไม่ระบุ (ประเมินโดยผู้บริหาร/HR)</option>
                   </select>
                 </div>
               </div>
@@ -1259,7 +1672,7 @@
         <button type="button" onclick="closeEditEmpModal()" class="text-xs text-slate-400 font-bold">✕</button>
       </div>
       <form id="editEmployeeForm" class="space-y-3 text-xs">
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block font-semibold mb-1">รหัสพนักงาน (Employee ID)</label>
             <input type="text" id="editEmpCode" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
@@ -1272,6 +1685,12 @@
               <option value="hr">ฝ่ายบุคคล (HR)</option>
               <option value="executive">ผู้บริหาร</option>
               <option value="superadmin">Superadmin</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">หัวหน้าผู้ประเมิน</label>
+            <select id="editEmpSupervisor" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+              <option value="">ไม่ระบุ (ผู้บริหาร/HR)</option>
             </select>
           </div>
         </div>
@@ -1543,8 +1962,19 @@
     }
 
     function isSuperadmin() { return currentUserEmp && currentUserEmp.role === "superadmin"; }
+    function isPureHr() { return currentUserEmp && currentUserEmp.role === "hr"; }
+    function isExecOrSuperadmin() { return currentUserEmp && ["executive", "superadmin"].includes(currentUserEmp.role); }
+    function isHrRole() { return currentUserEmp && ["hr", "executive", "superadmin"].includes(currentUserEmp.role); }
     function isHrOrExec() { return currentUserEmp && ["hr", "executive", "superadmin"].includes(currentUserEmp.role); }
     function isManagerRole() { return currentUserEmp && ["supervisor", "hr", "executive", "superadmin"].includes(currentUserEmp.role); }
+    function canEvaluateEmployee(targetEmp) {
+      if (!currentUserEmp || !targetEmp) return false;
+      if (["hr", "executive", "superadmin"].includes(currentUserEmp.role)) return true;
+      if (currentUserEmp.role === "supervisor") {
+        return targetEmp.supervisor_id === currentUserEmp.id || (!targetEmp.supervisor_id && targetEmp.team_type === currentUserEmp.team_type);
+      }
+      return false;
+    }
 
     function toBangkokDateStr(dateObj) {
       return dateObj.toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
@@ -1630,6 +2060,7 @@
       document.getElementById("scEmpDisplay").value = empText;
 
       document.querySelectorAll(".hr-only").forEach((el) => el.classList.toggle("hidden", !isHrOrExec()));
+      document.querySelectorAll(".exec-only").forEach((el) => el.classList.toggle("hidden", !isExecOrSuperadmin()));
       document.querySelectorAll(".manager-only").forEach((el) => el.classList.toggle("hidden", !isManagerRole()));
 
       const todayStr = toBangkokDateStr(new Date());
@@ -1705,13 +2136,28 @@
       }
 
       const empOpts = employeesData.map((e) => `<option value="${e.id}">[${e.emp_code}] ${e.full_name} (${e.nickname || "-"})</option>`).join("");
-      document.getElementById("kpiTargetEmp").innerHTML = empOpts;
+      const supCandidates = employeesData.filter((e) => ["supervisor", "hr", "executive", "superadmin"].includes(e.role));
+      const supOpts = `<option value="">ไม่ระบุ (ประเมินโดยผู้บริหาร/HR)</option>` + supCandidates.map((s) => `<option value="${s.id}">[${s.emp_code}] ${s.full_name} (${s.nickname || "-"})</option>`).join("");
+      document.getElementById("empSupervisor").innerHTML = supOpts;
+      document.getElementById("editEmpSupervisor").innerHTML = supOpts;
+
+      const evaluableEmps = employeesData.filter((e) => canEvaluateEmployee(e));
+      document.getElementById("kpiTargetEmp").innerHTML = evaluableEmps.length
+        ? evaluableEmps.map((e) => `<option value="${e.id}">[${e.emp_code}] ${e.full_name} (${e.nickname || "-"})</option>`).join("")
+        : `<option value="">ไม่มีพนักงานในสายบังคับบัญชาที่ต้องประเมิน</option>`;
+      const discInp = document.getElementById("kpiDiscInput");
+      if (discInp) discInp.disabled = !isHrOrExec();
+
       document.getElementById("careerEmpSelect").innerHTML = empOpts;
 
-      const viewableEmps = isManagerRole() ? employeesData : employeesData.filter((e) => e.id === currentUserEmp?.id);
-      document.getElementById("profileViewerSelect").innerHTML = viewableEmps
-        .map((e) => `<option value="${e.id}">#${e.emp_code} · ${e.full_name} (${e.nickname || "-"})</option>`).join("");
-      if (currentUserEmp) document.getElementById("profileViewerSelect").value = currentUserEmp.id;
+      if (currentUserEmp) {
+        document.getElementById("profileViewerSelect").innerHTML = `<option value="${currentUserEmp.id}">${currentUserEmp.emp_code}</option>`;
+        document.getElementById("profileViewerSelect").value = currentUserEmp.id;
+      }
+      const tabEmpBtn = document.getElementById("tabEmployees");
+      if (tabEmpBtn) {
+        tabEmpBtn.classList.toggle("hidden", !isHrOrExec());
+      }
 
       renderEmployeeTable();
       await loadNotifications();
@@ -1742,9 +2188,14 @@
     }
 
     function renderEmployeeDossier() {
-      const selectedId = document.getElementById("profileViewerSelect").value || currentUserEmp?.id;
-      const emp = employeesData.find((x) => x.id === selectedId) || currentUserEmp;
+      const emp = currentUserEmp;
       if (!emp) return;
+      const isSelfDossier = true;
+      const canSeeSensitive = !isPureHr() || isSelfDossier;
+      const salTab = document.getElementById("dTab_salary_history");
+      const esignTab = document.getElementById("dTab_esign_contracts");
+      if (salTab) salTab.classList.toggle("hidden", !canSeeSensitive);
+      if (esignTab) esignTab.classList.toggle("hidden", !canSeeSensitive);
 
       const canEditSelf = emp.id === currentUserEmp?.id || isHrOrExec();
       document.getElementById("btnSelfEditProfile").classList.toggle("hidden", !canEditSelf);
@@ -2572,6 +3023,10 @@
       const emp = employeesData.find((x) => x.id === empId);
       if (!emp) return;
       editingEmpId = empId;
+      const bankInputs = [document.getElementById("editEmpBankName"), document.getElementById("editEmpBankAccount")];
+      bankInputs.forEach((el) => {
+        if (el && el.parentElement) el.parentElement.classList.toggle("hidden", isPureHr());
+      });
       document.getElementById("editEmpCode").value = emp.emp_code;
       document.getElementById("editEmpRole").value = emp.role;
       document.getElementById("editEmpFullName").value = emp.full_name;
@@ -2586,6 +3041,7 @@
       document.getElementById("editEmpTerminationDate").value = emp.termination_date || "";
       document.getElementById("editEmpBankName").value = emp.bank_name || "";
       document.getElementById("editEmpBankAccount").value = emp.bank_account || "";
+      document.getElementById("editEmpSupervisor").value = emp.supervisor_id || "";
       setCheckboxOffDays("editEmpWeeklyOffGroup", "editEmpOffCounter", emp.weekly_off_days || ["Sun"]);
       document.getElementById("editEmpModal").classList.remove("hidden");
     }
@@ -2611,7 +3067,8 @@
         shift_start: sStart + ":00", shift_end: sEnd + ":00",
         termination_date: document.getElementById("editEmpTerminationDate").value || null,
         bank_name: document.getElementById("editEmpBankName").value.trim() || null,
-        bank_account: document.getElementById("editEmpBankAccount").value.trim() || null
+        bank_account: document.getElementById("editEmpBankAccount").value.trim() || null,
+        supervisor_id: document.getElementById("editEmpSupervisor").value || null
       }).eq("id", editingEmpId);
       if (error) { alert("บันทึกการแก้ไขไม่สำเร็จ: " + error.message); return; }
       closeEditEmpModal();
@@ -2638,7 +3095,8 @@
         fixed_branch_days: fixedDay ? [fixedDay] : [],
         weekly_off_days: offDays.length ? offDays : ["Sun"],
         shift_start: sStart + ":00", shift_end: sEnd + ":00", join_date: document.getElementById("empJoinDate").value,
-        position_title: document.getElementById("empPosition").value.trim() || null
+        position_title: document.getElementById("empPosition").value.trim() || null,
+        supervisor_id: document.getElementById("empSupervisor").value || null
       });
       if (error) { msg.textContent = "บันทึกไม่สำเร็จ: " + error.message; msg.className = "text-sm text-center font-semibold text-rose-600"; return; }
       msg.textContent = `บันทึกบุคลากรรหัส ${empCodeVal} เรียบร้อยแล้ว`;
@@ -2663,7 +3121,7 @@
         const isSelf = currentUserEmp && e.id === currentUserEmp.id;
         const editBtn = isHrOrExec() ? `<button type="button" onclick="openEditEmpModal('${e.id}')" class="px-2 py-1 rounded bg-slate-800 text-white font-semibold">แก้ไข</button>` : "";
         const resetBtn = isSuperadmin() ? `<button type="button" onclick="superadminResetPassword('${e.id}', '${e.emp_code}')" class="px-2 py-1 rounded bg-indigo-600 text-white font-semibold">รีเซ็ตรหัส</button>` : "";
-        const deleteBtn = (isHrOrExec() && !isSelf) ? `<button type="button" onclick="openDeleteEmpModal('${e.id}')" class="px-2 py-1 rounded bg-rose-600 text-white font-semibold">ลบ</button>` : "";
+        const deleteBtn = (isSuperadmin() && !isSelf) ? `<button type="button" onclick="openDeleteEmpModal('${e.id}')" class="px-2 py-1 rounded bg-rose-600 text-white font-semibold">ลบ</button>` : "";
 
         return `<tr class="hover:bg-slate-50">
           <td class="py-2.5 px-3 font-bold text-slate-900">${e.emp_code}</td>
@@ -2688,7 +3146,7 @@
     }
 
     function openDeleteEmpModal(empId) {
-      if (!isHrOrExec()) return;
+      if (!isSuperadmin()) { alert("การลบข้อมูลพนักงานสงวนสิทธิ์เฉพาะ Superadmin เท่านั้น"); return; }
       const emp = employeesData.find((x) => x.id === empId);
       if (!emp || (currentUserEmp && emp.id === currentUserEmp.id)) return;
       targetDeleteEmp = emp;
@@ -2697,12 +3155,12 @@
     }
     function closeDeleteEmpModal() { targetDeleteEmp = null; document.getElementById("deleteEmpModal").classList.add("hidden"); }
     async function executeDeactivateEmployee() {
-      if (!targetDeleteEmp) return;
+      if (!targetDeleteEmp || !isSuperadmin()) return;
       await sb.from("employees").update({ is_active: false }).eq("id", targetDeleteEmp.id);
       closeDeleteEmpModal(); await loadMasterData();
     }
     async function executeHardDeleteEmployee() {
-      if (!targetDeleteEmp || !confirm(`ยืนยันลบ ${targetDeleteEmp.full_name} ถาวรใช่หรือไม่?`)) return;
+      if (!targetDeleteEmp || !isSuperadmin() || !confirm(`ยืนยันลบ ${targetDeleteEmp.full_name} ถาวรใช่หรือไม่?`)) return;
       const empId = targetDeleteEmp.id;
       await Promise.all([
         sb.from("attendance").delete().eq("employee_id", empId), sb.from("leave_requests").delete().eq("employee_id", empId),
@@ -2792,7 +3250,7 @@
     }
 
     function openAddCareerModal() {
-      if (!isManagerRole()) return;
+      if (!isExecOrSuperadmin()) { alert("การเพิ่มข้อตกลงบริษัทสงวนสิทธิ์เฉพาะระดับผู้บริหารขึ้นไปเท่านั้น"); return; }
       const curSelectedEmp = document.getElementById("profileViewerSelect").value;
       if (curSelectedEmp) document.getElementById("careerEmpSelect").value = curSelectedEmp;
       document.getElementById("addCareerModal").classList.remove("hidden");
@@ -2801,7 +3259,7 @@
 
     document.getElementById("careerRecordForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!isManagerRole()) return;
+      if (!isExecOrSuperadmin()) return;
       const empId = document.getElementById("careerEmpSelect").value, cat = document.getElementById("careerCategorySelect").value;
       const effDate = document.getElementById("careerEffectiveDate").value, file = document.getElementById("careerFileInput").files[0];
       let fileUrl = null;
@@ -3197,8 +3655,30 @@
     }
 
     // ==================== 8. ประเมิน KPI ====================
-    function recalcKpiPreview() {
+    function applyQuickKpiScore() {
+      const quickVal = parseFloat(document.getElementById("kpiQuickSopTotal")?.value || "80");
+      const base80 = Math.min(80, Math.max(0, quickVal));
+      const bonusVal = Math.max(0, quickVal - base80);
+      const ratio = base80 / 80;
+      const weights = [
+        ["sopListing", 10], ["sopInventory", 20], ["sopMarketing", 20],
+        ["sopRoomReady", 5], ["sopDocs", 5], ["sopHandover", 10], ["sopCoordination", 10]
+      ];
+      weights.forEach(([id, maxPts]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = (maxPts * ratio).toFixed(2);
+      });
+      const bonusEl = document.getElementById("sopBonus");
+      if (bonusEl) bonusEl.value = bonusVal.toFixed(2);
+      recalcKpiPreview(false);
+    }
+
+    function recalcKpiPreview(fromSubItems = false) {
       const sopSum = ["sopListing", "sopInventory", "sopMarketing", "sopRoomReady", "sopDocs", "sopHandover", "sopCoordination", "sopBonus"].reduce((s, id) => s + parseFloat(document.getElementById(id).value || "0"), 0);
+      if (fromSubItems) {
+        const quickEl = document.getElementById("kpiQuickSopTotal");
+        if (quickEl) quickEl.value = sopSum.toFixed(2);
+      }
       const disc = parseFloat(document.getElementById("kpiDiscInput").value || "0"), net = sopSum + disc, grade = net >= 90 ? "A" : net >= 75 ? "B" : "C";
       document.getElementById("liveKpiNetPreview").textContent = `${net.toFixed(2)} (Grade ${grade})`;
       return { sopSum, disc, net, grade };
