@@ -34,7 +34,10 @@
           <input type="text" id="loginEmpCode" required placeholder="เช่น HB690002" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm uppercase" />
         </div>
         <div>
-          <label class="block text-xs font-semibold mb-1">รหัสผ่าน (Password) *</label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold">รหัสผ่าน (Password) *</label>
+            <button type="button" onclick="toggleLoginPasswordVisibility()" id="togglePwBtn" class="text-[11px] font-semibold text-indigo-600 hover:underline">แสดงรหัสผ่าน</button>
+          </div>
           <input type="password" id="loginPassword" required placeholder="รหัสผ่าน (เริ่มต้นใช้รหัสพนักงาน)" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" />
         </div>
         <button type="submit" id="loginBtn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow">
@@ -1642,7 +1645,9 @@
       checkMobileGuard();
       initSignaturePad();
       await loadMasterData();
+      await loadDashboardData();
       updateLeaveMemoPreview();
+      resetIdleLogoutTimer();
     }
 
     function switchTab(tab) {
@@ -2840,13 +2845,47 @@
     }
 
     function toggleNotifDropdown() { document.getElementById("notifDropdown").classList.toggle("hidden"); }
+    function getAckNotifSet() {
+      const key = "hivework_ack_notifs_" + (currentUserEmp?.id || "guest");
+      try {
+        return new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+      } catch {
+        return new Set();
+      }
+    }
+
+    function ackNotificationItem(notifId) {
+      const key = "hivework_ack_notifs_" + (currentUserEmp?.id || "guest");
+      const set = getAckNotifSet();
+      set.add(notifId);
+      localStorage.setItem(key, JSON.stringify(Array.from(set).slice(-100)));
+      loadNotifications();
+    }
+
+    function ackAllNotifications() {
+      const ids = window._latestNotifIds || [];
+      const key = "hivework_ack_notifs_" + (currentUserEmp?.id || "guest");
+      const set = getAckNotifSet();
+      ids.forEach((id) => set.add(id));
+      localStorage.setItem(key, JSON.stringify(Array.from(set).slice(-100)));
+      loadNotifications();
+    }
+
     async function loadNotifications() {
-      const { data } = await sb.from("schedule_notifications").select("*").order("created_at", { ascending: false }).limit(15);
-      const list = data || [];
-      document.getElementById("notifBadgeCount").textContent = list.length;
+      const { data } = await sb.from("schedule_notifications").select("*").order("created_at", { ascending: false }).limit(20);
+      const list = (data || []).slice(0, 20);
+      window._latestNotifIds = list.map((x) => x.id);
+      const ackSet = getAckNotifSet();
+      const unreadCount = list.filter((n) => !ackSet.has(n.id)).length;
+      document.getElementById("notifBadgeCount").textContent = unreadCount;
+
       document.getElementById("notifListBody").innerHTML = list.length
-        ? list.map((n) => {
+        ? `<div class="flex items-center justify-between pb-1">
+            <span class="text-[10px] text-slate-400">แสดงล่าสุด ${list.length} รายการ (สูงสุด 20)</span>
+            ${unreadCount > 0 ? `<button type="button" onclick="ackAllNotifications()" class="text-[10px] font-bold text-orange-600 hover:underline">รับทราบทั้งหมด</button>` : ""}
+          </div>` + list.map((n) => {
             const raw = n.message || "";
+            const isAck = ackSet.has(n.id);
             const actorEmp = employeesData.find((x) => x.id === n.actor_employee_id);
             const actorName = actorEmp ? `${actorEmp.nickname || actorEmp.full_name} (${actorEmp.emp_code})` : "";
             const timeMatch = raw.match(/(\d{2}:\d{2}\s*-\s*\d{2}:\d{2})/);
@@ -2861,8 +2900,17 @@
             if (timeMatch) headerParts.push(`เวลา ${timeMatch[1].replace(/\s+/g, "")} น.`);
             if (brCode) headerParts.push(`จุด ${brCode}`);
 
-            return `<div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 space-y-1">
-              <div class="font-bold text-slate-900 leading-snug break-words">${headerParts.join(" · ") || raw}</div>
+            const cardCls = isAck
+              ? "p-2.5 rounded-xl bg-slate-100/70 border border-slate-200 opacity-50 space-y-1 transition"
+              : "p-2.5 rounded-xl bg-amber-50/90 border border-amber-200 space-y-1 transition";
+
+            return `<div class="${cardCls}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="font-bold text-slate-900 leading-snug break-words">${headerParts.join(" · ") || raw}</div>
+                ${isAck
+                  ? `<span class="shrink-0 px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[10px] font-semibold">รับทราบแล้ว</span>`
+                  : `<button type="button" onclick="ackNotificationItem('${n.id}')" class="shrink-0 px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold">รับทราบ</button>`}
+              </div>
               <div class="text-[11px] text-slate-700 break-words">เหตุผล: ${reasonText}</div>
               <div class="text-[10px] text-slate-400">แจ้งเมื่อ ${new Date(n.created_at).toLocaleString("th-TH", { timeZone: "Asia/Bangkok" })}</div>
             </div>`;
@@ -3264,6 +3312,34 @@
       const el = document.getElementById(boxId);
       if (el) el.classList.toggle("hidden");
     }
+
+    function toggleLoginPasswordVisibility() {
+      const inp = document.getElementById("loginPassword");
+      const btn = document.getElementById("togglePwBtn");
+      if (!inp || !btn) return;
+      const isHidden = inp.type === "password";
+      inp.type = isHidden ? "text" : "password";
+      btn.textContent = isHidden ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน";
+    }
+
+    const IDLE_LOGOUT_MINUTES = 15;
+    let idleLogoutTimer = null;
+
+    function resetIdleLogoutTimer() {
+      if (idleLogoutTimer) clearTimeout(idleLogoutTimer);
+      if (!currentUserEmp) return;
+      idleLogoutTimer = setTimeout(async () => {
+        if (!currentUserEmp) return;
+        alert(`ไม่ได้ใช้งานระบบเกิน ${IDLE_LOGOUT_MINUTES} นาที ระบบจะออกจากระบบอัตโนมัติเพื่อความปลอดภัย`);
+        await logoutUser();
+      }, IDLE_LOGOUT_MINUTES * 60 * 1000);
+    }
+
+    ["mousemove", "mousedown", "keydown", "scroll", "touchstart", "click"].forEach((evtName) => {
+      window.addEventListener(evtName, () => {
+        if (currentUserEmp) resetIdleLogoutTimer();
+      }, { passive: true });
+    });
 
     restoreSessionIfAny();
   </script>
