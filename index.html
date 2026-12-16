@@ -569,7 +569,7 @@
               <label class="block text-xs font-semibold mb-1">ประเภทการลา / สิทธิ์ที่ขอใช้ *</label>
               <select id="leaveTypeSelect" onchange="onLeaveTypeChange()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
                 <optgroup label="ประเภทการลาหลัก & วันหยุด H">
-                  <option value="h_day">วันหยุด H (H18 พนักงานเก่า / H13 พนักงานใหม่)</option>
+                  <option value="h_day">วันหยุด H (สิทธิ์วันหยุดประจำปีของฉัน)</option>
                   <option value="annual">AL — ลาพักร้อน (Annual Leave)</option>
                   <option value="personal">BL — ลากิจ (Business Leave)</option>
                   <option value="sick">SL — ลาป่วย (Sick Leave)</option>
@@ -976,7 +976,7 @@
               <label class="block text-xs font-semibold mb-1">ประเภทการลา / สิทธิ์ที่ขอใช้ *</label>
               <select id="leaveTypeSelect" onchange="onLeaveTypeChange()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
                 <optgroup label="ประเภทการลาหลัก & วันหยุด H">
-                  <option value="h_day">วันหยุด H (H18 พนักงานเก่า / H13 พนักงานใหม่)</option>
+                  <option value="h_day">วันหยุด H (สิทธิ์วันหยุดประจำปีของฉัน)</option>
                   <option value="annual">AL — ลาพักร้อน (Annual Leave)</option>
                   <option value="personal">BL — ลากิจ (Business Leave)</option>
                   <option value="sick">SL — ลาป่วย (Sick Leave)</option>
@@ -1967,11 +1967,27 @@
     function isHrRole() { return currentUserEmp && ["hr", "executive", "superadmin"].includes(currentUserEmp.role); }
     function isHrOrExec() { return currentUserEmp && ["hr", "executive", "superadmin"].includes(currentUserEmp.role); }
     function isManagerRole() { return currentUserEmp && ["supervisor", "hr", "executive", "superadmin"].includes(currentUserEmp.role); }
+    function isDirectSubordinate(targetEmp) {
+      if (!currentUserEmp || !targetEmp) return false;
+      return targetEmp.supervisor_id === currentUserEmp.id;
+    }
+
+    function canViewOrManageSubordinate(targetEmpId) {
+      if (!currentUserEmp) return false;
+      if (isHrOrExec()) return true;
+      if (targetEmpId === currentUserEmp.id) return true;
+      if (currentUserEmp.role === "supervisor") {
+        const targetEmp = employeesData.find((x) => x.id === targetEmpId);
+        return isDirectSubordinate(targetEmp);
+      }
+      return false;
+    }
+
     function canEvaluateEmployee(targetEmp) {
       if (!currentUserEmp || !targetEmp) return false;
       if (["hr", "executive", "superadmin"].includes(currentUserEmp.role)) return true;
       if (currentUserEmp.role === "supervisor") {
-        return targetEmp.supervisor_id === currentUserEmp.id || (!targetEmp.supervisor_id && targetEmp.team_type === currentUserEmp.team_type);
+        return isDirectSubordinate(targetEmp);
       }
       return false;
     }
@@ -3400,10 +3416,13 @@
 
     async function loadShiftChanges() {
       const { data } = await sb.from("shift_change_requests").select("*").order("created_at", { ascending: false }).limit(20);
-      document.getElementById("scHistoryBody").innerHTML = (data || []).map((r) => {
-        const emp = employeesData.find((x) => x.id === r.employee_id), br = branchesData.find((b) => b.id === r.new_branch_id), m = getShortLocationMeta(br ? br.branch_code : "");
-        return `<tr><td class="py-2 px-2 font-semibold">${r.target_date}</td><td class="py-2 px-2 font-bold text-slate-900">${emp ? `${emp.full_name} (${emp.nickname || "-"})` : "-"}</td><td class="py-2 px-2">${r.original_shift_start.slice(0,5)}-${r.original_shift_end.slice(0,5)} → <span class="font-bold text-orange-700">${r.new_shift_start.slice(0,5)}-${r.new_shift_end.slice(0,5)}</span></td><td class="py-2 px-2"><span class="px-2 py-0.5 rounded ${m.pillCls}">${m.label}</span></td><td class="py-2 px-2 text-slate-600">${r.reason}</td></tr>`;
-      }).join("");
+      const visibleRows = (data || []).filter((r) => canViewOrManageSubordinate(r.employee_id));
+      document.getElementById("scHistoryBody").innerHTML = visibleRows.length
+        ? visibleRows.map((r) => {
+            const emp = employeesData.find((x) => x.id === r.employee_id), br = branchesData.find((b) => b.id === r.new_branch_id), m = getShortLocationMeta(br ? br.branch_code : "");
+            return `<tr><td class="py-2 px-2 font-semibold">${r.target_date}</td><td class="py-2 px-2 font-bold text-slate-900">${emp ? `${emp.full_name} (${emp.nickname || "-"})` : "-"}</td><td class="py-2 px-2">${r.original_shift_start.slice(0,5)}-${r.original_shift_end.slice(0,5)} → <span class="font-bold text-orange-700">${r.new_shift_start.slice(0,5)}-${r.new_shift_end.slice(0,5)}</span></td><td class="py-2 px-2"><span class="px-2 py-0.5 rounded ${m.pillCls}">${m.label}</span></td><td class="py-2 px-2 text-slate-600">${r.reason}</td></tr>`;
+          }).join("")
+        : `<tr><td colspan="5" class="py-4 text-center text-slate-400">ไม่มีประวัติการขอเปลี่ยนเวลา/สาขาของตนเองหรือลูกน้อง</td></tr>`;
     }
 
     document.getElementById("dayOffSwapForm").addEventListener("submit", async (e) => {
@@ -3427,15 +3446,18 @@
 
     async function loadDayOffSwaps() {
       const { data } = await sb.from("dayoff_swap_requests").select("*").order("created_at", { ascending: false }).limit(20);
-      document.getElementById("swapHistoryBody").innerHTML = (data || []).map((r) => {
+      const visibleRows = (data || []).filter((r) => canViewOrManageSubordinate(r.employee_id));
+      document.getElementById("swapHistoryBody").innerHTML = visibleRows.length
+        ? visibleRows.map((r) => {
         const emp = employeesData.find((x) => x.id === r.employee_id);
+        const canActOnSwap = isHrOrExec() || (currentUserEmp?.role === "supervisor" && isDirectSubordinate(emp));
         const stBadge = r.status === "approved"
           ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">อนุมัติแล้ว</span>`
           : r.status === "rejected"
           ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold">ไม่อนุมัติ</span>`
           : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">รออนุมัติ</span>`;
 
-        const btns = (r.status === "pending" && isManagerRole())
+        const btns = (r.status === "pending" && canActOnSwap)
           ? `<button onclick="approveDayOffSwap('${r.id}', '${r.employee_id}', '${r.work_instead_date}', '${r.off_instead_date}', 'approved')" class="px-2 py-1 rounded bg-emerald-600 text-white font-semibold mr-1">อนุมัติ</button><button onclick="approveDayOffSwap('${r.id}', '${r.employee_id}', '${r.work_instead_date}', '${r.off_instead_date}', 'rejected')" class="px-2 py-1 rounded bg-rose-600 text-white font-semibold">ปฏิเสธ</button>`
           : "-";
 
@@ -3447,7 +3469,8 @@
           <td class="py-2 px-2">${stBadge}</td>
           <td class="py-2 px-2">${btns}</td>
         </tr>`;
-      }).join("");
+      }).join("")
+        : `<tr><td colspan="6" class="py-4 text-center text-slate-400">ไม่มีรายการขอสลับวันหยุดของตนเองหรือลูกน้อง</td></tr>`;
     }
 
     async function approveDayOffSwap(swapId, empId, workDate, offDate, nextStatus) {
@@ -3465,7 +3488,7 @@
 
     // ==================== 7. ยื่นใบลา & เซ็นรับทราบรายงานประจำเดือน ====================
     const LEAVE_TYPE_META = {
-      h_day: { name: "วันหยุด H", hint: "ใช้สิทธิ์ H18 (พนักงานเก่า 18 วัน/ปี) หรือ H13 (พนักงานใหม่ 13 วัน/ปี) ภายในเดือนเดียวกันและรอ HR อนุมัติ" },
+      h_day: { name: "วันหยุด H", hint: "ใช้สิทธิ์วันหยุดประจำปีของตนเองภายในเดือนเดียวกันและรอ HR อนุมัติ" },
       annual: { name: "ลาพักร้อน (Annual Leave)", hint: "ลาพักผ่อนประจำปี สิทธิ์ 6 วัน/ปี (เมื่อทำงานครบตามเกณฑ์) ยื่นล่วงหน้าอย่างน้อย 3 วัน" },
       personal: { name: "ลากิจ (Business Leave)", hint: "ลากิจธุระจำเป็น สิทธิ์บริษัท 3 วัน/ปี ต้องยื่นล่วงหน้าอย่างน้อย 3 วัน" },
       sick: { name: "ลาป่วย (Sick Leave)", hint: "ลาป่วยตามจริง จ่ายค่าจ้างสูงสุด 30 วัน/ปี (หากลาป่วยตั้งแต่ 3 วันขึ้นไปควรแนบใบรับรองแพทย์)" },
@@ -3487,7 +3510,7 @@
       document.getElementById("leavePolicyHint").innerHTML = `<b>เงื่อนไข${meta.name}:</b> ${meta.hint}`;
       if (currentUserEmp) {
         const isH18 = currentUserEmp.tenure_tier === "old_18";
-        document.getElementById("leaveQuotaQuickBadge").textContent = `สิทธิ์วัน H ของคุณ: ${isH18 ? "H18 (18 วัน/ปี)" : "H13 (13 วัน/ปี)"}`;
+        document.getElementById("leaveQuotaQuickBadge").textContent = `สิทธิ์วันหยุดประจำปีของคุณ: ${isH18 ? 18 : 13} วัน`;
       }
     }
 
@@ -3600,19 +3623,23 @@
         }
       }
 
-      document.getElementById("leaveTableBody").innerHTML = allLeaves.map((r) => {
+      const visibleLeaves = allLeaves.filter((r) => canViewOrManageSubordinate(r.employee_id));
+      document.getElementById("leaveTableBody").innerHTML = visibleLeaves.length
+        ? visibleLeaves.map((r) => {
         const emp = employeesData.find((x) => x.id === r.employee_id), isH18 = emp?.tenure_tier === "old_18";
         const meta = LEAVE_TYPE_META[r.leave_type] || { name: r.leave_type };
         const typeLabel = r.leave_type === "h_day"
           ? `<span class="px-2 py-0.5 rounded ${isH18 ? "bg-orange-500" : "bg-cyan-600"} text-white font-bold">${isH18 ? "H18" : "H13"}</span>`
           : `<span class="font-semibold text-slate-800">${meta.name}</span>`;
 
+        const canApproveThisLeave = isHrOrExec() || (currentUserEmp?.role === "supervisor" && isDirectSubordinate(emp));
         let btns = "-";
-        if ((r.status === "pending_sup" || r.status === "pending_hr") && isManagerRole()) {
+        if ((r.status === "pending_sup" || r.status === "pending_hr") && canApproveThisLeave) {
           btns = `<button onclick="approveOrRejectLeave('${r.id}', 'approved')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold mr-1">อนุมัติ</button><button onclick="approveOrRejectLeave('${r.id}', 'rejected')" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-semibold">ไม่อนุมัติ</button>`;
         }
         return `<tr><td class="py-2 px-2 font-bold text-slate-900">${emp ? `${emp.full_name} (${emp.nickname || "-"})` : "-"}</td><td class="py-2 px-2">${typeLabel}</td><td class="py-2 px-2">${r.start_date} ถึง ${r.end_date} (${r.total_days} วัน) · ${r.reason || ""}</td><td class="py-2 px-2">${r.memo_file_url ? `<button onclick="openEvidenceFile('${r.memo_file_url}')" class="text-emerald-700 underline font-semibold">ดูไฟล์</button>` : "-"}</td><td class="py-2 px-2">${statusMap[r.status] || r.status}</td><td class="py-2 px-2">${btns}</td></tr>`;
-      }).join("");
+      }).join("")
+        : `<tr><td colspan="6" class="py-4 text-center text-slate-400">ไม่มีรายการใบลาของตนเองหรือลูกน้อง</td></tr>`;
     }
 
     async function approveOrRejectLeave(reqId, nextStatus) {
@@ -3709,7 +3736,9 @@
 
     async function loadKpiTable() {
       const { data } = await sb.from("monthly_kpi_scores").select("*").order("month_key", { ascending: false });
-      const rows = isManagerRole() ? (data || []) : (data || []).filter((r) => r.employee_id === currentUserEmp?.id);
+      const rows = isHrOrExec()
+        ? (data || [])
+        : (data || []).filter((r) => canViewOrManageSubordinate(r.employee_id));
       document.getElementById("kpiResultBody").innerHTML = rows.map((k) => {
         const emp = employeesData.find((x) => x.id === k.employee_id);
         const gradeBadge = k.grade === "A" ? `<span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold">A</span>` : k.grade === "B" ? `<span class="px-2 py-0.5 rounded bg-amber-500 text-white font-bold">B</span>` : `<span class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold">C</span>`;
