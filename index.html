@@ -145,42 +145,20 @@
                 <button type="button" onclick="setScheduleHorizon('week')" id="btnHorizonWeek" class="px-3 py-1.5 bg-orange-50 text-orange-600">สัปดาห์</button>
                 <button type="button" onclick="setScheduleHorizon('month')" id="btnHorizonMonth" class="px-3 py-1.5 bg-white text-slate-600 border-l border-slate-200">เดือน</button>
               </div>
-              <button type="button" onclick="toggleSimpleSummaryModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">
-                สรุปวันหยุด & H13/H18
-              </button>
+              
             </div>
           </div>
 
-          <div class="space-y-1.5 pt-2 border-t border-slate-100 text-[11px]">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="font-bold text-slate-500 mr-1">จุดเข้างาน:</span>
-              <span class="px-2 py-0.5 rounded bg-purple-600 text-white font-bold">RP</span>
-              <span class="px-2 py-0.5 rounded bg-yellow-400 text-slate-900 font-bold">L36</span>
-              <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">S91</span>
-              <span class="px-2 py-0.5 rounded bg-pink-500 text-white font-bold">RB</span>
-              <span class="px-2 py-0.5 rounded bg-red-600 text-white font-bold">RV</span>
-              <span class="px-2 py-0.5 rounded bg-blue-950 text-white font-bold">HO</span>
-              <span class="px-2 py-0.5 rounded bg-emerald-400 text-slate-950 font-bold">WFH</span>
-              <span class="px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">Hybrid</span>
-              <span class="px-2 py-0.5 rounded bg-teal-600 text-white font-bold">BHub</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="font-bold text-slate-500 mr-1">รหัสสถานะ & การลา:</span>
-              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold">1 = Working Day</span>
-              <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 font-bold">L = Late</span>
-              <span class="px-2 py-0.5 rounded bg-red-500 text-white font-bold">W = Day Off</span>
-              <span class="px-2 py-0.5 rounded bg-pink-500 text-white font-bold">H = Holiday (H18/H13)</span>
-              <span class="px-2 py-0.5 rounded bg-purple-200 text-purple-950 font-bold">AL = Annual Leave</span>
-              <span class="px-2 py-0.5 rounded bg-purple-200 text-purple-950 font-bold">SL = Sick Leave</span>
-              <span class="px-2 py-0.5 rounded bg-purple-200 text-purple-950 font-bold">BL = Business Leave</span>
-              <span class="px-2 py-0.5 rounded bg-orange-500 text-white font-bold">HDL = Half-day Leave</span>
-              <span class="px-2 py-0.5 rounded bg-orange-500 text-white font-bold">HDS = Half-day Sick</span>
-              <span class="px-2 py-0.5 rounded bg-indigo-400 text-white font-bold">LWP = Leave Without Pay</span>
-              <span class="px-2 py-0.5 rounded bg-teal-600 text-white font-bold">OT = Overtime</span>
-              <span class="px-2 py-0.5 rounded bg-amber-500 text-white font-bold">OB = Observe / Train</span>
-              <span class="px-2 py-0.5 rounded bg-slate-300 text-slate-900 font-bold">AWOL = ขาดงานไม่แจ้ง</span>
-            </div>
-          </div></div>
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-600">
+            <span class="px-2 py-0.5 rounded bg-purple-600 text-white font-bold">RP</span>
+            <span class="px-2 py-0.5 rounded bg-yellow-400 text-slate-900 font-bold">L36</span>
+            <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">S91</span>
+            <span class="px-2 py-0.5 rounded bg-pink-500 text-white font-bold">RB</span>
+            <span class="px-2 py-0.5 rounded bg-red-600 text-white font-bold">RV</span>
+            <span class="px-2 py-0.5 rounded bg-blue-950 text-white font-bold">HO</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-400 text-slate-950 font-bold">WFH</span>
+            <span class="text-slate-400">• ทำงาน 5 วัน / หยุด 2 วัน · คลิกช่องวันเพื่อไปยังหน้าเปลี่ยนกะ/สาขา & สลับวันหยุด</span>
+          </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -305,7 +283,7 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-          <h3 class="font-bold text-base text-slate-900">สถานะบุคลากรรายบุคคลวันนี้</h3>
+          <h3 class="font-bold text-base text-slate-900">รายชื่อผู้มาปฏิบัติงานวันนี้ (แสดงเฉพาะผู้มาทำงาน · เวลาเช็กอิน & เช็กเอาต์)</h3>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -316,6 +294,7 @@
                   <th class="py-2 px-2.5">รูปแบบการทำงาน / จุดเข้างาน</th>
                   <th class="py-2 px-2.5">กะเวลา</th>
                   <th class="py-2 px-2.5">เวลาเช็กอิน</th>
+                  <th class="py-2 px-2.5">เวลาเช็กเอาต์</th>
                 </tr>
               </thead>
               <tbody id="dashEmpStatusBody" class="divide-y divide-slate-100"></tbody>
@@ -666,138 +645,173 @@
 
       <!-- ==================== หน้า 7: บุคลากร (แยกสาขาหลัก & รูปแบบการทำงาน) ==================== -->
       <section id="viewEmployees" class="hidden space-y-4">
-        <form id="employeeForm" class="hr-only bg-white rounded-2xl shadow-sm p-4 space-y-4 border border-slate-200">
-          <div class="flex items-center justify-between">
-            <h2 class="font-bold text-lg text-slate-900">เพิ่มข้อมูลบุคลากรใหม่</h2>
+        <form id="employeeForm" class="hr-only bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- ส่วนหัวฟอร์ม -->
+          <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 px-5 py-4 text-white flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-orange-500 text-white font-extrabold flex items-center justify-center text-base shadow">
+                +
+              </div>
+              <div>
+                <h2 class="font-bold text-base leading-tight">เพิ่มข้อมูลบุคลากรใหม่</h2>
+                <p class="text-[11px] text-slate-300 mt-0.5">กรอกข้อมูลประจำตัว สังกัดหลัก รูปแบบการทำงาน และวันหยุดประจำสัปดาห์ (ทำงาน 5 วัน / หยุด 2 วัน)</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-amber-200 border border-white/15">
+              HR & Superadmin Registry
+            </span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <div>
-              <label class="block text-xs font-semibold mb-1">รหัสพนักงาน (Employee ID) *</label>
-              <input type="text" id="empCode" required placeholder="เช่น HB690038" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <div class="p-5 space-y-4">
+            <!-- กล่อง 1: ข้อมูลประจำตัวและรหัสเข้าใช้งาน -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+              <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                1. ข้อมูลประจำตัว & การเข้าสู่ระบบ
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสพนักงาน (Employee ID) *</label>
+                  <input type="text" id="empCode" required placeholder="เช่น HB690038" class="w-full border border-slate-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none rounded-xl px-3 py-2 text-sm bg-white uppercase font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านเริ่มต้น</label>
+                  <input type="text" id="empPasswordCode" placeholder="เว้นว่าง = ใช้รหัสพนักงาน" class="w-full border border-slate-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none rounded-xl px-3 py-2 text-sm bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">ประเภทการจ้าง *</label>
+                  <select id="empType" required class="w-full border border-slate-300 focus:border-orange-500 outline-none rounded-xl px-3 py-2 text-sm bg-white">
+                    <option value="full_time">พนักงานประจำ (Full-time)</option>
+                    <option value="part_time">พนักงานพาร์ทไทม์ (Part-time)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">สิทธิ์วันหยุด H *</label>
+                  <select id="empTenure" required class="w-full border border-slate-300 focus:border-orange-500 outline-none rounded-xl px-3 py-2 text-sm bg-white font-semibold">
+                    <option value="old_18">H18 (18 วัน/ปี)</option>
+                    <option value="new_13">H13 (13 วัน/ปี)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อจริง - นามสกุล *</label>
+                  <input type="text" id="empFullName" required placeholder="ระบุคำนำหน้า ชื่อ และนามสกุล" class="w-full border border-slate-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none rounded-xl px-3 py-2 text-sm bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อเล่น *</label>
+                  <input type="text" id="empNickname" required placeholder="ระบุชื่อเล่น" class="w-full border border-slate-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none rounded-xl px-3 py-2 text-sm bg-white" />
+                </div>
+              </div>
             </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">รหัสผ่านเริ่มต้น</label>
-              <input type="text" id="empPasswordCode" placeholder="เว้นว่าง = ใช้รหัสพนักงาน" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+
+            <!-- กล่อง 2: โครงสร้างตำแหน่ง & รูปแบบการทำงาน -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+              <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-sky-600"></span>
+                2. ตำแหน่ง สังกัดหลัก & รูปแบบการทำงาน
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">ทีม / ฝ่าย *</label>
+                  <select id="empTeam" required class="w-full border border-slate-300 focus:border-orange-500 outline-none rounded-xl px-3 py-2 text-sm bg-white">
+                    <option value="rst">ทีมเช่า (RST)</option>
+                    <option value="sdt">ทีมขาย (SDT)</option>
+                    <option value="support">ฝ่ายสนับสนุน (Support)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">ตำแหน่งงาน</label>
+                  <input type="text" id="empPosition" placeholder="เช่น Real Estate Consultant" class="w-full border border-slate-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none rounded-xl px-3 py-2 text-sm bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">บทบาทสิทธิ์ในระบบ *</label>
+                  <select id="empRole" required class="w-full border border-slate-300 focus:border-orange-500 outline-none rounded-xl px-3 py-2 text-sm bg-white">
+                    <option value="employee">พนักงานทั่วไป</option>
+                    <option value="supervisor">หัวหน้าสาขา / หัวหน้าทีม</option>
+                    <option value="hr">ฝ่ายบุคคล (HR)</option>
+                    <option value="executive">ผู้บริหาร</option>
+                    <option value="superadmin">Superadmin</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">สาขาที่ทำงาน (หลัก)</label>
+                  <select id="empBranch" class="w-full border border-slate-300 focus:border-orange-500 outline-none rounded-xl px-3 py-2 text-sm bg-white"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">รูปแบบการทำงาน *</label>
+                  <select id="empWorkPattern" onchange="toggleFixedBranchDayBox('add')" required class="w-full border border-slate-300 focus:border-orange-500 outline-none rounded-xl px-3 py-2 text-sm bg-white">
+                    <option value="onsite">ประจำสาขาหลัก (On-site)</option>
+                    <option value="branch_1day_wfh">เข้าสาขาหลักสัปดาห์ละ 1 วัน + WFH</option>
+                    <option value="hybrid">Hybrid (ไม่มีสังกัด นั่งสาขาไหนก็ได้ + WFH)</option>
+                    <option value="bhub">BHub (กำหนดวันเข้าสาขา + เน้น WFH)</option>
+                    <option value="wfh_only">WFH 100%</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">กะเวลาทำงานมาตรฐาน *</label>
+                  <select id="empShiftPreset" required class="w-full border border-slate-300 focus:border-orange-500 outline-none rounded-xl px-3 py-2 text-sm bg-white">
+                    <option value="10:00-18:00">10:00 - 18:00 น.</option>
+                    <option value="09:00-17:00">09:00 - 17:00 น.</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่เริ่มงาน *</label>
+                  <input type="date" id="empJoinDate" required class="w-full border border-slate-300 focus:border-orange-500 outline-none rounded-xl px-3 py-2 text-sm bg-white" />
+                </div>
+              </div>
+
+              <div id="addFixedBranchDayBox" class="hidden bg-indigo-50 rounded-xl p-3 border border-indigo-200 space-y-1.5">
+                <label class="block text-xs font-bold text-indigo-950">วันเข้าสาขาประจำสัปดาห์ (สำหรับรูปแบบเข้าสาขาสัปดาห์ละ 1 วัน / BHub)</label>
+                <select id="addFixedBranchDaySelect" class="border border-indigo-300 rounded-xl px-3 py-1.5 text-xs bg-white">
+                  <option value="">ยังไม่กำหนดตายตัว (ระบุในตารางรายสัปดาห์)</option>
+                  <option value="Mon">ทุกวันจันทร์</option>
+                  <option value="Tue">ทุกวันอังคาร</option>
+                  <option value="Wed">ทุกวันพุธ</option>
+                  <option value="Thu">ทุกวันพฤหัสบดี</option>
+                  <option value="Fri">ทุกวันศุกร์</option>
+                  <option value="Sat">ทุกวันเสาร์</option>
+                  <option value="Sun">ทุกวันอาทิตย์</option>
+                </select>
+              </div>
             </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">ประเภทการจ้าง *</label>
-              <select id="empType" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-                <option value="full_time">พนักงานประจำ (Full-time)</option>
-                <option value="part_time">พนักงานพาร์ทไทม์ (Part-time)</option>
-              </select>
+
+            <!-- กล่อง 3: วันหยุดประจำสัปดาห์ -->
+            <div class="rounded-xl border border-slate-200 bg-amber-50/40 p-4 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                  3. วันหยุดประจำสัปดาห์ตั้งต้น (ทำงาน 5 วัน / หยุด 2 วันต่อสัปดาห์) *
+                </span>
+                <span id="addEmpOffCounter" class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 text-xs font-bold">เลือกแล้ว: 1 / 2 วัน</span>
+              </div>
+              <div id="addEmpWeeklyOffGroup" class="grid grid-cols-2 sm:grid-cols-7 gap-2 text-xs">
+                <label class="flex items-center justify-center gap-1.5 bg-white px-2.5 py-2 rounded-xl border border-slate-300 hover:border-orange-400 cursor-pointer font-medium"><input type="checkbox" value="Mon" onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk accent-orange-500" /> จันทร์</label>
+                <label class="flex items-center justify-center gap-1.5 bg-white px-2.5 py-2 rounded-xl border border-slate-300 hover:border-orange-400 cursor-pointer font-medium"><input type="checkbox" value="Tue" onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk accent-orange-500" /> อังคาร</label>
+                <label class="flex items-center justify-center gap-1.5 bg-white px-2.5 py-2 rounded-xl border border-slate-300 hover:border-orange-400 cursor-pointer font-medium"><input type="checkbox" value="Wed" onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk accent-orange-500" /> พุธ</label>
+                <label class="flex items-center justify-center gap-1.5 bg-white px-2.5 py-2 rounded-xl border border-slate-300 hover:border-orange-400 cursor-pointer font-medium"><input type="checkbox" value="Thu" onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk accent-orange-500" /> พฤหัสบดี</label>
+                <label class="flex items-center justify-center gap-1.5 bg-white px-2.5 py-2 rounded-xl border border-slate-300 hover:border-orange-400 cursor-pointer font-medium"><input type="checkbox" value="Fri" onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk accent-orange-500" /> ศุกร์</label>
+                <label class="flex items-center justify-center gap-1.5 bg-white px-2.5 py-2 rounded-xl border border-slate-300 hover:border-orange-400 cursor-pointer font-medium"><input type="checkbox" value="Sat" onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk accent-orange-500" /> เสาร์</label>
+                <label class="flex items-center justify-center gap-1.5 bg-white px-2.5 py-2 rounded-xl border border-slate-300 hover:border-orange-400 cursor-pointer font-medium"><input type="checkbox" value="Sun" checked onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk accent-orange-500" /> อาทิตย์</label>
+              </div>
             </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">สิทธิ์วันหยุด H *</label>
-              <select id="empTenure" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-                <option value="old_18">H18 (18 วัน/ปี)</option>
-                <option value="new_13">H13 (13 วัน/ปี)</option>
-              </select>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <p id="empStatusMsg" class="text-xs font-bold"></p>
+              <button type="submit" id="saveEmpBtn" class="px-6 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm shadow-sm transition">
+                + บันทึกข้อมูลบุคลากร
+              </button>
             </div>
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold mb-1">ชื่อจริง - นามสกุล *</label>
-              <input type="text" id="empFullName" required placeholder="ระบุคำนำหน้า ชื่อ และนามสกุล" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">ชื่อเล่น *</label>
-              <input type="text" id="empNickname" required placeholder="ระบุชื่อเล่น" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-semibold mb-1">ทีม / ฝ่าย *</label>
-              <select id="empTeam" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-                <option value="rst">ทีมเช่า (RST)</option>
-                <option value="sdt">ทีมขาย (SDT)</option>
-                <option value="support">ฝ่ายสนับสนุน (Support)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">ตำแหน่งงาน</label>
-              <input type="text" id="empPosition" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">บทบาทสิทธิ์ในระบบ *</label>
-              <select id="empRole" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-                <option value="employee">พนักงานทั่วไป</option>
-                <option value="supervisor">หัวหน้าสาขา / หัวหน้าทีม</option>
-                <option value="hr">ฝ่ายบุคคล (HR)</option>
-                <option value="executive">ผู้บริหาร</option>
-                <option value="superadmin">Superadmin</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- แยกสาขาหลัก ออกจาก รูปแบบการทำงาน -->
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <div>
-              <label class="block text-xs font-semibold mb-1">สาขาที่ทำงาน (หลัก) *</label>
-              <select id="empBranch" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">รูปแบบการทำงาน *</label>
-              <select id="empWorkPattern" onchange="toggleFixedBranchDayBox('add')" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-                <option value="onsite">ประจำสาขาหลัก (On-site)</option>
-                <option value="branch_1day_wfh">เข้าสาขาหลักสัปดาห์ละ 1 วัน + WFH</option>
-                <option value="hybrid">Hybrid (ไม่มีสังกัด นั่งสาขาไหนก็ได้ + WFH)</option>
-                <option value="bhub">BHub (กำหนดวันเข้าสาขา + เน้น WFH)</option>
-                <option value="wfh_only">WFH 100%</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">กะเวลาทำงานมาตรฐาน *</label>
-              <select id="empShiftPreset" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-                <option value="10:00-18:00">10:00 - 18:00 น.</option>
-                <option value="09:00-17:00">09:00 - 17:00 น.</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">วันที่เริ่มงาน *</label>
-              <input type="date" id="empJoinDate" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-            </div>
-          </div>
-
-          <div id="addFixedBranchDayBox" class="hidden bg-indigo-50/70 rounded-xl p-3 border border-indigo-200 space-y-1.5">
-            <label class="block text-xs font-bold text-indigo-950">วันเข้าสาขาประจำสัปดาห์ (สำหรับรูปแบบเข้าสาขาสัปดาห์ละ 1 วัน / BHub)</label>
-            <select id="addFixedBranchDaySelect" class="border border-indigo-300 rounded-xl px-3 py-1.5 text-xs bg-white">
-              <option value="">ยังไม่กำหนดตายตัว (ระบุในตารางรายสัปดาห์)</option>
-              <option value="Mon">ทุกวันจันทร์</option>
-              <option value="Tue">ทุกวันอังคาร</option>
-              <option value="Wed">ทุกวันพุธ</option>
-              <option value="Thu">ทุกวันพฤหัสบดี</option>
-              <option value="Fri">ทุกวันศุกร์</option>
-              <option value="Sat">ทุกวันเสาร์</option>
-              <option value="Sun">ทุกวันอาทิตย์</option>
-            </select>
-          </div>
-
-          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-800">วันหยุดประจำสัปดาห์ตั้งต้น (ทำงาน 5 วัน / หยุด 2 วัน) *</span>
-              <span id="addEmpOffCounter" class="text-xs font-bold text-orange-600">เลือกแล้ว: 1 / 2 วัน</span>
-            </div>
-            <div id="addEmpWeeklyOffGroup" class="flex flex-wrap gap-2 text-xs">
-              <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300 cursor-pointer"><input type="checkbox" value="Mon" onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk" /> จันทร์</label>
-              <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300 cursor-pointer"><input type="checkbox" value="Tue" onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk" /> อังคาร</label>
-              <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300 cursor-pointer"><input type="checkbox" value="Wed" onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk" /> พุธ</label>
-              <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300 cursor-pointer"><input type="checkbox" value="Thu" onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk" /> พฤหัสบดี</label>
-              <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300 cursor-pointer"><input type="checkbox" value="Fri" onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk" /> ศุกร์</label>
-              <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300 cursor-pointer"><input type="checkbox" value="Sat" onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk" /> เสาร์</label>
-              <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300 cursor-pointer"><input type="checkbox" value="Sun" checked onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk" /> อาทิตย์</label>
-            </div>
-          </div>
-
-          <button type="submit" id="saveEmpBtn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow">
-            บันทึกข้อมูลบุคลากร
-          </button>
-          <p id="empStatusMsg" class="text-sm text-center font-medium"></p>
         </form>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
           <div class="p-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200">
             <h3 class="font-bold text-base text-slate-900">รายชื่อบุคลากร (<span id="empCount">0</span> คน)</h3>
             <input type="text" id="searchEmpInput" oninput="renderEmployeeTable()" placeholder="ค้นหารหัส / ชื่อจริง / ชื่อเล่น..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-56" />
@@ -1012,73 +1026,6 @@
           <button type="submit" id="saveSelfEditBtn" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white font-bold">บันทึกข้อมูล</button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- โมดอลจัดตารางรายวันแบบคลิกช่องเดียว -->
-  <div id="scheduleCellModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 id="cellModalTitle" class="font-bold text-sm text-slate-900">จัดตารางปฏิบัติงานรายวัน</h3>
-        <button type="button" onclick="closeScheduleCellModal()" class="text-xs text-slate-400 font-bold">✕</button>
-      </div>
-      <div id="cellModalSub" class="text-xs text-slate-600 font-semibold"></div>
-
-      <div class="space-y-2 pt-1">
-        <div class="text-[11px] font-bold text-slate-500">1. เลือกจุดเข้าปฏิบัติงาน (Working Day)</div>
-        <div class="grid grid-cols-3 gap-1.5">
-          <button type="button" onclick="saveQuickCell('RP')" class="py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">RP (RICHPARK)</button>
-          <button type="button" onclick="saveQuickCell('L36')" class="py-2 rounded-xl bg-yellow-400 text-slate-900 text-xs font-bold">L36 (Ratchada)</button>
-          <button type="button" onclick="saveQuickCell('S91')" class="py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">S91 (SPL-91)</button>
-          <button type="button" onclick="saveQuickCell('RB')" class="py-2 rounded-xl bg-pink-500 text-white text-xs font-bold">RB (UDRB)</button>
-          <button type="button" onclick="saveQuickCell('RV')" class="py-2 rounded-xl bg-red-600 text-white text-xs font-bold">RV (UDRV)</button>
-          <button type="button" onclick="saveQuickCell('HO')" class="py-2 rounded-xl bg-blue-950 text-white text-xs font-bold">HO (HeadOffice)</button>
-          <button type="button" onclick="saveQuickCell('WFH')" class="py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold">WFH</button>
-          <button type="button" onclick="saveQuickCell('1')" class="py-2 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300 text-xs font-bold">1 (Working Day)</button>
-          <button type="button" onclick="saveQuickCell('OB')" class="py-2 rounded-xl bg-amber-500 text-white text-xs font-bold">OB (Observe/Train)</button>
-        </div>
-
-        <div class="text-[11px] font-bold text-slate-500 pt-2">2. เลือกรหัสวันหยุด / การลา / สถานะพิเศษ (Abbreviation)</div>
-        <div class="grid grid-cols-3 gap-1.5">
-          <button type="button" onclick="saveQuickCell('W')" class="py-2 rounded-xl bg-red-500 text-white text-xs font-bold">W (Day Off)</button>
-          <button type="button" onclick="saveQuickCell('H')" class="py-2 rounded-xl bg-pink-500 text-white text-xs font-bold">H (Holiday)</button>
-          <button type="button" onclick="saveQuickCell('L')" class="py-2 rounded-xl bg-amber-200 text-amber-950 text-xs font-bold">L (Late)</button>
-          <button type="button" onclick="saveQuickCell('AL')" class="py-2 rounded-xl bg-purple-200 text-purple-950 text-xs font-bold">AL (Annual Leave)</button>
-          <button type="button" onclick="saveQuickCell('SL')" class="py-2 rounded-xl bg-purple-200 text-purple-950 text-xs font-bold">SL (Sick Leave)</button>
-          <button type="button" onclick="saveQuickCell('BL')" class="py-2 rounded-xl bg-purple-200 text-purple-950 text-xs font-bold">BL (Business Leave)</button>
-          <button type="button" onclick="saveQuickCell('HDL')" class="py-2 rounded-xl bg-orange-500 text-white text-xs font-bold">HDL (Half-day Leave)</button>
-          <button type="button" onclick="saveQuickCell('HDS')" class="py-2 rounded-xl bg-orange-500 text-white text-xs font-bold">HDS (Half-day Sick)</button>
-          <button type="button" onclick="saveQuickCell('LWP')" class="py-2 rounded-xl bg-indigo-400 text-white text-xs font-bold">LWP (No Pay)</button>
-          <button type="button" onclick="saveQuickCell('OT')" class="py-2 rounded-xl bg-teal-600 text-white text-xs font-bold">OT (Overtime)</button>
-          <button type="button" onclick="saveQuickCell('AWOL')" class="py-2 rounded-xl bg-slate-300 text-slate-900 text-xs font-bold">AWOL (ขาดงานไม่แจ้ง)</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- โมดอลตารางสรุปวันหยุดและสิทธิ์ H13/H18 -->
-  <div id="simpleSummaryModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-5xl w-full p-5 space-y-3 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-        <h3 class="font-bold text-base text-slate-900">ตารางสรุปวันหยุดประจำสัปดาห์ (ทำงาน 5 วัน / หยุด 2 วัน) และวันใช้สิทธิ์ H13 / H18</h3>
-        <button type="button" onclick="toggleSimpleSummaryModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">ปิด ✕</button>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
-              <th class="py-2 px-3">รหัส</th>
-              <th class="py-2 px-3">ชื่อจริง - นามสกุล</th>
-              <th class="py-2 px-3">ชื่อเล่น</th>
-              <th class="py-2 px-3">สิทธิ์ H</th>
-              <th class="py-2 px-3">สาขาหลัก & รูปแบบงาน</th>
-              <th class="py-2 px-3">วันหยุดประจำสัปดาห์</th>
-              <th class="py-2 px-3">วันที่ใช้ H13 / H18</th>
-            </tr>
-          </thead>
-          <tbody id="simpleScheduleBody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
     </div>
   </div>
 
@@ -2285,7 +2232,7 @@
             workingDayCount++;
           }
 
-          const clickAttr = isManagerRole() ? `onclick="openScheduleCellModal('${emp.id}', '${d.iso}')"` : "disabled";
+          const clickAttr = `onclick="goToShiftChangeForDate('${d.iso}')"`;
           return `<td class="p-0 border-r border-b border-slate-200 align-stretch">
             <button type="button" ${clickAttr} class="relative w-full h-14 flex flex-col items-center justify-center transition hover:opacity-90 ${blockCls}">
               ${cornerBadge ? `<span class="absolute top-1 right-1.5 leading-none">${cornerBadge}</span>` : ""}
@@ -2332,40 +2279,12 @@
       document.getElementById("simpleScheduleBody").innerHTML = simpleRows.join("");
     }
 
-    function toggleSimpleSummaryModal() { document.getElementById("simpleSummaryModal").classList.toggle("hidden"); }
-
-    function openScheduleCellModal(empId, isoDate) {
-      if (!isManagerRole()) return;
-      const emp = employeesData.find((x) => x.id === empId);
-      if (!emp) return;
-      editingScheduleCell = { empId, isoDate };
-      document.getElementById("cellModalTitle").textContent = `จัดตารางวันที่ ${isoDate}`;
-      document.getElementById("cellModalSub").textContent = `${emp.full_name} (ชื่อเล่น: ${emp.nickname || "-"}) [${emp.emp_code}]`;
-      document.getElementById("scheduleCellModal").classList.remove("hidden");
-    }
-
-    function closeScheduleCellModal() { editingScheduleCell = null; document.getElementById("scheduleCellModal").classList.add("hidden"); }
-
-    async function saveQuickCell(code) {
-      if (!editingScheduleCell || !isManagerRole()) return;
-      const { empId, isoDate } = editingScheduleCell;
-
-      const branchCodes = ["RP", "L36", "S91", "RB", "RV", "HO"];
-      const isBranch = branchCodes.includes(code);
-      const isWfh = code === "WFH";
-
-      const payload = {
-        employee_id: empId,
-        work_date: isoDate,
-        work_mode: isWfh ? "wfh" : "branch",
-        actual_branch_id: isBranch ? findBranchIdByShortCode(code) : null,
-        field_activity_note: (!isBranch && !isWfh) ? `CODE:${code}` : null
-      };
-
-      const { error } = await sb.from("attendance").upsert(payload, { onConflict: "employee_id,work_date" });
-      if (error) { alert("บันทึกตารางไม่สำเร็จ: " + error.message); return; }
-      closeScheduleCellModal();
-      await loadSchedulePeriodData();
+    function goToShiftChangeForDate(isoDate) {
+      switchTab("shiftchange");
+      const scDateEl = document.getElementById("scTargetDate");
+      const swapWorkEl = document.getElementById("swapWorkDate");
+      if (scDateEl) scDateEl.value = isoDate;
+      if (swapWorkEl) swapWorkEl.value = isoDate;
     }
 
     // ==================== 3. ภาพรวมวันนี้ ====================
@@ -2382,20 +2301,41 @@
       let branchCnt = 0, wfhCnt = 0, fieldCnt = 0, leaveCnt = 0, offCnt = 0;
       const locCounts = { RP: 0, L36: 0, S91: 0, RB: 0, RV: 0, HO: 0, WFH: 0 };
 
-      const rowsHtml = employeesData.map((emp) => {
+      const workingRows = [];
+      employeesData.forEach((emp) => {
         const defaultCell = getEmployeeDefaultCellDisplay(emp, dayCode);
         const offSet = new Set(emp.weekly_off_days || ["Sun"]);
-        const att = atts.find((a) => a.employee_id === emp.id), lv = leaves.find((l) => l.employee_id === emp.id);
+        const att = atts.find((a) => a.employee_id === emp.id);
+        const lv = leaves.find((l) => l.employee_id === emp.id);
         const isH18 = emp.tenure_tier === "old_18";
+        const isOffToday = (att && att.field_activity_note === "CODE:W") || (!att && offSet.has(dayCode));
+
+        if (lv) {
+          leaveCnt++;
+          return;
+        }
+        if (isOffToday) {
+          offCnt++;
+          return;
+        }
+
         let statusBadge = "";
         const shiftText = `${(emp.shift_start || "10:00").slice(0,5)} - ${(emp.shift_end || "18:00").slice(0,5)} น.`;
-        const checkinTimeText = att && att.check_in_at ? new Date(att.check_in_at).toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" }) + " น." : "-";
+        const checkinTimeText = att && att.check_in_at
+          ? new Date(att.check_in_at).toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" }) + " น."
+          : `<span class="text-slate-400">ยังไม่เช็กอิน</span>`;
+        const checkoutTimeText = att && att.check_out_at
+          ? new Date(att.check_out_at).toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" }) + " น."
+          : `<span class="text-slate-400">-</span>`;
 
-        if (lv) { leaveCnt++; statusBadge = `<span class="px-2 py-0.5 rounded ${isH18 ? "bg-orange-500" : "bg-cyan-600"} text-white font-bold">${lv.leave_type === "h_day" ? (isH18 ? "H18" : "H13") : "ลาหยุด"}</span>`; }
-        else if ((att && att.field_activity_note === "CODE:W") || (!att && offSet.has(dayCode))) { offCnt++; statusBadge = `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-bold">OFF</span>`; }
-        else if ((att && att.work_mode === "wfh") || (!att && defaultCell.code === "WFH")) { wfhCnt++; locCounts.WFH++; statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-400 text-slate-950 font-bold">WFH</span>`; }
-        else if (att && att.work_mode === "field_work") { fieldCnt++; statusBadge = `<span class="px-2 py-0.5 rounded bg-sky-600 text-white font-bold">นอกสถานที่</span>`; }
-        else {
+        if ((att && att.work_mode === "wfh") || (!att && defaultCell.code === "WFH")) {
+          wfhCnt++;
+          locCounts.WFH++;
+          statusBadge = `<span class="px-2.5 py-0.5 rounded bg-emerald-400 text-slate-950 font-bold">WFH</span>`;
+        } else if (att && att.work_mode === "field_work") {
+          fieldCnt++;
+          statusBadge = `<span class="px-2.5 py-0.5 rounded bg-sky-600 text-white font-bold">นอกสถานที่</span>`;
+        } else {
           branchCnt++;
           const actBr = att && att.actual_branch_id ? branchesData.find((b) => b.id === att.actual_branch_id) : null;
           const m = actBr ? getShortLocationMeta(actBr.branch_code) : defaultCell;
@@ -2403,15 +2343,25 @@
           statusBadge = `<span class="px-2.5 py-0.5 rounded ${m.pillCls}">${m.label}</span>`;
         }
 
-        return `<tr>
+        workingRows.push(`<tr>
           <td class="py-2 px-2.5 font-bold text-slate-900">${emp.emp_code}</td>
-          <td class="py-2 px-2.5 font-medium text-slate-900">${emp.full_name}</td>
-          <td class="py-2 px-2.5 text-slate-700">${emp.nickname || "-"}</td>
+          <td class="py-2 px-2.5">
+            <div class="flex items-center gap-2">
+              ${renderAvatarCircle(emp, "w-7 h-7", "text-[10px]")}
+              <span class="font-medium text-slate-900">${emp.full_name}</span>
+            </div>
+          </td>
+          <td class="py-2 px-2.5 font-semibold text-slate-700">${emp.nickname || "-"}</td>
           <td class="py-2 px-2.5">${statusBadge}</td>
           <td class="py-2 px-2.5 text-slate-600">${shiftText}</td>
           <td class="py-2 px-2.5 font-semibold text-emerald-700">${checkinTimeText}</td>
-        </tr>`;
-      }).join("");
+          <td class="py-2 px-2.5 font-semibold text-rose-700">${checkoutTimeText}</td>
+        </tr>`);
+      });
+
+      const rowsHtml = workingRows.length
+        ? workingRows.join("")
+        : `<tr><td colspan="7" class="py-6 text-center text-slate-400">ไม่มีรายการปฏิบัติงานในวันนี้</td></tr>`;
 
       document.getElementById("dashTotalEmp").textContent = employeesData.length;
       document.getElementById("dashBranchCount").textContent = branchCnt;
