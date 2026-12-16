@@ -1665,21 +1665,21 @@
   </div>
 
   <!-- โมดอลแก้ไขข้อมูลบุคลากร (แยกสาขาหลัก & รูปแบบการทำงาน + วันที่เลิกจ้าง + บัญชี) -->
-  <div id="editEmpModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-slate-900">แก้ไขข้อมูลบุคลากร</h3>
-        <button type="button" onclick="closeEditEmpModal()" class="text-xs text-slate-400 font-bold">✕</button>
+  <div id="editEmpModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-4 space-y-2.5 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="font-bold text-sm text-slate-900">แก้ไขข้อมูลบุคลากร</h3>
+        <button type="button" onclick="closeEditEmpModal()" class="px-2 py-0.5 rounded bg-slate-100 text-xs text-slate-600 font-bold">✕</button>
       </div>
-      <form id="editEmployeeForm" class="space-y-3 text-xs">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <form id="editEmployeeForm" class="space-y-2.5 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div>
-            <label class="block font-semibold mb-1">รหัสพนักงาน (Employee ID)</label>
-            <input type="text" id="editEmpCode" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
+            <label class="block font-semibold mb-1">รหัสพนักงาน</label>
+            <input type="text" id="editEmpCode" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold" />
           </div>
           <div>
-            <label class="block font-semibold mb-1">บทบาทสิทธิ์ในระบบ</label>
-            <select id="editEmpRole" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+            <label class="block font-semibold mb-1">บทบาทสิทธิ์</label>
+            <select id="editEmpRole" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
               <option value="employee">พนักงานทั่วไป</option>
               <option value="supervisor">หัวหน้าสาขา / หัวหน้าทีม</option>
               <option value="hr">ฝ่ายบุคคล (HR)</option>
@@ -1689,43 +1689,44 @@
           </div>
           <div>
             <label class="block font-semibold mb-1">หัวหน้าผู้ประเมิน</label>
-            <select id="editEmpSupervisor" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+            <select id="editEmpSupervisor" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
               <option value="">ไม่ระบุ (ผู้บริหาร/HR)</option>
             </select>
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-3">
-          <div class="col-span-2">
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="sm:col-span-2">
             <label class="block font-semibold mb-1">ชื่อจริง - นามสกุล *</label>
-            <input type="text" id="editEmpFullName" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <input type="text" id="editEmpFullName" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
           </div>
           <div>
             <label class="block font-semibold mb-1">ชื่อเล่น *</label>
-            <input type="text" id="editEmpNickname" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <input type="text" id="editEmpNickname" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block font-semibold mb-1">สาขาที่ทำงาน (หลัก)</label>
-            <select id="editEmpBranch" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
+            <select id="editEmpBranch" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"></select>
           </div>
           <div>
             <label class="block font-semibold mb-1">รูปแบบการทำงาน *</label>
-            <select id="editEmpWorkPattern" onchange="toggleFixedBranchDayBox('edit')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+            <select id="editEmpWorkPattern" onchange="toggleFixedBranchDayBox('edit')" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
               <option value="onsite">ประจำสาขาหลัก (On-site)</option>
               <option value="branch_1day_wfh">เข้าสาขาหลักสัปดาห์ละ 1 วัน + WFH</option>
-              <option value="hybrid">Hybrid (นั่งสาขาไหนก็ได้ + WFH)</option>
+              <option value="hybrid">Hybrid (ไม่มีสังกัด นั่งสาขาไหนก็ได้ + WFH)</option>
               <option value="bhub">BHub (กำหนดวันเข้าสาขา + เน้น WFH)</option>
               <option value="wfh_only">WFH 100%</option>
             </select>
           </div>
         </div>
 
-        <div id="editFixedBranchDayBox" class="hidden bg-indigo-50/70 rounded-xl p-2.5 border border-indigo-200">
-          <label class="block font-bold text-indigo-950 mb-1">วันเข้าสาขาประจำสัปดาห์ (สำหรับ 1 วัน/สัปดาห์ หรือ BHub)</label>
-          <select id="editFixedBranchDaySelect" class="w-full border border-indigo-300 rounded-xl px-3 py-1.5 text-xs bg-white">
-            <option value="">ยังไม่กำหนดตายตัว (ระบุในตารางรายสัปดาห์)</option>
+        <div id="editFixedBranchDayBox" class="hidden bg-indigo-50/70 rounded-lg p-2 border border-indigo-200">
+          <label class="block font-bold text-indigo-950 mb-1">วันเข้าสาขาประจำสัปดาห์</label>
+          <select id="editFixedBranchDaySelect" class="w-full border border-indigo-300 rounded-lg px-2.5 py-1 text-xs bg-white">
+            <option value="">ยังไม่กำหนดตายตัว</option>
             <option value="Mon">ทุกวันจันทร์</option>
             <option value="Tue">ทุกวันอังคาร</option>
             <option value="Wed">ทุกวันพุธ</option>
@@ -1736,57 +1737,57 @@
           </select>
         </div>
 
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div>
-            <label class="block font-semibold mb-1">สิทธิ์วันหยุด H</label>
-            <select id="editEmpTenure" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-              <option value="old_18">H18 (18 วัน/ปี)</option>
-              <option value="new_13">H13 (13 วัน/ปี)</option>
+            <label class="block font-semibold mb-1">สิทธิ์วันหยุดประจำปี</label>
+            <select id="editEmpTenure" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+              <option value="old_18">18 วัน/ปี</option>
+              <option value="new_13">13 วัน/ปี</option>
             </select>
           </div>
           <div>
             <label class="block font-semibold mb-1">กะเวลาทำงาน</label>
-            <select id="editEmpShift" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+            <select id="editEmpShift" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
               <option value="10:00-18:00">10:00 - 18:00 น.</option>
               <option value="09:00-17:00">09:00 - 17:00 น.</option>
             </select>
           </div>
           <div>
             <label class="block font-semibold mb-1">วันที่เลิกจ้าง (ถ้ามี)</label>
-            <input type="date" id="editEmpTerminationDate" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <input type="date" id="editEmpTerminationDate" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block font-semibold mb-1">ธนาคารรับเงินเดือน</label>
-            <input type="text" id="editEmpBankName" placeholder="เช่น ธ.กสิกรไทย" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <input type="text" id="editEmpBankName" placeholder="เช่น ธ.กสิกรไทย" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
           </div>
           <div>
             <label class="block font-semibold mb-1">เลขที่บัญชี</label>
-            <input type="text" id="editEmpBankAccount" placeholder="xxx-x-xxxxx-x" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <input type="text" id="editEmpBankAccount" placeholder="xxx-x-xxxxx-x" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
           </div>
         </div>
 
-        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
+        <div class="bg-slate-50 rounded-lg p-2.5 border border-slate-200 space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-800">วันหยุดประจำสัปดาห์ตั้งต้น (ทำงาน 5 วัน / หยุด 2 วัน) *</span>
+            <span class="font-bold text-slate-800">วันหยุดประจำสัปดาห์ (ทำงาน 5 วัน / หยุด 2 วัน) *</span>
             <span id="editEmpOffCounter" class="text-[11px] font-bold text-orange-600">เลือกแล้ว: 0 / 2 วัน</span>
           </div>
-          <div id="editEmpWeeklyOffGroup" class="flex flex-wrap gap-2">
-            <label class="inline-flex items-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Mon" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> จันทร์</label>
-            <label class="inline-flex items-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Tue" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> อังคาร</label>
-            <label class="inline-flex items-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Wed" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> พุธ</label>
-            <label class="inline-flex items-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Thu" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> พฤหัสบดี</label>
-            <label class="inline-flex items-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Fri" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> ศุกร์</label>
-            <label class="inline-flex items-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Sat" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> เสาร์</label>
-            <label class="inline-flex items-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Sun" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> อาทิตย์</label>
+          <div id="editEmpWeeklyOffGroup" class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+            <label class="inline-flex items-center justify-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Mon" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> จ.</label>
+            <label class="inline-flex items-center justify-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Tue" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> อ.</label>
+            <label class="inline-flex items-center justify-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Wed" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> พ.</label>
+            <label class="inline-flex items-center justify-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Thu" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> พฤ.</label>
+            <label class="inline-flex items-center justify-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Fri" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> ศ.</label>
+            <label class="inline-flex items-center justify-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Sat" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> ส.</label>
+            <label class="inline-flex items-center justify-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Sun" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> อา.</label>
           </div>
         </div>
 
-        <div class="flex gap-2 pt-2">
-          <button type="button" onclick="closeEditEmpModal()" class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">ยกเลิก</button>
-          <button type="submit" class="flex-1 py-2 rounded-xl bg-slate-900 text-white font-bold">บันทึกการแก้ไข</button>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeEditEmpModal()" class="flex-1 py-2 rounded-lg bg-slate-100 text-slate-700 font-semibold">ยกเลิก</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-slate-900 text-white font-bold">บันทึกการแก้ไข</button>
         </div>
       </form>
     </div>
@@ -1967,9 +1968,23 @@
     function isHrRole() { return currentUserEmp && ["hr", "executive", "superadmin"].includes(currentUserEmp.role); }
     function isHrOrExec() { return currentUserEmp && ["hr", "executive", "superadmin"].includes(currentUserEmp.role); }
     function isManagerRole() { return currentUserEmp && ["supervisor", "hr", "executive", "superadmin"].includes(currentUserEmp.role); }
+    function getSupervisorMap() {
+      try { return JSON.parse(localStorage.getItem("hivework_supervisor_map") || "{}"); } catch { return {}; }
+    }
+    function setSupervisorLink(empId, supId) {
+      const m = getSupervisorMap();
+      if (supId) m[empId] = supId;
+      else delete m[empId];
+      localStorage.setItem("hivework_supervisor_map", JSON.stringify(m));
+    }
+    function getEffectiveSupervisorId(emp) {
+      if (!emp) return null;
+      const m = getSupervisorMap();
+      return m[emp.id] || emp.supervisor_id || null;
+    }
     function isDirectSubordinate(targetEmp) {
       if (!currentUserEmp || !targetEmp) return false;
-      return targetEmp.supervisor_id === currentUserEmp.id;
+      return getEffectiveSupervisorId(targetEmp) === currentUserEmp.id;
     }
 
     function canViewOrManageSubordinate(targetEmpId) {
@@ -3057,7 +3072,7 @@
       document.getElementById("editEmpTerminationDate").value = emp.termination_date || "";
       document.getElementById("editEmpBankName").value = emp.bank_name || "";
       document.getElementById("editEmpBankAccount").value = emp.bank_account || "";
-      document.getElementById("editEmpSupervisor").value = emp.supervisor_id || "";
+      document.getElementById("editEmpSupervisor").value = getEffectiveSupervisorId(emp) || "";
       setCheckboxOffDays("editEmpWeeklyOffGroup", "editEmpOffCounter", emp.weekly_off_days || ["Sun"]);
       document.getElementById("editEmpModal").classList.remove("hidden");
     }
@@ -3070,7 +3085,8 @@
       const offDays = getSelectedOffDays("editEmpWeeklyOffGroup");
       const fixedDay = document.getElementById("editFixedBranchDaySelect").value;
 
-      const { error } = await sb.from("employees").update({
+      const chosenSupervisorId = document.getElementById("editEmpSupervisor").value || null;
+      const baseUpdatePayload = {
         emp_code: document.getElementById("editEmpCode").value.trim().toUpperCase(),
         role: document.getElementById("editEmpRole").value,
         full_name: document.getElementById("editEmpFullName").value.trim(),
@@ -3083,10 +3099,18 @@
         shift_start: sStart + ":00", shift_end: sEnd + ":00",
         termination_date: document.getElementById("editEmpTerminationDate").value || null,
         bank_name: document.getElementById("editEmpBankName").value.trim() || null,
-        bank_account: document.getElementById("editEmpBankAccount").value.trim() || null,
-        supervisor_id: document.getElementById("editEmpSupervisor").value || null
-      }).eq("id", editingEmpId);
+        bank_account: document.getElementById("editEmpBankAccount").value.trim() || null
+      };
+
+      setSupervisorLink(editingEmpId, chosenSupervisorId);
+      let { error } = await sb.from("employees").update({ ...baseUpdatePayload, supervisor_id: chosenSupervisorId }).eq("id", editingEmpId);
+      if (error && error.message && error.message.includes("supervisor_id")) {
+        const retry = await sb.from("employees").update(baseUpdatePayload).eq("id", editingEmpId);
+        error = retry.error;
+      }
       if (error) { alert("บันทึกการแก้ไขไม่สำเร็จ: " + error.message); return; }
+      const localEmp = employeesData.find((x) => x.id === editingEmpId);
+      if (localEmp) localEmp.supervisor_id = chosenSupervisorId;
       closeEditEmpModal();
       await loadMasterData();
     });
@@ -3101,7 +3125,8 @@
       const offDays = getSelectedOffDays("addEmpWeeklyOffGroup");
       const fixedDay = document.getElementById("addFixedBranchDaySelect").value;
 
-      const { error } = await sb.from("employees").insert({
+      const chosenNewSupervisorId = document.getElementById("empSupervisor").value || null;
+      const baseInsertPayload = {
         emp_code: empCodeVal, password_code: customPw || empCodeVal, must_change_password: !customPw,
         employment_type: document.getElementById("empType").value, tenure_tier: document.getElementById("empTenure").value,
         full_name: document.getElementById("empFullName").value.trim(), nickname: document.getElementById("empNickname").value.trim(),
@@ -3111,9 +3136,17 @@
         fixed_branch_days: fixedDay ? [fixedDay] : [],
         weekly_off_days: offDays.length ? offDays : ["Sun"],
         shift_start: sStart + ":00", shift_end: sEnd + ":00", join_date: document.getElementById("empJoinDate").value,
-        position_title: document.getElementById("empPosition").value.trim() || null,
-        supervisor_id: document.getElementById("empSupervisor").value || null
-      });
+        position_title: document.getElementById("empPosition").value.trim() || null
+      };
+      let { data: insertedRows, error } = await sb.from("employees").insert({ ...baseInsertPayload, supervisor_id: chosenNewSupervisorId }).select();
+      if (error && error.message && error.message.includes("supervisor_id")) {
+        const retryIns = await sb.from("employees").insert(baseInsertPayload).select();
+        insertedRows = retryIns.data;
+        error = retryIns.error;
+      }
+      if (!error && insertedRows && insertedRows[0]) {
+        setSupervisorLink(insertedRows[0].id, chosenNewSupervisorId);
+      }
       if (error) { msg.textContent = "บันทึกไม่สำเร็จ: " + error.message; msg.className = "text-sm text-center font-semibold text-rose-600"; return; }
       msg.textContent = `บันทึกบุคลากรรหัส ${empCodeVal} เรียบร้อยแล้ว`;
       msg.className = "text-sm text-center font-bold text-emerald-700";
