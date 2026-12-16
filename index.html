@@ -144,6 +144,55 @@
           </div>
         </div>
 
+        <!-- แผงจัดตารางล่วงหน้าสำหรับ Superadmin / HR (กำหนดว่าใครเข้าสาขาไหน/WFH/Hybrid/W วันไหน) -->
+        <div id="superadminSchedulePlannerCard" class="hr-only no-print bg-white rounded-2xl border border-orange-200/90 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">จัดตารางปฏิบัติงานล่วงหน้า (สำหรับ Superadmin / ฝ่ายบุคคล)</h3>
+              <p class="text-[11px] text-slate-500">กำหนดแผนเข้าสาขา / WFH / Hybrid / วันหยุด ให้พนักงานล่วงหน้าได้ตามวัน · การสลับกะ/เปลี่ยนสาขาเฉพาะกิจให้พนักงานทำเองที่หน้า "เปลี่ยนกะ/สาขา & สลับวันหยุด"</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200 text-[11px] font-bold">โหมดจัดตารางผู้ดูแล</span>
+          </div>
+
+          <form id="adminAssignScheduleForm" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs items-end">
+            <div>
+              <label class="block font-semibold mb-1 text-slate-700">เลือกพนักงาน *</label>
+              <select id="planEmpSelect" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white font-semibold"></select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1 text-slate-700">วันที่ปฏิบัติงาน *</label>
+              <input type="date" id="planWorkDate" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1 text-slate-700">จุด / รูปแบบที่จัดให้ *</label>
+              <select id="planLocationSelect" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white font-semibold">
+                <option value="BRANCH:RP">RP</option>
+                <option value="BRANCH:L36">L36</option>
+                <option value="BRANCH:S91">S91</option>
+                <option value="BRANCH:RB">RB</option>
+                <option value="BRANCH:RV">RV</option>
+                <option value="BRANCH:HO">HO</option>
+                <option value="WFH">WFH</option>
+                <option value="HYBRID">Hybrid</option>
+                <option value="OFF_W">W (วันหยุด)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1 text-slate-700">หมายเหตุการจัดตาราง</label>
+              <input type="text" id="planNoteInput" placeholder="เช่น จัดเวรเข้าสาขาแทน" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
+            </div>
+            <div class="flex gap-1.5">
+              <button type="submit" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs">
+                บันทึกตาราง
+              </button>
+              <button type="button" onclick="clearAdminPlanForSelected()" class="py-2 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs" title="ล้างการจัดตารางของวันนั้น">
+                ล้าง
+              </button>
+            </div>
+          </form>
+          <p id="adminPlanMsg" class="text-xs font-semibold text-emerald-700"></p>
+        </div>
+
         <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full border-collapse text-xs">
@@ -401,7 +450,29 @@
                 <p class="text-[11px] text-slate-500">เลือกเดือนและปี (ปี 2569, 2570 และปีต่อๆ ไป) ในช่องเดียว เพื่อดูวันหยุดพิเศษ สิทธิ์คงเหลือ และรายการใบลาของเดือนนั้น</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <input type="month" id="leaveMonthSearchPicker" min="2026-01" max="2035-12" onchange="onLeaveMonthPickerChange()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs bg-white font-semibold" />
+                <div class="flex items-center gap-1.5">
+                  <select id="leavePickerYear" onchange="onCustomLeaveMonthYearChange()" class="border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs bg-white font-bold">
+                    <option value="2026">2569 (2026)</option>
+                    <option value="2027">2570 (2027)</option>
+                    <option value="2028">2571 (2028)</option>
+                    <option value="2029">2572 (2029)</option>
+                  </select>
+                  <select id="leavePickerMonth" onchange="onCustomLeaveMonthYearChange()" class="border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs bg-white font-bold">
+                    <option value="01">มกราคม (01)</option>
+                    <option value="02">กุมภาพันธ์ (02)</option>
+                    <option value="03">มีนาคม (03)</option>
+                    <option value="04">เมษายน (04)</option>
+                    <option value="05">พฤษภาคม (05)</option>
+                    <option value="06">มิถุนายน (06)</option>
+                    <option value="07">กรกฎาคม (07)</option>
+                    <option value="08">สิงหาคม (08)</option>
+                    <option value="09">กันยายน (09)</option>
+                    <option value="10">ตุลาคม (10)</option>
+                    <option value="11">พฤศจิกายน (11)</option>
+                    <option value="12">ธันวาคม (12)</option>
+                  </select>
+                  <input type="hidden" id="leaveMonthSearchPicker" value="2026-12" />
+                </div>
                 <button type="button" onclick="resetLeaveMonthAndFilters()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">รีเซ็ต</button>
               </div>
             </div>
@@ -1488,7 +1559,7 @@
       document.getElementById("scTargetDate").value = todayStr;
       document.getElementById("leaveStartDate").value = todayStr;
       document.getElementById("leaveEndDate").value = todayStr;
-      document.getElementById("leaveMonthSearchPicker").value = todayStr.slice(0, 7);
+      syncLeaveYearMonthSelectorsFromYm(todayStr.slice(0, 7));
       document.getElementById("schedYearQuick").value = todayStr.slice(0, 4);
 
       document.getElementById("kpiPrivacyHint").textContent = isHrOrExec()
@@ -1565,6 +1636,13 @@
         document.getElementById("actualBranchSelect").value = currentUserEmp.current_branch_id;
         document.getElementById("scNewBranch").value = currentUserEmp.current_branch_id;
       }
+
+      const planEmpSel = document.getElementById("planEmpSelect");
+      if (planEmpSel) {
+        planEmpSel.innerHTML = employeesData.map((e) => `<option value="${e.id}">[${e.emp_code}] ${e.full_name} (${e.nickname || "-"})</option>`).join("");
+      }
+      const planDateInp = document.getElementById("planWorkDate");
+      if (planDateInp && !planDateInp.value) planDateInp.value = toBangkokDateStr(new Date());
 
       const carrySel = document.getElementById("carryTargetEmp");
       if (carrySel) {
@@ -1792,16 +1870,82 @@
     function onLeaveDateOrMonthChange() {
       const startVal = document.getElementById("leaveStartDate").value;
       if (startVal) {
-        document.getElementById("leaveMonthSearchPicker").value = startVal.slice(0, 7);
+        syncLeaveYearMonthSelectorsFromYm(startVal.slice(0, 7));
         renderSelectedMonthHolidays(startVal);
         onLeaveTypeChange();
       }
       calculateLeaveDays();
     }
 
+    
+    function getAdminPlannedScheduleMap() {
+      try { return JSON.parse(localStorage.getItem("hivework_admin_planned_schedule") || "{}"); } catch { return {}; }
+    }
+    function saveAdminPlannedScheduleMap(m) {
+      localStorage.setItem("hivework_admin_planned_schedule", JSON.stringify(m));
+    }
+
+    function syncLeaveYearMonthSelectorsFromYm(ymStr) {
+      if (!ymStr || !ymStr.includes("-")) return;
+      const [y, m] = ymStr.split("-");
+      const ySel = document.getElementById("leavePickerYear");
+      const mSel = document.getElementById("leavePickerMonth");
+      const hInp = document.getElementById("leaveMonthSearchPicker");
+      if (ySel && Array.from(ySel.options).some((o) => o.value === y)) ySel.value = y;
+      if (mSel && Array.from(mSel.options).some((o) => o.value === m)) mSel.value = m;
+      if (hInp) hInp.value = ymStr;
+    }
+
+    function onCustomLeaveMonthYearChange() {
+      const y = document.getElementById("leavePickerYear")?.value || "2026";
+      const m = document.getElementById("leavePickerMonth")?.value || "01";
+      const ym = `${y}-${m}`;
+      const hInp = document.getElementById("leaveMonthSearchPicker");
+      if (hInp) hInp.value = ym;
+      onLeaveMonthPickerChange();
+    }
+
+    document.getElementById("adminAssignScheduleForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isHrOrExec()) return;
+      const empId = document.getElementById("planEmpSelect").value;
+      const workDate = document.getElementById("planWorkDate").value;
+      const locVal = document.getElementById("planLocationSelect").value;
+      const note = document.getElementById("planNoteInput").value.trim();
+      if (!empId || !workDate) return;
+
+      const mapObj = getAdminPlannedScheduleMap();
+      const key = `${empId}__${workDate}`;
+      mapObj[key] = { location: locVal, note };
+      saveAdminPlannedScheduleMap(mapObj);
+
+      const msgEl = document.getElementById("adminPlanMsg");
+      if (msgEl) {
+        msgEl.textContent = `บันทึกตารางวันที่ ${workDate} เรียบร้อยแล้ว`;
+        setTimeout(() => { msgEl.textContent = ""; }, 3000);
+      }
+      renderVisualSchedule();
+    });
+
+    function clearAdminPlanForSelected() {
+      if (!isHrOrExec()) return;
+      const empId = document.getElementById("planEmpSelect").value;
+      const workDate = document.getElementById("planWorkDate").value;
+      if (!empId || !workDate) return;
+      const mapObj = getAdminPlannedScheduleMap();
+      delete mapObj[`${empId}__${workDate}`];
+      saveAdminPlannedScheduleMap(mapObj);
+      const msgEl = document.getElementById("adminPlanMsg");
+      if (msgEl) {
+        msgEl.textContent = `ล้างตารางวันที่ ${workDate} เรียบร้อยแล้ว`;
+        setTimeout(() => { msgEl.textContent = ""; }, 3000);
+      }
+      renderVisualSchedule();
+    }
+
     function resetLeaveMonthAndFilters() {
       const todayStr = toBangkokDateStr(new Date());
-      document.getElementById("leaveMonthSearchPicker").value = todayStr.slice(0, 7);
+      syncLeaveYearMonthSelectorsFromYm(todayStr.slice(0, 7));
       document.getElementById("leaveStartDate").value = todayStr;
       document.getElementById("leaveEndDate").value = todayStr;
       document.getElementById("leaveDaysInput").value = "1";
@@ -2425,6 +2569,21 @@
             const m = getShortLocationMeta(actBr ? actBr.branch_code : defaultCellMeta.code);
             blockCls = m.blockCls;
             centerLabel = m.label;
+          } else if (getAdminPlannedScheduleMap()[`${emp.id}__${d.iso}`]) {
+            const planned = getAdminPlannedScheduleMap()[`${emp.id}__${d.iso}`];
+            if (planned.location === "OFF_W") {
+              blockCls = "bg-slate-200/80 text-slate-500";
+              centerLabel = "W";
+            } else if (planned.location && planned.location.startsWith("BRANCH:")) {
+              const pCode = planned.location.split(":")[1];
+              const m = getShortLocationMeta(pCode);
+              blockCls = m.blockCls;
+              centerLabel = m.label;
+            } else {
+              const m = getShortLocationMeta(planned.location);
+              blockCls = m.blockCls;
+              centerLabel = m.label;
+            }
           } else if (sc) {
             const scBr = branchesData.find((b) => b.id === sc.new_branch_id);
             const m = getShortLocationMeta(scBr ? scBr.branch_code : defaultCellMeta.code);
