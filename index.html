@@ -70,7 +70,7 @@
               <span>🔔</span>
               <span id="notifBadgeCount" class="px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px]">0</span>
             </button>
-            <div id="notifDropdown" class="hidden fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-16 sm:top-full mt-2 w-auto sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 p-3.5 z-50 space-y-2.5 text-left">
+            <div id="notifDropdown" class="hidden fixed left-3 right-3 sm:left-24 sm:right-auto top-16 w-auto sm:w-96 max-w-[calc(100vw-24px)] bg-white rounded-2xl shadow-2xl border border-slate-200 p-3.5 z-50 space-y-2.5 text-left">
               <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                 <span class="font-bold text-xs text-slate-900">แจ้งเตือนการเปลี่ยนเวลา / จุดเข้างาน</span>
                 <button type="button" onclick="toggleNotifDropdown()" class="px-2 py-0.5 rounded bg-slate-100 text-xs text-slate-600 font-bold">✕</button>
@@ -1448,11 +1448,11 @@
     const JS_DAY_TO_CODE = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
     const WORK_PATTERN_LABELS = {
-      onsite: { label: "ประจำสาขา (On-site)", short: "ประจำสาขา", cls: "bg-slate-100 text-slate-800" },
-      branch_1day_wfh: { label: "เข้าสาขา 1 วัน/สัปดาห์ + WFH", short: "สาขา 1 วัน+WFH", cls: "bg-purple-100 text-purple-800" },
-      hybrid: { label: "Hybrid (นั่งสาขาไหนก็ได้ + WFH)", short: "Hybrid", cls: "bg-indigo-600 text-white" },
-      bhub: { label: "BHub (กำหนดวันเข้าสาขา + WFH)", short: "BHub", cls: "bg-teal-600 text-white" },
-      wfh_only: { label: "WFH 100%", short: "WFH", cls: "bg-emerald-400 text-slate-950" }
+      onsite: { label: "ประจำสาขา (On-site)", short: "ประจำสาขา", cls: "bg-slate-100 text-slate-700" },
+      branch_1day_wfh: { label: "เข้าสาขา 1 วัน/สัปดาห์ + WFH", short: "สาขา 1 วัน+WFH", cls: "bg-purple-100 text-purple-900" },
+      hybrid: { label: "Hybrid (นั่งสาขาไหนก็ได้ + WFH)", short: "Hybrid", cls: "bg-violet-100 text-violet-950" },
+      bhub: { label: "BHub (กำหนดวันเข้าสาขา + WFH)", short: "BHub", cls: "bg-teal-100 text-teal-950" },
+      wfh_only: { label: "WFH 100%", short: "WFH", cls: "bg-emerald-100 text-emerald-950" }
     };
 
     function toggleFixedBranchDayBox(prefix) {
@@ -2350,19 +2350,19 @@
 
           const ABBR_STYLE = {
             "1": { label: "1", cls: "bg-emerald-100 text-emerald-950", badge: "WORK" },
-            "L": { label: "L", cls: "bg-amber-200 text-amber-950", badge: "LATE" },
+            "L": { label: "L", cls: "bg-amber-100 text-amber-950", badge: "LATE" },
             "W": { label: "W", cls: "bg-slate-200/80 text-slate-500", badge: "OFF" },
             "OFF": { label: "W", cls: "bg-slate-200/80 text-slate-500", badge: "OFF" },
-            "H": { label: isH18 ? "H18" : "H13", cls: "bg-pink-500 text-white", badge: "H" },
-            "AL": { label: "AL", cls: "bg-purple-200 text-purple-950", badge: "AL" },
-            "SL": { label: "SL", cls: "bg-purple-200 text-purple-950", badge: "SL" },
-            "BL": { label: "BL", cls: "bg-purple-200 text-purple-950", badge: "BL" },
-            "HDL": { label: "HDL", cls: "bg-orange-500 text-white", badge: "1/2" },
-            "HDS": { label: "HDS", cls: "bg-orange-500 text-white", badge: "1/2" },
-            "LWP": { label: "LWP", cls: "bg-indigo-400 text-white", badge: "LWP" },
-            "OT": { label: "OT", cls: "bg-teal-600 text-white", badge: "OT" },
-            "OB": { label: "OB", cls: "bg-amber-500 text-white", badge: "TRAIN" },
-            "AWOL": { label: "AWOL", cls: "bg-slate-300 text-slate-900", badge: "AWOL" }
+            "H": { label: isH18 ? "H18" : "H13", cls: "bg-pink-100 text-pink-950", badge: "H" },
+            "AL": { label: "AL", cls: "bg-purple-100 text-purple-950", badge: "AL" },
+            "SL": { label: "SL", cls: "bg-purple-100 text-purple-950", badge: "SL" },
+            "BL": { label: "BL", cls: "bg-purple-100 text-purple-950", badge: "BL" },
+            "HDL": { label: "HDL", cls: "bg-orange-100 text-orange-950", badge: "1/2" },
+            "HDS": { label: "HDS", cls: "bg-orange-100 text-orange-950", badge: "1/2" },
+            "LWP": { label: "LWP", cls: "bg-indigo-100 text-indigo-950", badge: "LWP" },
+            "OT": { label: "OT", cls: "bg-teal-100 text-teal-950", badge: "OT" },
+            "OB": { label: "OB", cls: "bg-amber-100 text-amber-950", badge: "TRAIN" },
+            "AWOL": { label: "AWOL", cls: "bg-slate-200 text-slate-800", badge: "AWOL" }
           };
 
           let blockCls = defaultCellMeta.blockCls, centerLabel = defaultCellMeta.label, cornerBadge = "", subTime = scheduleHorizon === "week" ? shiftShort : "";
@@ -2846,17 +2846,25 @@
       document.getElementById("notifBadgeCount").textContent = list.length;
       document.getElementById("notifListBody").innerHTML = list.length
         ? list.map((n) => {
+            const raw = n.message || "";
             const actorEmp = employeesData.find((x) => x.id === n.actor_employee_id);
-            const actorName = actorEmp ? `${actorEmp.nickname || actorEmp.full_name} (${actorEmp.emp_code})` : "พนักงาน";
-            const parts = (n.message || "").split(" · ");
-            const reasonText = parts.length > 1 ? parts.slice(1).join(" · ") : (n.message || "");
-            const timeMatch = (n.message || "").match(/(\d{2}:\d{2}-\d{2}:\d{2})/);
-            const brMatch = (n.message || "").match(/เข้าที่\s+([A-Za-z0-9@_-]+)/);
-            const summaryTitle = `${actorName} · วันที่ ${n.target_date || "-"}${timeMatch ? ` · เวลา ${timeMatch[1]} น.` : ""}${brMatch ? ` · จุด ${brMatch[1]}` : ""}`;
+            const actorName = actorEmp ? `${actorEmp.nickname || actorEmp.full_name} (${actorEmp.emp_code})` : "";
+            const timeMatch = raw.match(/(\d{2}:\d{2}\s*-\s*\d{2}:\d{2})/);
+            const brMatch = raw.match(/\(([A-Za-z0-9@_-]+)\)|เข้าที่\s+([A-Za-z0-9@_-]+)/);
+            const brCode = brMatch ? (brMatch[1] || brMatch[2] || "") : "";
+            const parts = raw.split(" · ");
+            const reasonText = parts.length > 1 ? parts.slice(1).join(" · ") : raw;
+
+            const headerParts = [];
+            if (actorName) headerParts.push(actorName);
+            if (n.target_date) headerParts.push(`วันที่ ${n.target_date}`);
+            if (timeMatch) headerParts.push(`เวลา ${timeMatch[1].replace(/\s+/g, "")} น.`);
+            if (brCode) headerParts.push(`จุด ${brCode}`);
+
             return `<div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 space-y-1">
-              <div class="font-bold text-slate-900 leading-snug break-words">${summaryTitle}</div>
-              <div class="text-[11px] text-slate-700 break-words">รายละเอียด: ${reasonText}</div>
-              <div class="text-[10px] text-slate-400">บันทึกเมื่อ ${new Date(n.created_at).toLocaleString("th-TH", { timeZone: "Asia/Bangkok" })}</div>
+              <div class="font-bold text-slate-900 leading-snug break-words">${headerParts.join(" · ") || raw}</div>
+              <div class="text-[11px] text-slate-700 break-words">เหตุผล: ${reasonText}</div>
+              <div class="text-[10px] text-slate-400">แจ้งเมื่อ ${new Date(n.created_at).toLocaleString("th-TH", { timeZone: "Asia/Bangkok" })}</div>
             </div>`;
           }).join("")
         : `<div class="text-slate-400 text-center py-4">ยังไม่มีแจ้งเตือน</div>`;
