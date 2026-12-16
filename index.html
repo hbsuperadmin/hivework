@@ -1343,7 +1343,7 @@
       if (s.includes("HEADOFFICE") || s === "HO") return { code: "HO", label: "HO", blockCls: "bg-indigo-100 text-indigo-950", pillCls: "bg-indigo-100 text-indigo-900 font-semibold" };
       if (s === "WFH") return { code: "WFH", label: "WFH", blockCls: "bg-emerald-100 text-emerald-950", pillCls: "bg-emerald-100 text-emerald-900 font-semibold" };
       if (s === "HYBRID") return { code: "Hybrid", label: "Hybrid", blockCls: "bg-violet-100 text-violet-950", pillCls: "bg-violet-100 text-violet-900 font-semibold" };
-      if (s === "BHUB") return { code: "BHub", label: "ดูแลหลังเช่า", blockCls: "bg-teal-100 text-teal-950", pillCls: "bg-teal-100 text-teal-900 font-semibold" };
+      if (s === "BHUB") return { code: "WFH", label: "WFH", blockCls: "bg-emerald-100 text-emerald-950", pillCls: "bg-emerald-100 text-emerald-900 font-semibold" };
       return { code: rawCodeOrName, label: rawCodeOrName, blockCls: "bg-slate-100 text-slate-700", pillCls: "bg-slate-100 text-slate-700 font-semibold" };
     }
 
@@ -1354,7 +1354,7 @@
       const fixedDays = new Set(emp.fixed_branch_days || []);
       if (pattern === "wfh_only") return getShortLocationMeta("WFH");
       if (pattern === "branch_1day_wfh") return fixedDays.has(dayCode) ? brMeta : getShortLocationMeta("WFH");
-      if (pattern === "bhub") return fixedDays.has(dayCode) ? (brMeta.code !== "NONE" ? brMeta : getShortLocationMeta("BHUB")) : getShortLocationMeta("BHUB");
+      if (pattern === "bhub") return fixedDays.has(dayCode) ? (brMeta.code !== "NONE" ? brMeta : getShortLocationMeta("WFH")) : getShortLocationMeta("WFH");
       if (pattern === "hybrid") return getShortLocationMeta("HYBRID");
       return brMeta;
     }
