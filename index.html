@@ -151,20 +151,36 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-700 pt-2 border-t border-slate-100">
-            <span class="px-2 py-0.5 rounded bg-purple-600 text-white font-bold">RP</span>
-            <span class="px-2 py-0.5 rounded bg-yellow-400 text-slate-900 font-bold">L36</span>
-            <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">S91</span>
-            <span class="px-2 py-0.5 rounded bg-pink-500 text-white font-bold">RB</span>
-            <span class="px-2 py-0.5 rounded bg-red-600 text-white font-bold">RV</span>
-            <span class="px-2 py-0.5 rounded bg-blue-950 text-white font-bold">HO</span>
-            <span class="px-2 py-0.5 rounded bg-emerald-400 text-slate-950 font-bold">WFH</span>
-            <span class="px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">Hybrid</span>
-            <span class="px-2 py-0.5 rounded bg-teal-600 text-white font-bold">BHub</span>
-            <span class="px-2 py-0.5 rounded bg-orange-500 text-white font-bold">H18</span>
-            <span class="px-2 py-0.5 rounded bg-cyan-600 text-white font-bold">H13</span>
-            <span class="text-slate-400">• ทำงาน 5 วัน / หยุด 2 วัน · หัวหน้า/HR คลิกช่องวันเพื่อกำหนดสาขาหรือวันหยุดรายวันได้ทันที</span>
-          </div>
+          <div class="space-y-1.5 pt-2 border-t border-slate-100 text-[11px]">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold text-slate-500 mr-1">จุดเข้างาน:</span>
+              <span class="px-2 py-0.5 rounded bg-purple-600 text-white font-bold">RP</span>
+              <span class="px-2 py-0.5 rounded bg-yellow-400 text-slate-900 font-bold">L36</span>
+              <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">S91</span>
+              <span class="px-2 py-0.5 rounded bg-pink-500 text-white font-bold">RB</span>
+              <span class="px-2 py-0.5 rounded bg-red-600 text-white font-bold">RV</span>
+              <span class="px-2 py-0.5 rounded bg-blue-950 text-white font-bold">HO</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-400 text-slate-950 font-bold">WFH</span>
+              <span class="px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">Hybrid</span>
+              <span class="px-2 py-0.5 rounded bg-teal-600 text-white font-bold">BHub</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold text-slate-500 mr-1">รหัสสถานะ & การลา:</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold">1 = Working Day</span>
+              <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 font-bold">L = Late</span>
+              <span class="px-2 py-0.5 rounded bg-red-500 text-white font-bold">W = Day Off</span>
+              <span class="px-2 py-0.5 rounded bg-pink-500 text-white font-bold">H = Holiday (H18/H13)</span>
+              <span class="px-2 py-0.5 rounded bg-purple-200 text-purple-950 font-bold">AL = Annual Leave</span>
+              <span class="px-2 py-0.5 rounded bg-purple-200 text-purple-950 font-bold">SL = Sick Leave</span>
+              <span class="px-2 py-0.5 rounded bg-purple-200 text-purple-950 font-bold">BL = Business Leave</span>
+              <span class="px-2 py-0.5 rounded bg-orange-500 text-white font-bold">HDL = Half-day Leave</span>
+              <span class="px-2 py-0.5 rounded bg-orange-500 text-white font-bold">HDS = Half-day Sick</span>
+              <span class="px-2 py-0.5 rounded bg-indigo-400 text-white font-bold">LWP = Leave Without Pay</span>
+              <span class="px-2 py-0.5 rounded bg-teal-600 text-white font-bold">OT = Overtime</span>
+              <span class="px-2 py-0.5 rounded bg-amber-500 text-white font-bold">OB = Observe / Train</span>
+              <span class="px-2 py-0.5 rounded bg-slate-300 text-slate-900 font-bold">AWOL = ขาดงานไม่แจ้ง</span>
+            </div>
+          </div></div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -447,19 +463,21 @@
               <select id="leaveTypeSelect" onchange="onLeaveTypeChange()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
                 <optgroup label="ประเภทการลาหลัก & วันหยุด H">
                   <option value="h_day">วันหยุด H (H18 พนักงานเก่า / H13 พนักงานใหม่)</option>
-                  <option value="annual">ลาพักร้อน (Annual Leave)</option>
-                  <option value="personal">ลากิจ (Business / Personal Leave)</option>
-                  <option value="sick">ลาป่วย (Sick Leave)</option>
+                  <option value="annual">AL — ลาพักร้อน (Annual Leave)</option>
+                  <option value="personal">BL — ลากิจ (Business Leave)</option>
+                  <option value="sick">SL — ลาป่วย (Sick Leave)</option>
+                  <option value="hdl">HDL — ลาครึ่งวัน (Half-day Leave)</option>
+                  <option value="hds">HDS — ลาป่วยครึ่งวัน (Half-day Sick)</option>
                 </optgroup>
                 <optgroup label="การลาตามกฎหมาย & สวัสดิการ">
                   <option value="maternity">ลาคลอด (Maternity Leave - สูงสุด 98 วัน)</option>
                   <option value="childcare_sick">ลาเพื่อดูแลบุตรป่วย</option>
                   <option value="parental">ลาเลี้ยงดูบุตร</option>
                   <option value="ordination">ลาอุปสมบท (Ordination Leave)</option>
-                  <option value="training">ลาฝึกอบรม / สัมมนา (Training Leave)</option>
+                  <option value="training">OB — อบรม / ดูงาน (Observe / Train)</option>
                 </optgroup>
                 <optgroup label="การลาไม่รับค่าจ้าง (Leave Without Pay)">
-                  <option value="personal_unpaid">ลากิจไม่รับค่าจ้าง</option>
+                  <option value="personal_unpaid">LWP — ลาไม่รับค่าจ้าง (Leave Without Pay)</option>
                   <option value="sick_unpaid">ลาป่วยไม่รับค่าจ้าง</option>
                   <option value="maternity_unpaid">ลาคลอดไม่รับค่าจ้าง</option>
                 </optgroup>
@@ -999,22 +1017,41 @@
 
   <!-- โมดอลจัดตารางรายวันแบบคลิกช่องเดียว -->
   <div id="scheduleCellModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl border border-slate-200">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="cellModalTitle" class="font-bold text-sm text-slate-900">จัดตารางปฏิบัติงานรายวัน</h3>
         <button type="button" onclick="closeScheduleCellModal()" class="text-xs text-slate-400 font-bold">✕</button>
       </div>
       <div id="cellModalSub" class="text-xs text-slate-600 font-semibold"></div>
 
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <button type="button" onclick="saveQuickCell('RP')" class="py-2.5 rounded-xl bg-purple-600 text-white text-xs font-bold">RP (RICHPARK)</button>
-        <button type="button" onclick="saveQuickCell('L36')" class="py-2.5 rounded-xl bg-yellow-400 text-slate-900 text-xs font-bold">L36 (Life@Ratchada)</button>
-        <button type="button" onclick="saveQuickCell('S91')" class="py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">S91 (SPL-91)</button>
-        <button type="button" onclick="saveQuickCell('RB')" class="py-2.5 rounded-xl bg-pink-500 text-white text-xs font-bold">RB (UDRB)</button>
-        <button type="button" onclick="saveQuickCell('RV')" class="py-2.5 rounded-xl bg-red-600 text-white text-xs font-bold">RV (UDRV)</button>
-        <button type="button" onclick="saveQuickCell('HO')" class="py-2.5 rounded-xl bg-blue-950 text-white text-xs font-bold">HO (HeadOffice)</button>
-        <button type="button" onclick="saveQuickCell('WFH')" class="py-2.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold">WFH</button>
-        <button type="button" onclick="saveQuickCell('OFF')" class="py-2.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">OFF (วันหยุด)</button>
+      <div class="space-y-2 pt-1">
+        <div class="text-[11px] font-bold text-slate-500">1. เลือกจุดเข้าปฏิบัติงาน (Working Day)</div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" onclick="saveQuickCell('RP')" class="py-2 rounded-xl bg-purple-600 text-white text-xs font-bold">RP (RICHPARK)</button>
+          <button type="button" onclick="saveQuickCell('L36')" class="py-2 rounded-xl bg-yellow-400 text-slate-900 text-xs font-bold">L36 (Ratchada)</button>
+          <button type="button" onclick="saveQuickCell('S91')" class="py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">S91 (SPL-91)</button>
+          <button type="button" onclick="saveQuickCell('RB')" class="py-2 rounded-xl bg-pink-500 text-white text-xs font-bold">RB (UDRB)</button>
+          <button type="button" onclick="saveQuickCell('RV')" class="py-2 rounded-xl bg-red-600 text-white text-xs font-bold">RV (UDRV)</button>
+          <button type="button" onclick="saveQuickCell('HO')" class="py-2 rounded-xl bg-blue-950 text-white text-xs font-bold">HO (HeadOffice)</button>
+          <button type="button" onclick="saveQuickCell('WFH')" class="py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold">WFH</button>
+          <button type="button" onclick="saveQuickCell('1')" class="py-2 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-300 text-xs font-bold">1 (Working Day)</button>
+          <button type="button" onclick="saveQuickCell('OB')" class="py-2 rounded-xl bg-amber-500 text-white text-xs font-bold">OB (Observe/Train)</button>
+        </div>
+
+        <div class="text-[11px] font-bold text-slate-500 pt-2">2. เลือกรหัสวันหยุด / การลา / สถานะพิเศษ (Abbreviation)</div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" onclick="saveQuickCell('W')" class="py-2 rounded-xl bg-red-500 text-white text-xs font-bold">W (Day Off)</button>
+          <button type="button" onclick="saveQuickCell('H')" class="py-2 rounded-xl bg-pink-500 text-white text-xs font-bold">H (Holiday)</button>
+          <button type="button" onclick="saveQuickCell('L')" class="py-2 rounded-xl bg-amber-200 text-amber-950 text-xs font-bold">L (Late)</button>
+          <button type="button" onclick="saveQuickCell('AL')" class="py-2 rounded-xl bg-purple-200 text-purple-950 text-xs font-bold">AL (Annual Leave)</button>
+          <button type="button" onclick="saveQuickCell('SL')" class="py-2 rounded-xl bg-purple-200 text-purple-950 text-xs font-bold">SL (Sick Leave)</button>
+          <button type="button" onclick="saveQuickCell('BL')" class="py-2 rounded-xl bg-purple-200 text-purple-950 text-xs font-bold">BL (Business Leave)</button>
+          <button type="button" onclick="saveQuickCell('HDL')" class="py-2 rounded-xl bg-orange-500 text-white text-xs font-bold">HDL (Half-day Leave)</button>
+          <button type="button" onclick="saveQuickCell('HDS')" class="py-2 rounded-xl bg-orange-500 text-white text-xs font-bold">HDS (Half-day Sick)</button>
+          <button type="button" onclick="saveQuickCell('LWP')" class="py-2 rounded-xl bg-indigo-400 text-white text-xs font-bold">LWP (No Pay)</button>
+          <button type="button" onclick="saveQuickCell('OT')" class="py-2 rounded-xl bg-teal-600 text-white text-xs font-bold">OT (Overtime)</button>
+          <button type="button" onclick="saveQuickCell('AWOL')" class="py-2 rounded-xl bg-slate-300 text-slate-900 text-xs font-bold">AWOL (ขาดงานไม่แจ้ง)</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2191,19 +2228,47 @@
           const att = schedAttendanceData.find((a) => a.employee_id === emp.id && a.work_date === d.iso);
           const sc = schedShiftChangesData.find((s) => s.employee_id === emp.id && s.target_date === d.iso);
 
-          let blockCls = defaultCellMeta.blockCls, centerLabel = defaultCellMeta.label, cornerBadge = "", subTime = scheduleHorizon === "week" ? shiftShort : "";
+          const ABBR_STYLE = {
+            "1": { label: "1", cls: "bg-emerald-100 text-emerald-950", badge: "WORK" },
+            "L": { label: "L", cls: "bg-amber-200 text-amber-950", badge: "LATE" },
+            "W": { label: "W", cls: "bg-red-500 text-white", badge: "OFF" },
+            "OFF": { label: "W", cls: "bg-red-500 text-white", badge: "OFF" },
+            "H": { label: isH18 ? "H18" : "H13", cls: "bg-pink-500 text-white", badge: "H" },
+            "AL": { label: "AL", cls: "bg-purple-200 text-purple-950", badge: "AL" },
+            "SL": { label: "SL", cls: "bg-purple-200 text-purple-950", badge: "SL" },
+            "BL": { label: "BL", cls: "bg-purple-200 text-purple-950", badge: "BL" },
+            "HDL": { label: "HDL", cls: "bg-orange-500 text-white", badge: "1/2" },
+            "HDS": { label: "HDS", cls: "bg-orange-500 text-white", badge: "1/2" },
+            "LWP": { label: "LWP", cls: "bg-indigo-400 text-white", badge: "LWP" },
+            "OT": { label: "OT", cls: "bg-teal-600 text-white", badge: "OT" },
+            "OB": { label: "OB", cls: "bg-amber-500 text-white", badge: "TRAIN" },
+            "AWOL": { label: "AWOL", cls: "bg-slate-300 text-slate-900", badge: "AWOL" }
+          };
 
-          if (hLeave) {
-            blockCls = "bg-slate-100 text-slate-400"; centerLabel = defaultCellMeta.label;
-            cornerBadge = `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold text-white ${isH18 ? "bg-orange-500" : "bg-cyan-600"}">${isH18 ? "H18" : "H13"}</span>`;
+          let blockCls = defaultCellMeta.blockCls, centerLabel = defaultCellMeta.label, cornerBadge = "", subTime = scheduleHorizon === "week" ? shiftShort : "";
+          const manualCode = att ? (att.status_code || (att.field_activity_note && att.field_activity_note.startsWith("CODE:") ? att.field_activity_note.replace("CODE:", "") : null)) : null;
+
+          if (manualCode && ABBR_STYLE[manualCode]) {
+            const stObj = ABBR_STYLE[manualCode];
+            blockCls = stObj.cls;
+            centerLabel = stObj.label;
+            cornerBadge = `<span class="px-1 py-0.5 rounded text-[9px] font-extrabold bg-black/15">${stObj.badge}</span>`;
+            subTime = "";
+            if (["1", "L", "OT", "OB", "HDL", "HDS"].includes(manualCode)) workingDayCount++;
+          } else if (hLeave) {
+            blockCls = "bg-pink-500 text-white"; centerLabel = isH18 ? "H18" : "H13";
+            cornerBadge = `<span class="px-1 py-0.5 rounded text-[9px] font-extrabold bg-black/20">H</span>`;
             subTime = "";
           } else if (otherLeave) {
-            blockCls = "bg-amber-100 text-amber-800"; centerLabel = "ลาหยุด";
-            cornerBadge = `<span class="px-1 py-0.5 rounded text-[9px] font-bold bg-amber-400 text-slate-900">LEAVE</span>`;
+            const lvCodeMap = { annual: "AL", sick: "SL", personal: "BL", personal_unpaid: "LWP", sick_unpaid: "LWP", maternity_unpaid: "LWP", training: "OB" };
+            const codeTxt = lvCodeMap[otherLeave.leave_type] || "LEAVE";
+            const stObj = ABBR_STYLE[codeTxt] || { label: codeTxt, cls: "bg-purple-200 text-purple-950", badge: codeTxt };
+            blockCls = stObj.cls; centerLabel = stObj.label;
+            cornerBadge = `<span class="px-1 py-0.5 rounded text-[9px] font-bold bg-black/10">${stObj.badge}</span>`;
             subTime = "";
-          } else if ((att && att.status === "absent") || (!att && offSet.has(d.dayCode))) {
-            blockCls = "bg-slate-100 text-slate-400"; centerLabel = defaultCellMeta.label;
-            cornerBadge = `<span class="text-[9px] font-bold text-slate-400">OFF</span>`;
+          } else if ((att && (att.status === "absent" || att.work_mode === "off")) || (!att && offSet.has(d.dayCode))) {
+            blockCls = "bg-red-500 text-white"; centerLabel = "W";
+            cornerBadge = `<span class="text-[9px] font-bold text-white/90">OFF</span>`;
             subTime = "";
           } else if (att && att.work_mode === "wfh") {
             workingDayCount++; const m = getShortLocationMeta("WFH"); blockCls = m.blockCls; centerLabel = "WFH";
@@ -2284,12 +2349,20 @@
     async function saveQuickCell(code) {
       if (!editingScheduleCell || !isManagerRole()) return;
       const { empId, isoDate } = editingScheduleCell;
-      const { error } = await sb.from("attendance").upsert({
-        employee_id: empId, work_date: isoDate,
-        work_mode: code === "WFH" ? "wfh" : "branch",
-        status: code === "OFF" ? "absent" : "normal",
-        actual_branch_id: ["WFH", "OFF"].includes(code) ? null : findBranchIdByShortCode(code)
-      }, { onConflict: "employee_id,work_date" });
+
+      const branchCodes = ["RP", "L36", "S91", "RB", "RV", "HO"];
+      const isBranch = branchCodes.includes(code);
+      const isWfh = code === "WFH";
+
+      const payload = {
+        employee_id: empId,
+        work_date: isoDate,
+        work_mode: isWfh ? "wfh" : "branch",
+        actual_branch_id: isBranch ? findBranchIdByShortCode(code) : null,
+        field_activity_note: (!isBranch && !isWfh) ? `CODE:${code}` : null
+      };
+
+      const { error } = await sb.from("attendance").upsert(payload, { onConflict: "employee_id,work_date" });
       if (error) { alert("บันทึกตารางไม่สำเร็จ: " + error.message); return; }
       closeScheduleCellModal();
       await loadSchedulePeriodData();
@@ -2319,7 +2392,7 @@
         const checkinTimeText = att && att.check_in_at ? new Date(att.check_in_at).toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" }) + " น." : "-";
 
         if (lv) { leaveCnt++; statusBadge = `<span class="px-2 py-0.5 rounded ${isH18 ? "bg-orange-500" : "bg-cyan-600"} text-white font-bold">${lv.leave_type === "h_day" ? (isH18 ? "H18" : "H13") : "ลาหยุด"}</span>`; }
-        else if ((att && att.status === "absent") || (!att && offSet.has(dayCode))) { offCnt++; statusBadge = `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-bold">OFF</span>`; }
+        else if ((att && att.field_activity_note === "CODE:W") || (!att && offSet.has(dayCode))) { offCnt++; statusBadge = `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-bold">OFF</span>`; }
         else if ((att && att.work_mode === "wfh") || (!att && defaultCell.code === "WFH")) { wfhCnt++; locCounts.WFH++; statusBadge = `<span class="px-2 py-0.5 rounded bg-emerald-400 text-slate-950 font-bold">WFH</span>`; }
         else if (att && att.work_mode === "field_work") { fieldCnt++; statusBadge = `<span class="px-2 py-0.5 rounded bg-sky-600 text-white font-bold">นอกสถานที่</span>`; }
         else {
@@ -2727,8 +2800,8 @@
       await sb.from("dayoff_swap_requests").update({ status: nextStatus, approved_by: currentUserEmp.id }).eq("id", swapId);
       if (nextStatus === "approved") {
         await Promise.all([
-          sb.from("attendance").upsert({ employee_id: empId, work_date: workDate, work_mode: "branch", status: "normal" }, { onConflict: "employee_id,work_date" }),
-          sb.from("attendance").upsert({ employee_id: empId, work_date: offDate, work_mode: "branch", status: "absent" }, { onConflict: "employee_id,work_date" })
+          sb.from("attendance").upsert({ employee_id: empId, work_date: workDate, work_mode: "branch", field_activity_note: "CODE:1" }, { onConflict: "employee_id,work_date" }),
+          sb.from("attendance").upsert({ employee_id: empId, work_date: offDate, work_mode: "branch", field_activity_note: "CODE:W" }, { onConflict: "employee_id,work_date" })
         ]);
       }
       await loadDayOffSwaps();
