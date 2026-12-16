@@ -54,52 +54,53 @@
             HB
           </div>
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <h1 class="font-bold text-base text-slate-900 leading-tight">HIVEWORK</h1>
-              <span id="userRoleBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 text-white font-bold">-</span>
+              <span id="userRoleBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-200 font-bold">-</span>
+              <span id="liveHeaderClock" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold border border-slate-200">-</span>
             </div>
-            <p id="userProfileLine" class="text-[11px] text-slate-500">กำลังโหลดข้อมูลผู้ใช้...</p>
+            <p id="userProfileLine" class="text-[11px] text-slate-500 truncate max-w-[260px] sm:max-w-none">กำลังโหลดข้อมูลผู้ใช้...</p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <div class="flex items-center gap-1.5 text-xs overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap max-w-full">
           <!-- กระดิ่งแจ้งเตือน -->
           <div class="relative">
             <button type="button" onclick="toggleNotifDropdown()" class="relative px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold flex items-center gap-1">
               <span>🔔</span>
               <span id="notifBadgeCount" class="px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px]">0</span>
             </button>
-            <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 p-3 z-50 space-y-2">
-              <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
-                <span class="font-bold text-xs text-slate-900">แจ้งเตือนการเปลี่ยนเวลา / สาขา</span>
-                <button type="button" onclick="toggleNotifDropdown()" class="text-xs text-slate-400">✕</button>
+            <div id="notifDropdown" class="hidden fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-16 sm:top-full mt-2 w-auto sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 p-3.5 z-50 space-y-2.5 text-left">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <span class="font-bold text-xs text-slate-900">แจ้งเตือนการเปลี่ยนเวลา / จุดเข้างาน</span>
+                <button type="button" onclick="toggleNotifDropdown()" class="px-2 py-0.5 rounded bg-slate-100 text-xs text-slate-600 font-bold">✕</button>
               </div>
-              <div id="notifListBody" class="max-h-64 overflow-y-auto space-y-2 text-xs"></div>
+              <div id="notifListBody" class="max-h-72 overflow-y-auto space-y-2 text-xs"></div>
             </div>
           </div>
 
-          <button onclick="switchTab('dashboard')" id="tabDashboard" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
+          <button onclick="switchTab('dashboard')" id="tabDashboard" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
             ภาพรวมวันนี้
           </button>
-          <button onclick="switchTab('schedule')" id="tabSchedule" class="px-3 py-1.5 rounded-lg bg-orange-500 text-white font-semibold shadow-sm">
+          <button onclick="switchTab('schedule')" id="tabSchedule" class="shrink-0 px-3 py-1.5 rounded-lg bg-orange-500 text-white font-semibold shadow-sm">
             ตารางงาน
           </button>
-          <button onclick="switchTab('career')" id="tabCareer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
+          <button onclick="switchTab('career')" id="tabCareer" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
             ประวัติพนักงาน
           </button>
-          <button onclick="switchTab('shiftchange')" id="tabShiftchange" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
+          <button onclick="switchTab('shiftchange')" id="tabShiftchange" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
             เปลี่ยนกะ/สาขา & สลับวันหยุด
           </button>
-          <button onclick="switchTab('leave')" id="tabLeave" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
+          <button onclick="switchTab('leave')" id="tabLeave" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
             ยื่นใบลา
           </button>
-          <button onclick="switchTab('kpi')" id="tabKpi" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
+          <button onclick="switchTab('kpi')" id="tabKpi" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
             ประเมิน KPI
           </button>
-          <button onclick="switchTab('employees')" id="tabEmployees" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
+          <button onclick="switchTab('employees')" id="tabEmployees" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
             บุคลากร
           </button>
-          <button onclick="switchTab('checkin')" id="tabCheckin" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
+          <button onclick="switchTab('checkin')" id="tabCheckin" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
             เช็กอิน–เอาต์
           </button>
           <button type="button" onclick="openChangePasswordModal()" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold">
@@ -150,13 +151,14 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-600">
-            <span class="px-2 py-0.5 rounded bg-purple-600 text-white font-bold">RP</span>
-            <span class="px-2 py-0.5 rounded bg-yellow-400 text-slate-900 font-bold">L36</span>
-            <span class="px-2 py-0.5 rounded bg-blue-600 text-white font-bold">S91</span>
-            <span class="px-2 py-0.5 rounded bg-pink-500 text-white font-bold">RB</span>
-            <span class="px-2 py-0.5 rounded bg-red-600 text-white font-bold">RV</span>
-            <span class="px-2 py-0.5 rounded bg-blue-950 text-white font-bold">HO</span>
-            <span class="px-2 py-0.5 rounded bg-emerald-400 text-slate-950 font-bold">WFH</span>
+            <span class="px-2 py-0.5 rounded bg-purple-200 text-purple-950 font-bold">RP</span>
+            <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 font-bold">L36</span>
+            <span class="px-2 py-0.5 rounded bg-sky-200 text-sky-950 font-bold">S91</span>
+            <span class="px-2 py-0.5 rounded bg-pink-200 text-pink-950 font-bold">RB</span>
+            <span class="px-2 py-0.5 rounded bg-rose-200 text-rose-950 font-bold">RV</span>
+            <span class="px-2 py-0.5 rounded bg-indigo-200 text-indigo-950 font-bold">HO</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-200 text-emerald-950 font-bold">WFH</span>
+            <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-bold">W = วันหยุด</span>
             <span class="text-slate-400">• ทำงาน 5 วัน / หยุด 2 วัน · คลิกช่องวันเพื่อไปยังหน้าเปลี่ยนกะ/สาขา & สลับวันหยุด</span>
           </div>
         </div>
@@ -423,7 +425,130 @@
 
       <!-- ==================== หน้า 5: ยื่นใบลา & ประเภทการลา ==================== -->
       <section id="viewLeave" class="hidden space-y-4">
-        <form id="leaveForm" class="bg-white rounded-2xl shadow-sm p-5 space-y-4 border border-slate-200 max-w-4xl mx-auto">
+        <!-- ฐานข้อมูลวันหยุดบริษัท & กติกาสิทธิ์วันหยุดประจำเดือน -->
+        <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-200 max-w-4xl mx-auto space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">ฐานข้อมูลวันหยุดบริษัท & กติกาการใช้สิทธิ์วันหยุดประจำเดือน</h3>
+              <p class="text-[11px] text-slate-500">บริษัทเปิดให้บริการตามปกติเกือบตลอดทั้งปี ยกเว้นช่วง <b>ปีใหม่</b> และ <b>สงกรานต์</b> พนักงานนำสิทธิ์วันหยุดประจำปี (H18 / H13) มาใช้หยุดได้ในแต่ละเดือน</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">ปิดทำการเฉพาะ ปีใหม่ / สงกรานต์</span>
+          </div>
+
+          <div class="space-y-3 text-xs" id="companyHolidaysList">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-900">ปฏิทินบริษัทฯ ประจำปี 2570 / 2027 (18 รายการ)</span>
+                  <button type="button" onclick="toggleCalendarDetailTable('cal2570Box')" class="text-[11px] text-orange-600 font-bold underline">ดูครบ 18 วัน</button>
+                </div>
+                <div class="text-[11px] text-slate-600 space-y-1">
+                  <div>• <b>ปิดทำการ:</b> 1 ม.ค. 2570 (ปีใหม่), 13–15 เม.ย. 2570 (สงกรานต์), 1 พ.ค. 2570 (วันแรงงานฯ), 30–31 ธ.ค. 2570 (วันหยุดพิเศษ & วันสิ้นปี)</div>
+                  <div>• <b>สลับวันหยุด (12 วัน):</b> 21 ก.พ., 6 เม.ย., 4 พ.ค., 20 พ.ค., 3 มิ.ย., 18 ก.ค., 28 ก.ค., 12 ส.ค., 13 ต.ค., 23 ต.ค., 5 ธ.ค. 2570</div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-cyan-50/50 border border-cyan-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-900">ปฏิทินบริษัทฯ ประจำปี 2569 / 2026 (เฉพาะพนักงานใหม่ H13 · 13 รายการ)</span>
+                  <button type="button" onclick="toggleCalendarDetailTable('cal2569Box')" class="text-[11px] text-cyan-700 font-bold underline">ดูครบ 13 วัน</button>
+                </div>
+                <div class="text-[11px] text-slate-600 space-y-1">
+                  <div>• <b>ปิดทำการ:</b> 1 ม.ค. 2570 (ปีใหม่), 13–15 เม.ย. 2570 (สงกรานต์), 1 พ.ค. 2570 (วันแรงงานฯ), 31 ธ.ค. 2570 (วันสิ้นปี)</div>
+                  <div>• <b>สลับวันหยุด (8 วัน):</b> 21 ก.พ., 20 พ.ค., 3 มิ.ย., 28 ก.ค., 12 ส.ค., 13 ต.ค., 5 ธ.ค. 2570</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ตารางรายละเอียดวันหยุด 2570 (ซ่อน/เปิดได้) -->
+            <div id="cal2570Box" class="hidden border border-slate-200 rounded-xl overflow-hidden bg-white">
+              <div class="bg-slate-800 text-white px-3 py-2 font-bold flex items-center justify-between">
+                <span>รายละเอียดปฏิทินบริษัทฯ ประจำปี 2570 / 2027</span>
+                <button type="button" onclick="toggleCalendarDetailTable('cal2570Box')" class="text-[11px] underline">ซ่อน</button>
+              </div>
+              <div class="overflow-x-auto max-h-60 overflow-y-auto">
+                <table class="w-full text-left border-collapse text-[11px]">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                      <th class="py-1.5 px-2.5">ลำดับ</th>
+                      <th class="py-1.5 px-2.5">เดือน</th>
+                      <th class="py-1.5 px-2.5">วัน</th>
+                      <th class="py-1.5 px-2.5">วันที่</th>
+                      <th class="py-1.5 px-2.5">เทศกาล</th>
+                      <th class="py-1.5 px-2.5">กรณีปฏิบัติ</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    <tr><td class="py-1.5 px-2.5">1</td><td class="py-1.5 px-2.5">มกราคม</td><td class="py-1.5 px-2.5">ศุกร์</td><td class="py-1.5 px-2.5">1 มกราคม 2570</td><td class="py-1.5 px-2.5">วันขึ้นปีใหม่</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">2</td><td class="py-1.5 px-2.5">กุมภาพันธ์</td><td class="py-1.5 px-2.5">อาทิตย์</td><td class="py-1.5 px-2.5">21 กุมภาพันธ์ 2570</td><td class="py-1.5 px-2.5">วันมาฆบูชา</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">3</td><td class="py-1.5 px-2.5">เมษายน</td><td class="py-1.5 px-2.5">อังคาร</td><td class="py-1.5 px-2.5">6 เมษายน 2570</td><td class="py-1.5 px-2.5">วันจักรี</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">4</td><td class="py-1.5 px-2.5">เมษายน</td><td class="py-1.5 px-2.5">อังคาร</td><td class="py-1.5 px-2.5">13 เมษายน 2570</td><td class="py-1.5 px-2.5">วันสงกรานต์</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">5</td><td class="py-1.5 px-2.5">เมษายน</td><td class="py-1.5 px-2.5">พุธ</td><td class="py-1.5 px-2.5">14 เมษายน 2570</td><td class="py-1.5 px-2.5">วันสงกรานต์</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">6</td><td class="py-1.5 px-2.5">เมษายน</td><td class="py-1.5 px-2.5">พฤหัสบดี</td><td class="py-1.5 px-2.5">15 เมษายน 2570</td><td class="py-1.5 px-2.5">วันสงกรานต์</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">7</td><td class="py-1.5 px-2.5">พฤษภาคม</td><td class="py-1.5 px-2.5">เสาร์</td><td class="py-1.5 px-2.5">1 พฤษภาคม 2570</td><td class="py-1.5 px-2.5">วันแรงงานแห่งชาติ (หยุดเอกชน/ธนาคาร)</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">8</td><td class="py-1.5 px-2.5">พฤษภาคม</td><td class="py-1.5 px-2.5">อังคาร</td><td class="py-1.5 px-2.5">4 พฤษภาคม 2570</td><td class="py-1.5 px-2.5">วันฉัตรมงคล</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">9</td><td class="py-1.5 px-2.5">พฤษภาคม</td><td class="py-1.5 px-2.5">พฤหัสบดี</td><td class="py-1.5 px-2.5">20 พฤษภาคม 2570</td><td class="py-1.5 px-2.5">วันวิสาขบูชา</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">10</td><td class="py-1.5 px-2.5">มิถุนายน</td><td class="py-1.5 px-2.5">พฤหัสบดี</td><td class="py-1.5 px-2.5">3 มิถุนายน 2570</td><td class="py-1.5 px-2.5">วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าสุทิดาฯ พระบรมราชินี</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">11</td><td class="py-1.5 px-2.5">กรกฎาคม</td><td class="py-1.5 px-2.5">อาทิตย์</td><td class="py-1.5 px-2.5">18 กรกฎาคม 2570</td><td class="py-1.5 px-2.5">วันอาสาฬหบูชา</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">12</td><td class="py-1.5 px-2.5">กรกฎาคม</td><td class="py-1.5 px-2.5">พุธ</td><td class="py-1.5 px-2.5">28 กรกฎาคม 2570</td><td class="py-1.5 px-2.5">วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">13</td><td class="py-1.5 px-2.5">สิงหาคม</td><td class="py-1.5 px-2.5">พฤหัสบดี</td><td class="py-1.5 px-2.5">12 สิงหาคม 2570</td><td class="py-1.5 px-2.5">วันแม่แห่งชาติ</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">14</td><td class="py-1.5 px-2.5">ตุลาคม</td><td class="py-1.5 px-2.5">พุธ</td><td class="py-1.5 px-2.5">13 ตุลาคม 2570</td><td class="py-1.5 px-2.5">วันนวมินทรมหาราช (วันคล้ายวันสวรรคต ร.9)</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">15</td><td class="py-1.5 px-2.5">ตุลาคม</td><td class="py-1.5 px-2.5">เสาร์</td><td class="py-1.5 px-2.5">23 ตุลาคม 2570</td><td class="py-1.5 px-2.5">วันปิยมหาราช</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">16</td><td class="py-1.5 px-2.5">ธันวาคม</td><td class="py-1.5 px-2.5">อาทิตย์</td><td class="py-1.5 px-2.5">5 ธันวาคม 2570</td><td class="py-1.5 px-2.5">วันพ่อแห่งชาติ 5 ธ.ค.</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">17</td><td class="py-1.5 px-2.5">ธันวาคม</td><td class="py-1.5 px-2.5">พฤหัสบดี</td><td class="py-1.5 px-2.5">30 ธันวาคม 2570</td><td class="py-1.5 px-2.5">วันหยุดพิเศษ</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">18</td><td class="py-1.5 px-2.5">ธันวาคม</td><td class="py-1.5 px-2.5">ศุกร์</td><td class="py-1.5 px-2.5">31 ธันวาคม 2570</td><td class="py-1.5 px-2.5">วันสิ้นปี</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- ตารางรายละเอียดวันหยุด 2569/2026 (เฉพาะพนักงานใหม่) -->
+            <div id="cal2569Box" class="hidden border border-cyan-200 rounded-xl overflow-hidden bg-white">
+              <div class="bg-cyan-800 text-white px-3 py-2 font-bold flex items-center justify-between">
+                <span>รายละเอียดปฏิทินบริษัทฯ ประจำปี 2569 / 2026 (เฉพาะพนักงานใหม่*)</span>
+                <button type="button" onclick="toggleCalendarDetailTable('cal2569Box')" class="text-[11px] underline">ซ่อน</button>
+              </div>
+              <div class="overflow-x-auto max-h-60 overflow-y-auto">
+                <table class="w-full text-left border-collapse text-[11px]">
+                  <thead>
+                    <tr class="bg-cyan-50 border-b border-cyan-200 text-cyan-950">
+                      <th class="py-1.5 px-2.5">ลำดับ</th>
+                      <th class="py-1.5 px-2.5">เดือน</th>
+                      <th class="py-1.5 px-2.5">วัน</th>
+                      <th class="py-1.5 px-2.5">วันที่</th>
+                      <th class="py-1.5 px-2.5">เทศกาล</th>
+                      <th class="py-1.5 px-2.5">กรณีปฏิบัติ</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    <tr><td class="py-1.5 px-2.5">1</td><td class="py-1.5 px-2.5">มกราคม</td><td class="py-1.5 px-2.5">ศุกร์</td><td class="py-1.5 px-2.5">1 มกราคม 2570</td><td class="py-1.5 px-2.5">วันขึ้นปีใหม่</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">2</td><td class="py-1.5 px-2.5">กุมภาพันธ์</td><td class="py-1.5 px-2.5">อาทิตย์</td><td class="py-1.5 px-2.5">21 กุมภาพันธ์ 2570</td><td class="py-1.5 px-2.5">วันมาฆบูชา</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">3</td><td class="py-1.5 px-2.5">เมษายน</td><td class="py-1.5 px-2.5">อังคาร</td><td class="py-1.5 px-2.5">13 เมษายน 2570</td><td class="py-1.5 px-2.5">วันสงกรานต์</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">4</td><td class="py-1.5 px-2.5">เมษายน</td><td class="py-1.5 px-2.5">พุธ</td><td class="py-1.5 px-2.5">14 เมษายน 2570</td><td class="py-1.5 px-2.5">วันสงกรานต์</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">5</td><td class="py-1.5 px-2.5">เมษายน</td><td class="py-1.5 px-2.5">พฤหัสบดี</td><td class="py-1.5 px-2.5">15 เมษายน 2570</td><td class="py-1.5 px-2.5">วันสงกรานต์</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">6</td><td class="py-1.5 px-2.5">พฤษภาคม</td><td class="py-1.5 px-2.5">เสาร์</td><td class="py-1.5 px-2.5">1 พฤษภาคม 2570</td><td class="py-1.5 px-2.5">วันแรงงานแห่งชาติ (หยุดเอกชน/ธนาคาร)</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                    <tr><td class="py-1.5 px-2.5">7</td><td class="py-1.5 px-2.5">พฤษภาคม</td><td class="py-1.5 px-2.5">พฤหัสบดี</td><td class="py-1.5 px-2.5">20 พฤษภาคม 2570</td><td class="py-1.5 px-2.5">วันวิสาขบูชา</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">8</td><td class="py-1.5 px-2.5">มิถุนายน</td><td class="py-1.5 px-2.5">พฤหัสบดี</td><td class="py-1.5 px-2.5">3 มิถุนายน 2570</td><td class="py-1.5 px-2.5">วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าสุทิดาฯ พระบรมราชินี</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">9</td><td class="py-1.5 px-2.5">กรกฎาคม</td><td class="py-1.5 px-2.5">พุธ</td><td class="py-1.5 px-2.5">28 กรกฎาคม 2570</td><td class="py-1.5 px-2.5">วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">10</td><td class="py-1.5 px-2.5">สิงหาคม</td><td class="py-1.5 px-2.5">พฤหัสบดี</td><td class="py-1.5 px-2.5">12 สิงหาคม 2570</td><td class="py-1.5 px-2.5">วันแม่แห่งชาติ</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">11</td><td class="py-1.5 px-2.5">ตุลาคม</td><td class="py-1.5 px-2.5">พุธ</td><td class="py-1.5 px-2.5">13 ตุลาคม 2570</td><td class="py-1.5 px-2.5">วันนวมินทรมหาราช (วันคล้ายวันสวรรคต ร.9)</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">12</td><td class="py-1.5 px-2.5">ธันวาคม</td><td class="py-1.5 px-2.5">อาทิตย์</td><td class="py-1.5 px-2.5">5 ธันวาคม 2570</td><td class="py-1.5 px-2.5">วันพ่อแห่งชาติ 5 ธ.ค.</td><td class="py-1.5 px-2.5 font-semibold text-orange-600">สลับวันหยุด</td></tr>
+                    <tr><td class="py-1.5 px-2.5">13</td><td class="py-1.5 px-2.5">ธันวาคม</td><td class="py-1.5 px-2.5">ศุกร์</td><td class="py-1.5 px-2.5">31 ธันวาคม 2570</td><td class="py-1.5 px-2.5">วันสิ้นปี</td><td class="py-1.5 px-2.5 font-bold text-rose-600">ปิดทำการ</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-amber-50/80 border border-amber-200 p-3 text-[11px] text-amber-950 space-y-1">
+            <div><b>หมายเหตุจากปฏิทินบริษัทฯ:</b> กรณีวันหยุดประจำปีตรงกับวันทำงานบริษัทฯ ให้พนักงานใช้สิทธิ์ลาหยุดในวันอื่น (ลงสัญลักษณ์ <b>"H"</b> วันที่สลับ และระบุโน้ตว่าหยุดแทนวันไหน)</div>
+            <div><b>การหยุดต่อเนื่องช่วงปีใหม่หรือสงกรานต์:</b> หากต้องการใช้สิทธิ์หยุดต่อเนื่องกันเกิน 3 วัน เฉพาะช่วงเทศกาลปีใหม่หรือสงกรานต์ ให้แจ้งใช้สิทธิ์ล่วงหน้า <b>ไม่น้อยกว่า 60 วัน</b> โดยหัวหน้าจะตรวจสอบว่าจะมีคนพร้อมปฏิบัติหน้าที่แทน</div>
+            <div><b>การตรวจสอบก่อน HR อนุมัติ:</b> หากพนักงานลงวันหยุดตรงกันเกิน 3 วัน หรือหยุดแล้วสาขาไม่มีคนอยู่ ระบบจะแจ้งเตือนให้ HR ตรวจสอบก่อนอนุมัติ (อนุมัติหรือไม่อนุมัติแล้วโทรชี้แจงเพื่อขอแก้ไขได้)</div>
+            <div><b>การเซ็ตซีโรสิทธิ์การลา:</b> ทุกรายการลาเซ็ตซีโรในวันที่ <b>31/12</b> ของทุกปี ยกเว้น <b>ลาพักร้อน</b> ที่ใช้ได้ถึง <b>31/05 ของปีถัดไป</b></div>
+          </div>
+        </div>
+
+                <form id="leaveForm" class="bg-white rounded-2xl shadow-sm p-5 space-y-4 border border-slate-200 max-w-4xl mx-auto">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h2 class="font-bold text-lg text-slate-900">ยื่นใบลา / ขอใช้สิทธิ์วันหยุด</h2>
@@ -507,10 +632,14 @@
         </form>
 
         <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-200 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-base text-slate-900">รายการคำขอลา & การอนุมัติในระบบ</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-base text-slate-900">รายการคำขอลา & การอนุมัติในระบบ</h3>
+              <p class="text-[11px] text-slate-500">ระบบช่วยตรวจวันหยุดชนกันเกิน 3 วัน และตรวจกำลังคนเข้าสาขาอัตโนมัติก่อน HR กดอนุมัติ</p>
+            </div>
             <button type="button" onclick="loadLeaveRequests()" class="text-xs px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">รีเฟรช</button>
           </div>
+          <div id="hrLeaveConflictAlertBox" class="hidden rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-900 space-y-1"></div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -531,7 +660,51 @@
 
       <!-- ==================== หน้า 6: ประเมิน KPI ==================== -->
       <section id="viewKpi" class="hidden space-y-4">
-        <form id="kpiFullForm" class="manager-only bg-white rounded-2xl shadow-sm p-4 space-y-4 border border-slate-200">
+        <!-- ลำดับขั้นของใบเตือน & เกณฑ์วินัย (ตามองค์ประกอบของใบแจ้งเตือน Warning Letter) -->
+        <div class="bg-white rounded-2xl shadow-sm p-4 border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">องค์ประกอบของใบแจ้งเตือน (Warning Letter) & ระดับการเตือน (ตาม ม. 119)</h3>
+              <p class="text-[11px] text-slate-500">แสดงให้พนักงานและ HR รับทราบตรงกันตามระเบียบและเอกสารที่ลงนาม</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">คะแนนวินัยเต็ม 20 คะแนน</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
+              <div class="font-bold text-amber-900">1. ตักเตือนด้วยวาจา</div>
+              <div class="text-[11px] text-amber-800">ใช้กับความผิดเล็กน้อยครั้งแรก หรือความผิดที่ไม่ร้ายแรง เป็นการแจ้งให้ทราบอย่างไม่เป็นทางการ</div>
+            </div>
+            <div class="p-3 rounded-xl bg-orange-50 border border-orange-200 space-y-1">
+              <div class="font-bold text-orange-900">2. หนังสือเตือน (ฉบับที่ 1)</div>
+              <div class="text-[11px] text-orange-800">ใช้เมื่อกระทำผิดซ้ำหลังถูกตักเตือนด้วยวาจา หรือความผิดรุนแรงปานกลาง · มีผลตาม ม. 119 หากผิดซ้ำเรื่องเดิมภายใน 1 ปี</div>
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 space-y-1">
+              <div class="font-bold text-rose-900">3. หนังสือเตือน (ฉบับที่ 2 หรือสุดท้าย)</div>
+              <div class="text-[11px] text-rose-800">ใช้เมื่อกระทำผิดซ้ำอีกครั้งในเรื่องเดิมหลังจากได้รับหนังสือเตือนฉบับที่ 1 · มีผลตาม ม. 119 ใช้เป็นหลักฐานเลิกจ้างโดยไม่ต้องจ่ายค่าชดเชย</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-100 border border-slate-300 space-y-1">
+              <div class="font-bold text-slate-900">4. เลิกจ้าง</div>
+              <div class="text-[11px] text-slate-700">ใช้เมื่อกระทำผิดซ้ำเป็นครั้งที่ 3 ภายใน 1 ปี (ตามกฎหมาย) หรือกระทำผิดร้ายแรงที่กำหนดให้เลิกจ้างได้ทันที · เป็นบทลงโทษสูงสุด</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] text-slate-700 pt-1">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-0.5">
+              <div class="font-bold text-slate-900">หมวดความผิดเกี่ยวกับเวลา วินัย & ซื่อสัตย์/จริยธรรม</div>
+              <div>• <b>เวลา/เข้างาน:</b> มาสาย/เข้างานเกินเวลาบ่อยครั้ง, ไม่บันทึกเวลาเข้า/ออกงาน, ออกนอกสถานที่โดยไม่ได้รับอนุญาต</div>
+              <div>• <b>วินัยปฏิบัติงาน:</b> ละเลยการทำงาน/ประมาทเลินเล่อ, ไม่ปฏิบัติตามคำสั่งที่ชอบด้วยกฎหมาย, ขาดความรับผิดชอบ, ก่อกวน/ทำลายบรรยากาศ</div>
+              <div>• <b>ซื่อสัตย์/จริยธรรม:</b> ทุจริต/ประพฤติมิชอบ, นำทรัพย์สินบริษัทไปใช้ส่วนตัวโดยไม่ได้รับอนุญาต, เปิดเผยความลับบริษัท</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-0.5">
+              <div class="font-bold text-slate-900">ความผิดร้ายแรง & มาตรการทางวินัย (Disciplinary Action)</div>
+              <div>• <b>ความผิดร้ายแรงอื่น ๆ:</b> ทำลายทรัพย์สินบริษัทโดยเจตนา, กระทำความผิดอาญาโดยเจตนา, ล่วงเกินทางเพศ (Sexual Harassment)</div>
+              <div>• <b>มาตรการ:</b> ทำหนังสือเตือน (ระดับ 2–3), พักงาน/หยุดงานไม่ได้รับค่าจ้าง (ไม่เกิน 7 วันทำการ), งดขึ้นเงินเดือน/ตัดโบนัส, ลดตำแหน่ง/ลดค่าจ้าง (ต้องยินยอมตาม ม. 75/1), เลิกจ้าง</div>
+            </div>
+          </div>
+        </div>
+
+                <form id="kpiFullForm" class="manager-only bg-white rounded-2xl shadow-sm p-4 space-y-4 border border-slate-200">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-lg text-slate-900">แบบประเมิน KPIs รายเดือน (SOP 80 + วินัย 20 = 100 คะแนน)</h2>
@@ -1319,18 +1492,18 @@
 
     function getShortLocationMeta(rawCodeOrName) {
       const s = (rawCodeOrName || "").toUpperCase();
-      if (!s || s === "NONE") return { code: "NONE", label: "ไม่มีสังกัด", blockCls: "bg-indigo-600 text-white", pillCls: "bg-slate-200 text-slate-700 font-bold" };
-      if (s.includes("RICHPARK") || s === "RP") return { code: "RP", label: "RP", blockCls: "bg-purple-600 text-white", pillCls: "bg-purple-600 text-white font-bold" };
-      if (s.includes("RATCHADA") || s === "L36") return { code: "L36", label: "L36", blockCls: "bg-yellow-400 text-slate-900", pillCls: "bg-yellow-400 text-slate-900 font-bold" };
-      if (s.includes("SPL") || s === "S91") return { code: "S91", label: "S91", blockCls: "bg-blue-600 text-white", pillCls: "bg-blue-600 text-white font-bold" };
-      if (s.includes("UDRB") || s === "RB") return { code: "RB", label: "RB", blockCls: "bg-pink-500 text-white", pillCls: "bg-pink-500 text-white font-bold" };
-      if (s.includes("UDRV") || s === "RV") return { code: "RV", label: "RV", blockCls: "bg-red-600 text-white", pillCls: "bg-red-600 text-white font-bold" };
-      if (s.includes("HEADOFFICE") || s === "HO") return { code: "HO", label: "HO", blockCls: "bg-blue-950 text-white", pillCls: "bg-blue-950 text-white font-bold" };
-      if (s === "WFH") return { code: "WFH", label: "WFH", blockCls: "bg-emerald-400 text-slate-950", pillCls: "bg-emerald-400 text-slate-950 font-bold" };
-      if (s === "HYBRID") return { code: "Hybrid", label: "Hybrid", blockCls: "bg-indigo-600 text-white", pillCls: "bg-indigo-600 text-white font-bold" };
-      if (s === "BHUB") return { code: "BHub", label: "BHub", blockCls: "bg-teal-600 text-white", pillCls: "bg-teal-600 text-white font-bold" };
-      if (s === "OFF") return { code: "OFF", label: "OFF", blockCls: "bg-slate-100 text-slate-400", pillCls: "bg-slate-200 text-slate-600 font-bold" };
-      return { code: rawCodeOrName, label: rawCodeOrName, blockCls: "bg-slate-200 text-slate-700", pillCls: "bg-slate-100 text-slate-700 font-semibold" };
+      if (!s || s === "NONE") return { code: "NONE", label: "ไม่มีสังกัด", blockCls: "bg-slate-100 text-slate-600", pillCls: "bg-slate-200 text-slate-700 font-bold" };
+      if (s.includes("RICHPARK") || s === "RP") return { code: "RP", label: "RP", blockCls: "bg-purple-100 text-purple-900", pillCls: "bg-purple-200 text-purple-950 font-bold" };
+      if (s.includes("RATCHADA") || s === "L36") return { code: "L36", label: "L36", blockCls: "bg-amber-100 text-amber-950", pillCls: "bg-amber-200 text-amber-950 font-bold" };
+      if (s.includes("SPL") || s === "S91") return { code: "S91", label: "S91", blockCls: "bg-sky-100 text-sky-900", pillCls: "bg-sky-200 text-sky-950 font-bold" };
+      if (s.includes("UDRB") || s === "RB") return { code: "RB", label: "RB", blockCls: "bg-pink-100 text-pink-900", pillCls: "bg-pink-200 text-pink-950 font-bold" };
+      if (s.includes("UDRV") || s === "RV") return { code: "RV", label: "RV", blockCls: "bg-rose-100 text-rose-900", pillCls: "bg-rose-200 text-rose-950 font-bold" };
+      if (s.includes("HEADOFFICE") || s === "HO") return { code: "HO", label: "HO", blockCls: "bg-indigo-100 text-indigo-950", pillCls: "bg-indigo-200 text-indigo-950 font-bold" };
+      if (s === "WFH") return { code: "WFH", label: "WFH", blockCls: "bg-emerald-100 text-emerald-950", pillCls: "bg-emerald-200 text-emerald-950 font-bold" };
+      if (s === "HYBRID") return { code: "Hybrid", label: "Hybrid", blockCls: "bg-violet-100 text-violet-950", pillCls: "bg-violet-200 text-violet-950 font-bold" };
+      if (s === "BHUB") return { code: "BHub", label: "BHub", blockCls: "bg-teal-100 text-teal-950", pillCls: "bg-teal-200 text-teal-950 font-bold" };
+      if (s === "OFF") return { code: "OFF", label: "W", blockCls: "bg-slate-200/80 text-slate-500", pillCls: "bg-slate-200 text-slate-600 font-bold" };
+      return { code: rawCodeOrName, label: rawCodeOrName, blockCls: "bg-slate-100 text-slate-700", pillCls: "bg-slate-200 text-slate-700 font-semibold" };
     }
 
     function getEmployeeDefaultCellDisplay(emp, dayCode) {
@@ -2178,8 +2351,8 @@
           const ABBR_STYLE = {
             "1": { label: "1", cls: "bg-emerald-100 text-emerald-950", badge: "WORK" },
             "L": { label: "L", cls: "bg-amber-200 text-amber-950", badge: "LATE" },
-            "W": { label: "W", cls: "bg-red-500 text-white", badge: "OFF" },
-            "OFF": { label: "W", cls: "bg-red-500 text-white", badge: "OFF" },
+            "W": { label: "W", cls: "bg-slate-200/80 text-slate-500", badge: "OFF" },
+            "OFF": { label: "W", cls: "bg-slate-200/80 text-slate-500", badge: "OFF" },
             "H": { label: isH18 ? "H18" : "H13", cls: "bg-pink-500 text-white", badge: "H" },
             "AL": { label: "AL", cls: "bg-purple-200 text-purple-950", badge: "AL" },
             "SL": { label: "SL", cls: "bg-purple-200 text-purple-950", badge: "SL" },
@@ -2203,7 +2376,7 @@
             subTime = "";
             if (["1", "L", "OT", "OB", "HDL", "HDS"].includes(manualCode)) workingDayCount++;
           } else if (hLeave) {
-            blockCls = "bg-pink-500 text-white"; centerLabel = isH18 ? "H18" : "H13";
+            blockCls = "bg-pink-100 text-pink-900"; centerLabel = isH18 ? "H18" : "H13";
             cornerBadge = `<span class="px-1 py-0.5 rounded text-[9px] font-extrabold bg-black/20">H</span>`;
             subTime = "";
           } else if (otherLeave) {
@@ -2214,13 +2387,13 @@
             cornerBadge = `<span class="px-1 py-0.5 rounded text-[9px] font-bold bg-black/10">${stObj.badge}</span>`;
             subTime = "";
           } else if ((att && (att.status === "absent" || att.work_mode === "off")) || (!att && offSet.has(d.dayCode))) {
-            blockCls = "bg-red-500 text-white"; centerLabel = "W";
-            cornerBadge = `<span class="text-[9px] font-bold text-white/90">OFF</span>`;
+            blockCls = "bg-slate-200/80 text-slate-500"; centerLabel = "W";
+            cornerBadge = `<span class="text-[9px] font-semibold text-slate-500">OFF</span>`;
             subTime = "";
           } else if (att && att.work_mode === "wfh") {
             workingDayCount++; const m = getShortLocationMeta("WFH"); blockCls = m.blockCls; centerLabel = "WFH";
           } else if (att && att.work_mode === "field_work") {
-            workingDayCount++; blockCls = "bg-sky-600 text-white"; centerLabel = "นอกสถานที่";
+            workingDayCount++; blockCls = "bg-sky-100 text-sky-900"; centerLabel = "นอกสถานที่";
           } else if (att && att.actual_branch_id) {
             workingDayCount++; const actBr = branchesData.find((b) => b.id === att.actual_branch_id);
             const m = getShortLocationMeta(actBr ? actBr.branch_code : defaultCellMeta.code); blockCls = m.blockCls; centerLabel = m.label;
@@ -2301,7 +2474,7 @@
       let branchCnt = 0, wfhCnt = 0, fieldCnt = 0, leaveCnt = 0, offCnt = 0;
       const locCounts = { RP: 0, L36: 0, S91: 0, RB: 0, RV: 0, HO: 0, WFH: 0 };
 
-      const workingRows = [];
+      const workingItems = [];
       employeesData.forEach((emp) => {
         const defaultCell = getEmployeeDefaultCellDisplay(emp, dayCode);
         const offSet = new Set(emp.weekly_off_days || ["Sun"]);
@@ -2343,7 +2516,7 @@
           statusBadge = `<span class="px-2.5 py-0.5 rounded ${m.pillCls}">${m.label}</span>`;
         }
 
-        workingRows.push(`<tr>
+        workingItems.push({ locCode: m.code, html: `<tr>
           <td class="py-2 px-2.5 font-bold text-slate-900">${emp.emp_code}</td>
           <td class="py-2 px-2.5">
             <div class="flex items-center gap-2">
@@ -2356,12 +2529,8 @@
           <td class="py-2 px-2.5 text-slate-600">${shiftText}</td>
           <td class="py-2 px-2.5 font-semibold text-emerald-700">${checkinTimeText}</td>
           <td class="py-2 px-2.5 font-semibold text-rose-700">${checkoutTimeText}</td>
-        </tr>`);
+        </tr>` });
       });
-
-      const rowsHtml = workingRows.length
-        ? workingRows.join("")
-        : `<tr><td colspan="7" class="py-6 text-center text-slate-400">ไม่มีรายการปฏิบัติงานในวันนี้</td></tr>`;
 
       document.getElementById("dashTotalEmp").textContent = employeesData.length;
       document.getElementById("dashBranchCount").textContent = branchCnt;
@@ -2371,16 +2540,25 @@
       document.getElementById("dashOffCount").textContent = offCnt;
 
       const pillConfigs = [
-        { code: "RP", name: "RICHPARK", cls: "bg-purple-600 text-white" },
-        { code: "L36", name: "Life@Ratchada", cls: "bg-yellow-400 text-slate-900" },
-        { code: "S91", name: "SPL-91", cls: "bg-blue-600 text-white" },
-        { code: "RB", name: "UDRB", cls: "bg-pink-500 text-white" },
-        { code: "RV", name: "UDRV", cls: "bg-red-600 text-white" },
-        { code: "HO", name: "HeadOffice", cls: "bg-blue-950 text-white" },
-        { code: "WFH", name: "WFH", cls: "bg-emerald-400 text-slate-950" }
+        { code: "RP", name: "ริชพาร์ค", cls: "bg-purple-100 text-purple-950 border-purple-300" },
+        { code: "L36", name: "Life@Ratchada", cls: "bg-amber-100 text-amber-950 border-amber-300" },
+        { code: "S91", name: "SPL-91", cls: "bg-sky-100 text-sky-950 border-sky-300" },
+        { code: "RB", name: "UDRB", cls: "bg-pink-100 text-pink-950 border-pink-300" },
+        { code: "RV", name: "UDRV", cls: "bg-rose-100 text-rose-950 border-rose-300" },
+        { code: "HO", name: "HeadOffice", cls: "bg-indigo-100 text-indigo-950 border-indigo-300" },
+        { code: "WFH", name: "WFH", cls: "bg-emerald-100 text-emerald-950 border-emerald-300" }
       ];
-      document.getElementById("dashLocationPills").innerHTML = pillConfigs.map((p) => `<div class="rounded-xl p-2.5 shadow-sm ${p.cls}"><div class="text-lg font-extrabold">${locCounts[p.code] || 0} คน</div><div class="text-[11px] font-bold">${p.code} (${p.name})</div></div>`).join("");
-      document.getElementById("dashEmpStatusBody").innerHTML = rowsHtml;
+      window._dashWorkingItems = workingItems;
+      window._dashActiveFilter = window._dashActiveFilter || "ALL";
+      renderDashboardFilteredTable();
+
+      document.getElementById("dashLocationPills").innerHTML = pillConfigs.map((p) => {
+        const activeRing = window._dashActiveFilter === p.code ? "ring-2 ring-orange-500 scale-[1.02]" : "opacity-90 hover:opacity-100";
+        return `<button type="button" onclick="toggleDashLocationFilter('${p.code}')" class="rounded-xl p-2.5 border text-center transition ${p.cls} ${activeRing}">
+          <div class="text-lg font-extrabold">${locCounts[p.code] || 0} คน</div>
+          <div class="text-[11px] font-bold">${p.code} (${p.name})</div>
+        </button>`;
+      }).join("");
     }
 
     // ==================== 4. ทะเบียนบุคลากร ====================
@@ -2667,8 +2845,21 @@
       const list = data || [];
       document.getElementById("notifBadgeCount").textContent = list.length;
       document.getElementById("notifListBody").innerHTML = list.length
-        ? list.map((n) => `<div class="p-2 rounded-xl bg-amber-50/70 border border-amber-200"><div class="font-semibold text-slate-900">${n.message}</div><div class="text-[10px] text-slate-500 mt-0.5">${new Date(n.created_at).toLocaleString("th-TH", { timeZone: "Asia/Bangkok" })}</div></div>`).join("")
-        : `<div class="text-slate-400 text-center py-3">ยังไม่มีแจ้งเตือน</div>`;
+        ? list.map((n) => {
+            const actorEmp = employeesData.find((x) => x.id === n.actor_employee_id);
+            const actorName = actorEmp ? `${actorEmp.nickname || actorEmp.full_name} (${actorEmp.emp_code})` : "พนักงาน";
+            const parts = (n.message || "").split(" · ");
+            const reasonText = parts.length > 1 ? parts.slice(1).join(" · ") : (n.message || "");
+            const timeMatch = (n.message || "").match(/(\d{2}:\d{2}-\d{2}:\d{2})/);
+            const brMatch = (n.message || "").match(/เข้าที่\s+([A-Za-z0-9@_-]+)/);
+            const summaryTitle = `${actorName} · วันที่ ${n.target_date || "-"}${timeMatch ? ` · เวลา ${timeMatch[1]} น.` : ""}${brMatch ? ` · จุด ${brMatch[1]}` : ""}`;
+            return `<div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 space-y-1">
+              <div class="font-bold text-slate-900 leading-snug break-words">${summaryTitle}</div>
+              <div class="text-[11px] text-slate-700 break-words">รายละเอียด: ${reasonText}</div>
+              <div class="text-[10px] text-slate-400">บันทึกเมื่อ ${new Date(n.created_at).toLocaleString("th-TH", { timeZone: "Asia/Bangkok" })}</div>
+            </div>`;
+          }).join("")
+        : `<div class="text-slate-400 text-center py-4">ยังไม่มีแจ้งเตือน</div>`;
     }
 
     // ==================== 6. เปลี่ยนกะ/สาขา & สลับวันหยุดประจำสัปดาห์ ====================
@@ -2687,7 +2878,7 @@
       });
       if (error) { msg.textContent = "บันทึกไม่สำเร็จ: " + error.message; return; }
       const brObj = branchesData.find((b) => b.id === newBranchId);
-      await sb.from("schedule_notifications").insert({ actor_employee_id: currentUserEmp.id, target_date: targetDate, message: `${currentUserEmp.full_name} (${currentUserEmp.nickname || "-"}) เปลี่ยนเวลาวันที่ ${targetDate} เป็น ${newStart}-${newEnd} น. (${getShortLocationMeta(brObj ? brObj.branch_code : "").code}) · ${reason}` });
+      await sb.from("schedule_notifications").insert({ actor_employee_id: currentUserEmp.id, target_date: targetDate, message: `${currentUserEmp.nickname || currentUserEmp.full_name} (${currentUserEmp.emp_code}) ขอเปลี่ยนเวลาวันที่ ${targetDate} เป็น ${newStart}-${newEnd} น. เข้าที่ ${getShortLocationMeta(brObj ? brObj.branch_code : "").code} · ${reason}` });
       msg.textContent = "บันทึกและส่งกระดิ่งแจ้งเตือนทีมเรียบร้อยแล้ว!"; msg.className = "text-xs text-center font-bold text-emerald-700";
       document.getElementById("scReason").value = "";
       await loadNotifications(); await loadShiftChanges();
@@ -2835,6 +3026,7 @@
 
     async function loadLeaveRequests() {
       const { data } = await sb.from("leave_requests").select("*").order("created_at", { ascending: false });
+      const allLeaves = data || [];
       const statusMap = {
         pending_sup: `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">รอหัวหน้า/HR อนุมัติ</span>`,
         pending_hr: `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-semibold">รอ HR อนุมัติ</span>`,
@@ -2842,7 +3034,59 @@
         rejected: `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold">ไม่อนุมัติ</span>`
       };
 
-      document.getElementById("leaveTableBody").innerHTML = (data || []).map((r) => {
+      const alerts = [];
+      allLeaves.filter((x) => x.status !== "rejected").forEach((r) => {
+        const emp = employeesData.find((x) => x.id === r.employee_id);
+        const empTag = emp ? `${emp.nickname || emp.full_name} (${emp.emp_code})` : "พนักงาน";
+
+        // ตรวจ 1: วันหยุด/วันลาเกิน 3 วัน หรือชนกับคำขออื่นของพนักงานคนเดียวกัน
+        const sameEmpOverlaps = allLeaves.filter((other) =>
+          other.id !== r.id &&
+          other.employee_id === r.employee_id &&
+          other.status !== "rejected" &&
+          other.start_date <= r.end_date &&
+          other.end_date >= r.start_date
+        );
+        if (Number(r.total_days || 0) > 3 || sameEmpOverlaps.length > 0) {
+          alerts.push(`⚠️ <b>${empTag}</b> ช่วง ${r.start_date} ถึง ${r.end_date} (${r.total_days} วัน): ${Number(r.total_days || 0) > 3 ? "ลา/หยุดเกิน 3 วัน" : ""}${sameEmpOverlaps.length > 0 ? " มีวันหยุดชนกับรายการอื่น" : ""}`);
+        }
+
+        // ตรวจ 2: หากอนุมัติแล้วสาขาหลักจะไม่มีคนอยู่
+        if (emp && emp.current_branch_id && (emp.work_pattern || "onsite") === "onsite") {
+          const brObj = branchesData.find((b) => b.id === emp.current_branch_id);
+          const brCode = getShortLocationMeta(brObj ? brObj.branch_code : "").code;
+          const dStart = new Date(r.start_date + "T00:00:00");
+          const dEnd = new Date(r.end_date + "T00:00:00");
+          for (let dt = new Date(dStart); dt <= dEnd; dt.setDate(dt.getDate() + 1)) {
+            const iso = dt.toISOString().slice(0, 10);
+            const dowCode = JS_DAY_TO_CODE[dt.getDay()];
+            const othersAtBranch = employeesData.filter((other) => {
+              if (other.id === emp.id || other.current_branch_id !== emp.current_branch_id) return false;
+              const offSet = new Set(other.weekly_off_days || ["Sun"]);
+              if (offSet.has(dowCode)) return false;
+              const hasLeaveOnDay = allLeaves.some((l2) => l2.employee_id === other.id && l2.status !== "rejected" && iso >= l2.start_date && iso <= l2.end_date);
+              return !hasLeaveOnDay;
+            });
+            if (othersAtBranch.length === 0) {
+              alerts.push(`🚨 <b>แจ้งเตือนสาขาว่าง (${brCode}) วันที่ ${iso}:</b> หาก ${empTag} หยุด/ลา จะไม่มีพนักงานประจำสาขา ${brCode} เข้าปฏิบัติงานในวันนั้น (HR ควรตรวจสอบก่อนอนุมัติ หรือโทรชี้แจงเพื่อขอแก้ไขวันหยุด)`);
+              break;
+            }
+          }
+        }
+      });
+
+      const alertBox = document.getElementById("hrLeaveConflictAlertBox");
+      if (alertBox) {
+        if (alerts.length > 0 && isManagerRole()) {
+          alertBox.classList.remove("hidden");
+          alertBox.innerHTML = `<div class="font-bold">รายการแจ้งเตือนให้ HR ตรวจสอบก่อนอนุมัติ (${alerts.length} จุด):</div>` + alerts.map((a) => `<div>${a}</div>`).join("");
+        } else {
+          alertBox.classList.add("hidden");
+          alertBox.innerHTML = "";
+        }
+      }
+
+      document.getElementById("leaveTableBody").innerHTML = allLeaves.map((r) => {
         const emp = employeesData.find((x) => x.id === r.employee_id), isH18 = emp?.tenure_tier === "old_18";
         const meta = LEAVE_TYPE_META[r.leave_type] || { name: r.leave_type };
         const typeLabel = r.leave_type === "h_day"
@@ -2979,6 +3223,39 @@
         await loadSchedulePeriodData();
       } catch (err) { msg.textContent = "เกิดข้อผิดพลาด: " + err.message; msg.className = "text-sm text-center font-semibold text-rose-600"; } finally { btn.disabled = false; }
     });
+
+    function toggleDashLocationFilter(code) {
+      window._dashActiveFilter = window._dashActiveFilter === code ? "ALL" : code;
+      renderDashboardFilteredTable();
+      loadDashboardData();
+    }
+
+    function renderDashboardFilteredTable() {
+      const items = window._dashWorkingItems || [];
+      const active = window._dashActiveFilter || "ALL";
+      const filtered = active === "ALL" ? items : items.filter((it) => it.locCode === active);
+      const bodyEl = document.getElementById("dashEmpStatusBody");
+      if (!bodyEl) return;
+      bodyEl.innerHTML = filtered.length
+        ? filtered.map((it) => it.html).join("")
+        : `<tr><td colspan="7" class="py-6 text-center text-slate-400">ไม่พบผู้มาปฏิบัติงานในจุด ${active} วันนี้</td></tr>`;
+    }
+
+    function updateLiveHeaderClock() {
+      const el = document.getElementById("liveHeaderClock");
+      if (!el) return;
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", weekday: "short", day: "numeric", month: "short", year: "2-digit" });
+      const timeStr = now.toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      el.textContent = `${dateStr} · ${timeStr} น.`;
+    }
+    updateLiveHeaderClock();
+    setInterval(updateLiveHeaderClock, 1000);
+
+    function toggleCalendarDetailTable(boxId) {
+      const el = document.getElementById(boxId);
+      if (el) el.classList.toggle("hidden");
+    }
 
     restoreSessionIfAny();
   </script>
