@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HiveWork — ตารางงาน, แฟ้มประวัติ & ข้อมูลส่วนตัว</title>
+  <title>HiveWork — ระบบบริหารงานบุคคล & ตารางปฏิบัติงาน</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -78,26 +78,26 @@
             </div>
           </div>
 
+          <button onclick="switchTab('dashboard')" id="tabDashboard" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
+            ภาพรวมวันนี้
+          </button>
           <button onclick="switchTab('schedule')" id="tabSchedule" class="px-3 py-1.5 rounded-lg bg-orange-500 text-white font-semibold shadow-sm">
-            ตารางการทำงาน
+            ตารางงาน
           </button>
           <button onclick="switchTab('career')" id="tabCareer" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
-            แฟ้มประวัติ & สัญญา
-          </button>
-          <button onclick="switchTab('dashboard')" id="tabDashboard" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
-            Dashboard
+            ประวัติพนักงาน
           </button>
           <button onclick="switchTab('shiftchange')" id="tabShiftchange" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
-            ขอเปลี่ยนเวลา / สาขา
+            เปลี่ยนกะ/สาขา
           </button>
           <button onclick="switchTab('leave')" id="tabLeave" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
-            ขอลา / H13-H18 / MEMO
+            การลา & สิทธิ์ H
           </button>
           <button onclick="switchTab('kpi')" id="tabKpi" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
-            ประเมิน KPI & วินัย
+            ประเมิน KPI
           </button>
           <button onclick="switchTab('employees')" id="tabEmployees" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
-            ทะเบียนพนักงาน
+            บุคลากร
           </button>
           <button onclick="switchTab('checkin')" id="tabCheckin" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
             เช็กอิน–เอาต์
@@ -106,7 +106,7 @@
             เปลี่ยนรหัสผ่าน
           </button>
           <button type="button" onclick="logoutUser()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">
-            ออก
+            ออกจากระบบ
           </button>
         </div>
       </div>
@@ -114,7 +114,7 @@
 
     <main class="max-w-7xl mx-auto p-4 space-y-5">
 
-      <!-- ==================== หน้า 1: ตารางการทำงานใหญ่ ==================== -->
+      <!-- ==================== หน้า 1: ตารางงาน (ทำงาน 5 วัน / หยุด 2 วัน) ==================== -->
       <section id="viewSchedule" class="space-y-4">
         <div class="no-print bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
@@ -145,7 +145,7 @@
                 <button type="button" onclick="setScheduleHorizon('month')" id="btnHorizonMonth" class="px-3 py-1.5 bg-white text-slate-600 border-l border-slate-200">เดือน</button>
               </div>
               <button type="button" onclick="toggleSimpleSummaryModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">
-                ตารางสรุป H13/H18
+                สรุปวันหยุด & H13/H18
               </button>
             </div>
           </div>
@@ -160,7 +160,7 @@
             <span class="px-2 py-0.5 rounded bg-emerald-400 text-slate-950 font-bold">WFH</span>
             <span class="px-2 py-0.5 rounded bg-orange-500 text-white font-bold">H18</span>
             <span class="px-2 py-0.5 rounded bg-cyan-600 text-white font-bold">H13</span>
-            <span class="text-slate-400">• HR / หัวหน้า คลิกช่องวันเพื่อเปลี่ยนจุดเข้างานได้ทันที</span>
+            <span class="text-slate-400">• ทำงาน 5 วัน / หยุด 2 วันต่อสัปดาห์ · หัวหน้า/HR คลิกช่องวันเพื่อปรับตารางได้ทันที</span>
           </div>
         </div>
 
@@ -176,11 +176,11 @@
         </div>
       </section>
 
-      <!-- ==================== หน้า 2: แฟ้มประวัติพนักงาน ==================== -->
+      <!-- ==================== หน้า 2: ประวัติพนักงาน (แบนเนอร์ + สิทธิ์/วันหยุด + แก้ไขข้อมูลส่วนตัวตนเอง) ==================== -->
       <section id="viewCareer" class="hidden space-y-4">
         <div class="no-print bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-slate-700">เลือกดูแฟ้มประวัติ:</span>
+            <span class="text-xs font-bold text-slate-700">เลือกดูประวัติ:</span>
             <select id="profileViewerSelect" onchange="renderEmployeeDossier()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white"></select>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -192,7 +192,7 @@
               <input type="file" id="avatarFileInput" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden" />
             </label>
             <button type="button" onclick="openAddCareerModal()" class="manager-only px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold">
-              + เพิ่มบันทึก / สัญญา / ข้อตกลง
+              + เพิ่มสัญญา / ข้อตกลง / ผลงาน
             </button>
           </div>
         </div>
@@ -241,10 +241,17 @@
           <div class="p-6 space-y-5">
             <div class="border border-slate-200 rounded-xl p-4 space-y-3">
               <div class="flex items-center justify-between">
-                <div class="font-bold text-sm text-slate-900">เกี่ยวกับพนักงาน (About)</div>
+                <div class="font-bold text-sm text-slate-900">ข้อมูลส่วนตัวและรูปแบบการทำงาน (About)</div>
                 <span id="selfEditStatusMsg" class="text-xs font-semibold text-emerald-700"></span>
               </div>
               <div id="dossierAboutGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
+            </div>
+
+            <!-- สิทธิ์วันหยุดและรายการวันหยุด/วันลาที่กำหนด -->
+            <div class="border border-orange-200 bg-orange-50/40 rounded-xl p-4 space-y-3">
+              <div class="font-bold text-sm text-slate-900">สิทธิ์วันหยุดและการใช้วันหยุดตามจริง</div>
+              <div id="dossierLeaveEntitlementSummary" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs"></div>
+              <div id="dossierScheduledHolidaysList" class="text-xs text-slate-700 pt-1"></div>
             </div>
 
             <div class="space-y-3">
@@ -258,23 +265,23 @@
         </div>
       </section>
 
-      <!-- ==================== หน้า 3: DASHBOARD ==================== -->
+      <!-- ==================== หน้า 3: ภาพรวมวันนี้ ==================== -->
       <section id="viewDashboard" class="hidden space-y-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="font-bold text-lg text-slate-900">Dashboard สรุปกำลังคนและสถานะปฏิบัติงานวันนี้</h2>
+              <h2 class="font-bold text-lg text-slate-900">ภาพรวมกำลังคนและสถานะปฏิบัติงานวันนี้</h2>
               <p id="dashDateLabel" class="text-xs text-slate-500">กำลังโหลดข้อมูล...</p>
             </div>
             <button type="button" onclick="loadDashboardData()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">
-              รีเฟรช Dashboard
+              รีเฟรชข้อมูล
             </button>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 text-center">
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
               <div id="dashTotalEmp" class="text-xl font-extrabold text-slate-900">0</div>
-              <div class="text-[11px] text-slate-600 font-medium">พนักงานทั้งหมด</div>
+              <div class="text-[11px] text-slate-600 font-medium">บุคลากรทั้งหมด</div>
             </div>
             <div class="rounded-xl border border-purple-200 bg-purple-50/60 p-3">
               <div id="dashBranchCount" class="text-xl font-extrabold text-purple-700">0</div>
@@ -302,7 +309,7 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-          <h3 class="font-bold text-base text-slate-900">สถานะพนักงานรายบุคคลวันนี้</h3>
+          <h3 class="font-bold text-base text-slate-900">สถานะบุคลากรรายบุคคลวันนี้</h3>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -321,7 +328,7 @@
         </div>
       </section>
 
-      <!-- ==================== หน้า 4: ขอเปลี่ยนเวลาทำงาน / สาขา (>= 3 ชม.) ==================== -->
+      <!-- ==================== หน้า 4: เปลี่ยนกะ/สาขา (>= 3 ชม.) ==================== -->
       <section id="viewShiftchange" class="hidden space-y-4">
         <form id="shiftChangeForm" class="bg-white rounded-2xl shadow-sm p-4 space-y-4 border border-slate-200 max-w-2xl mx-auto">
           <div>
@@ -386,7 +393,7 @@
         </div>
       </section>
 
-      <!-- ==================== หน้า 5: ขอลา / H13-H18 / MEMO ==================== -->
+      <!-- ==================== หน้า 5: การลา & สิทธิ์ H ==================== -->
       <section id="viewLeave" class="hidden space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
@@ -395,14 +402,14 @@
             <div id="hTenureLabel" class="text-[11px] mt-0.5">-</div>
           </div>
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-            <div class="text-xs text-slate-500">ใช้ไป / รออนุมัติในปีนี้</div>
+            <div class="text-xs text-slate-500">ใช้ไปในปีนี้ & วันหยุดประจำสัปดาห์</div>
             <div id="hUsedSummary" class="text-xl font-bold text-emerald-700 mt-1">-</div>
-            <div class="text-[11px] text-amber-700 mt-0.5">ใช้ภายในเดือนที่ลา & HR อนุมัติ</div>
+            <div id="leaveWeeklyOffSummary" class="text-[11px] text-slate-600 mt-0.5">-</div>
           </div>
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-            <div class="text-xs text-slate-500">กติกา MEMO</div>
-            <div class="text-sm font-bold text-slate-900 mt-1">ลาเกิน 3 วัน = บังคับแนบ MEMO</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">หัวหน้า & HR รับรู้สถานการณ์กำลังคนเข้าสาขา</div>
+            <div class="text-xs text-slate-500">กติกาการทำงาน & MEMO</div>
+            <div class="text-sm font-bold text-slate-900 mt-1">ทำงาน 5 วัน / หยุด 2 วัน · ลาเกิน 3 วันแนบ MEMO</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">วันหยุด H ใช้ภายในเดือนที่ลา & HR อนุมัติ</div>
           </div>
         </div>
 
@@ -593,11 +600,11 @@
         </div>
       </section>
 
-      <!-- ==================== หน้า 7: ทะเบียนพนักงาน ==================== -->
+      <!-- ==================== หน้า 7: บุคลากร ==================== -->
       <section id="viewEmployees" class="hidden space-y-4">
         <form id="employeeForm" class="hr-only bg-white rounded-2xl shadow-sm p-4 space-y-4 border border-slate-200">
           <div class="flex items-center justify-between">
-            <h2 class="font-bold text-lg text-slate-900">เพิ่มทะเบียนประวัติพนักงานใหม่</h2>
+            <h2 class="font-bold text-lg text-slate-900">เพิ่มข้อมูลบุคลากรใหม่</h2>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -636,7 +643,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div>
               <label class="block text-xs font-semibold mb-1">ทีม / ฝ่าย *</label>
               <select id="empTeam" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
@@ -659,27 +666,15 @@
                 <option value="superadmin">Superadmin</option>
               </select>
             </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div>
               <label class="block text-xs font-semibold mb-1">สังกัดหลัก *</label>
               <select id="empBranch" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
             </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold mb-1">วันหยุดประจำสัปดาห์ *</label>
-              <select id="empWeeklyOff" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-                <option value="Sun">วันอาทิตย์ (Sun)</option>
-                <option value="Mon">วันจันทร์ (Mon)</option>
-                <option value="Tue">วันอังคาร (Tue)</option>
-                <option value="Wed">วันพุธ (Wed)</option>
-                <option value="Thu">วันพฤหัสบดี (Thu)</option>
-                <option value="Fri">วันศุกร์ (Fri)</option>
-                <option value="Sat">วันเสาร์ (Sat)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold mb-1">เวลาทำงานมาตรฐาน *</label>
+              <label class="block text-xs font-semibold mb-1">กะเวลาทำงานมาตรฐาน *</label>
               <select id="empShiftPreset" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
                 <option value="10:00-18:00">10:00 - 18:00 น.</option>
                 <option value="09:00-17:00">09:00 - 17:00 น.</option>
@@ -691,15 +686,31 @@
             </div>
           </div>
 
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800">วันหยุดประจำสัปดาห์ (ทำงาน 5 วัน / หยุด 2 วันต่อสัปดาห์) *</span>
+              <span id="addEmpOffCounter" class="text-xs font-bold text-orange-600">เลือกแล้ว: 1 / 2 วัน (ทำงาน 6 วัน)</span>
+            </div>
+            <div id="addEmpWeeklyOffGroup" class="flex flex-wrap gap-2 text-xs">
+              <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300 cursor-pointer"><input type="checkbox" value="Mon" onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk" /> จันทร์</label>
+              <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300 cursor-pointer"><input type="checkbox" value="Tue" onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk" /> อังคาร</label>
+              <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300 cursor-pointer"><input type="checkbox" value="Wed" onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk" /> พุธ</label>
+              <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300 cursor-pointer"><input type="checkbox" value="Thu" onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk" /> พฤหัสบดี</label>
+              <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300 cursor-pointer"><input type="checkbox" value="Fri" onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk" /> ศุกร์</label>
+              <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300 cursor-pointer"><input type="checkbox" value="Sat" onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk" /> เสาร์</label>
+              <label class="inline-flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-lg border border-slate-300 cursor-pointer"><input type="checkbox" value="Sun" checked onchange="enforceTwoOffDays('addEmpWeeklyOffGroup','addEmpOffCounter')" class="off-chk" /> อาทิตย์</label>
+            </div>
+          </div>
+
           <button type="submit" id="saveEmpBtn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow">
-            บันทึกประวัติพนักงาน
+            บันทึกข้อมูลบุคลากร
           </button>
           <p id="empStatusMsg" class="text-sm text-center font-medium"></p>
         </form>
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
           <div class="p-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200">
-            <h3 class="font-bold text-base text-slate-900">รายชื่อพนักงาน (<span id="empCount">0</span> คน)</h3>
+            <h3 class="font-bold text-base text-slate-900">รายชื่อบุคลากร (<span id="empCount">0</span> คน)</h3>
             <input type="text" id="searchEmpInput" oninput="renderEmployeeTable()" placeholder="ค้นหารหัส / ชื่อจริง / ชื่อเล่น..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-56" />
           </div>
           <div class="overflow-x-auto">
@@ -712,8 +723,8 @@
                   <th class="py-3 px-3">สังกัด</th>
                   <th class="py-3 px-3">กะเวลา</th>
                   <th class="py-3 px-3">สิทธิ์ H</th>
-                  <th class="py-3 px-3">หยุดประจำสัปดาห์</th>
-                  <th class="py-3 px-3">จัดการข้อมูล</th>
+                  <th class="py-3 px-3">วันหยุด (2 วัน/สัปดาห์)</th>
+                  <th class="py-3 px-3">จัดการ</th>
                 </tr>
               </thead>
               <tbody id="empTableBody" class="divide-y divide-slate-100"></tbody>
@@ -863,11 +874,11 @@
     </div>
   </div>
 
-  <!-- โมดอลตารางสรุปอย่างง่าย -->
+  <!-- โมดอลตารางสรุปวันหยุดและสิทธิ์ H13/H18 -->
   <div id="simpleSummaryModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-5xl w-full p-5 space-y-3 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-        <h3 class="font-bold text-base text-slate-900">ตารางสรุปวันหยุดประจำสัปดาห์ และวันใช้สิทธิ์ H13 / H18</h3>
+        <h3 class="font-bold text-base text-slate-900">ตารางสรุปวันหยุดประจำสัปดาห์ (ทำงาน 5 วัน / หยุด 2 วัน) และวันใช้สิทธิ์ H13 / H18</h3>
         <button type="button" onclick="toggleSimpleSummaryModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">ปิด ✕</button>
       </div>
       <div class="overflow-x-auto">
@@ -879,7 +890,7 @@
               <th class="py-2 px-3">ชื่อเล่น</th>
               <th class="py-2 px-3">สิทธิ์ H</th>
               <th class="py-2 px-3">สังกัด & กะเวลา</th>
-              <th class="py-2 px-3">หยุดประจำสัปดาห์</th>
+              <th class="py-2 px-3">วันหยุดประจำสัปดาห์</th>
               <th class="py-2 px-3">วันที่ใช้ H13 / H18</th>
             </tr>
           </thead>
@@ -935,11 +946,11 @@
     </div>
   </div>
 
-  <!-- โมดอลแก้ไขทะเบียนพนักงาน (HR / Superadmin) -->
+  <!-- โมดอลแก้ไขข้อมูลบุคลากร (HR / Superadmin) -->
   <div id="editEmpModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-xl border border-slate-200">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-slate-900">แก้ไขข้อมูลทะเบียนพนักงาน</h3>
+        <h3 class="font-bold text-base text-slate-900">แก้ไขข้อมูลบุคลากร</h3>
         <button type="button" onclick="closeEditEmpModal()" class="text-xs text-slate-400 font-bold">✕</button>
       </div>
       <form id="editEmployeeForm" class="space-y-3 text-xs">
@@ -969,34 +980,16 @@
             <input type="text" id="editEmpNickname" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-3 gap-3">
           <div>
             <label class="block font-semibold mb-1">สังกัดหลัก</label>
             <select id="editEmpBranch" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
           </div>
           <div>
-            <label class="block font-semibold mb-1">ตำแหน่งงาน</label>
-            <input type="text" id="editEmpPosition" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-          </div>
-        </div>
-        <div class="grid grid-cols-3 gap-3">
-          <div>
             <label class="block font-semibold mb-1">สิทธิ์วันหยุด H</label>
             <select id="editEmpTenure" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
               <option value="old_18">H18 (18 วัน/ปี)</option>
               <option value="new_13">H13 (13 วัน/ปี)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-semibold mb-1">วันหยุดประจำสัปดาห์</label>
-            <select id="editEmpWeeklyOff" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-              <option value="Sun">วันอาทิตย์ (Sun)</option>
-              <option value="Mon">วันจันทร์ (Mon)</option>
-              <option value="Tue">วันอังคาร (Tue)</option>
-              <option value="Wed">วันพุธ (Wed)</option>
-              <option value="Thu">วันพฤหัสบดี (Thu)</option>
-              <option value="Fri">วันศุกร์ (Fri)</option>
-              <option value="Sat">วันเสาร์ (Sat)</option>
             </select>
           </div>
           <div>
@@ -1007,6 +1000,23 @@
             </select>
           </div>
         </div>
+
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-800">วันหยุดประจำสัปดาห์ (ทำงาน 5 วัน / หยุด 2 วัน) *</span>
+            <span id="editEmpOffCounter" class="text-[11px] font-bold text-orange-600">เลือกแล้ว: 0 / 2 วัน</span>
+          </div>
+          <div id="editEmpWeeklyOffGroup" class="flex flex-wrap gap-2">
+            <label class="inline-flex items-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Mon" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> จันทร์</label>
+            <label class="inline-flex items-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Tue" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> อังคาร</label>
+            <label class="inline-flex items-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Wed" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> พุธ</label>
+            <label class="inline-flex items-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Thu" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> พฤหัสบดี</label>
+            <label class="inline-flex items-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Fri" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> ศุกร์</label>
+            <label class="inline-flex items-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Sat" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> เสาร์</label>
+            <label class="inline-flex items-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Sun" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> อาทิตย์</label>
+          </div>
+        </div>
+
         <div class="flex gap-2 pt-2">
           <button type="button" onclick="closeEditEmpModal()" class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold">ยกเลิก</button>
           <button type="submit" class="flex-1 py-2 rounded-xl bg-slate-900 text-white font-bold">บันทึกการแก้ไข</button>
@@ -1041,7 +1051,7 @@
   <div id="deleteEmpModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl border border-slate-200">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-slate-900">จัดการ / ลบข้อมูลพนักงาน</h3>
+        <h3 class="font-bold text-base text-slate-900">จัดการ / ลบข้อมูลบุคลากร</h3>
         <button type="button" onclick="closeDeleteEmpModal()" class="text-xs text-slate-400 font-bold">✕</button>
       </div>
       <div id="deleteEmpTargetInfo" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1"></div>
@@ -1051,7 +1061,7 @@
           <div class="text-[11px] text-amber-800">ซ่อนชื่อออกจากตารางทำงาน แต่เก็บประวัติเดิมไว้ตรวจสอบได้</div>
         </button>
         <button type="button" onclick="executeHardDeleteEmployee()" class="w-full text-left p-3 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100">
-          <div class="font-bold text-xs text-rose-900">2. ลบข้อมูลพนักงานถาวร</div>
+          <div class="font-bold text-xs text-rose-900">2. ลบข้อมูลบุคลากรถาวร</div>
           <div class="text-[11px] text-rose-800">ลบรายชื่อและประวัติที่เกี่ยวข้องออกจากฐานข้อมูลถาวร</div>
         </button>
       </div>
@@ -1087,10 +1097,32 @@
     let scheduleOffset = 0;
     let activeDossierTab = "overview";
 
-    const DAY_CODE_TH = { Sun: "อาทิตย์", Mon: "จันทร์", Tue: "อังคาร", Wed: "พุธ", Thu: "พฤหัสบดี", Fri: "ศุกร์", Sat: "เสาร์" };
+    const DAY_CODE_TH = { Mon: "จันทร์", Tue: "อังคาร", Wed: "พุธ", Thu: "พฤหัสบดี", Fri: "ศุกร์", Sat: "เสาร์", Sun: "อาทิตย์" };
     const DAY_SHORT_TH = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
     const MONTHS_TH = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
     const JS_DAY_TO_CODE = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    function enforceTwoOffDays(containerId, counterId) {
+      const box = document.getElementById(containerId);
+      const checks = Array.from(box.querySelectorAll(".off-chk"));
+      const checked = checks.filter((c) => c.checked);
+      if (checked.length > 2) {
+        checked[checked.length - 1].checked = false;
+      }
+      const finalChecked = checks.filter((c) => c.checked);
+      document.getElementById(counterId).textContent = `เลือกแล้ว: ${finalChecked.length} / 2 วัน (ทำงาน ${7 - finalChecked.length} วัน)`;
+    }
+
+    function getSelectedOffDays(containerId) {
+      return Array.from(document.getElementById(containerId).querySelectorAll(".off-chk:checked")).map((c) => c.value);
+    }
+
+    function setCheckboxOffDays(containerId, counterId, dayList) {
+      const set = new Set(dayList && dayList.length ? dayList : ["Sun"]);
+      const box = document.getElementById(containerId);
+      box.querySelectorAll(".off-chk").forEach((c) => { c.checked = set.has(c.value); });
+      enforceTwoOffDays(containerId, counterId);
+    }
 
     function renderAvatarCircle(emp, sizeClass = "w-9 h-9", textClass = "text-xs") {
       const initials = (emp.nickname || emp.full_name || "HB").slice(0, 2);
@@ -1294,7 +1326,7 @@
       await loadSchedulePeriodData();
     }
 
-    // ==================== 1. ตารางการทำงานใหญ่ ====================
+    // ==================== 1. ตารางงาน ====================
     function setScheduleHorizon(horizon) {
       scheduleHorizon = horizon;
       scheduleOffset = 0;
@@ -1383,7 +1415,7 @@
 
       document.getElementById("visualScheduleHead").innerHTML = `
         <th class="py-3 px-4 text-left font-bold min-w-[260px] sticky left-0 bg-white z-20 border-r border-slate-200">รายชื่อ</th>
-        <th class="py-3 px-2 text-center font-bold w-14 border-r border-slate-200 text-[11px] text-slate-400">วันทำงาน</th>
+        <th class="py-3 px-2 text-center font-bold w-16 border-r border-slate-200 text-[11px] text-slate-400">วันทำงาน</th>
         ${daysArr.map((d) => {
           const isToday = d.iso === todayIso;
           return `<th class="py-2 px-1 text-center ${minColWidth} border-r border-slate-200 ${isToday ? "border-b-4 border-b-orange-500 bg-orange-50/40" : ""}">
@@ -1399,7 +1431,8 @@
         const br = branchesData.find((b) => b.id === emp.current_branch_id);
         const defaultMeta = getShortLocationMeta(br ? br.branch_code : "");
         const isH18 = emp.tenure_tier === "old_18";
-        const offSet = new Set(emp.weekly_off_days || ["Sun"]);
+        const offList = emp.weekly_off_days && emp.weekly_off_days.length ? emp.weekly_off_days : ["Sun"];
+        const offSet = new Set(offList);
         const shiftShort = `${(emp.shift_start || "10:00").slice(0,5)}-${(emp.shift_end || "18:00").slice(0,5)}`;
         let workingDayCount = 0;
 
@@ -1448,11 +1481,14 @@
           </td>`;
         }).join("");
 
-        const offDaysTh = (emp.weekly_off_days || ["Sun"]).map((d) => DAY_CODE_TH[d] || d).join(", ");
+        const offDaysTh = offList.map((d) => DAY_CODE_TH[d] || d).join(", ");
         const empHLeaves = schedLeavesData.filter((l) => l.employee_id === emp.id && l.leave_type === "h_day");
         const hDatesText = empHLeaves.length
           ? empHLeaves.map((l) => `<span class="inline-block px-2 py-0.5 rounded ${isH18 ? "bg-orange-500" : "bg-cyan-600"} text-white font-bold mr-1">${isH18 ? "H18" : "H13"}: ${l.start_date.slice(8)}-${l.end_date.slice(8)}</span>`).join("")
           : `<span class="text-slate-400">ยังไม่ระบุวัน H</span>`;
+
+        const stdWorkDays = Math.max(1, 7 - offList.length);
+        const countDisplay = scheduleHorizon === "week" ? `${stdWorkDays}/7` : `${workingDayCount}/${daysArr.length}`;
 
         simpleRows.push(`<tr>
           <td class="py-2 px-3 font-bold">${emp.emp_code}</td>
@@ -1460,7 +1496,7 @@
           <td class="py-2 px-3 font-bold text-slate-700">${emp.nickname || "-"}</td>
           <td class="py-2 px-3"><span class="px-2 py-0.5 rounded ${isH18 ? "bg-orange-500" : "bg-cyan-600"} text-white font-bold">${isH18 ? "H18" : "H13"}</span></td>
           <td class="py-2 px-3"><span class="px-2 py-0.5 rounded ${defaultMeta.pillCls}">${defaultMeta.label}</span> · ${shiftShort} น.</td>
-          <td class="py-2 px-3 font-semibold text-slate-700">ทุกวัน${offDaysTh}</td>
+          <td class="py-2 px-3 font-semibold text-slate-700">วัน${offDaysTh}</td>
           <td class="py-2 px-3">${hDatesText}</td>
         </tr>`);
 
@@ -1474,7 +1510,7 @@
               </div>
             </div>
           </td>
-          <td class="py-2 px-2 text-center font-bold text-xs text-slate-600 border-r border-slate-200">${workingDayCount}/${daysArr.length}</td>
+          <td class="py-2 px-2 text-center font-bold text-xs text-slate-600 border-r border-slate-200">${countDisplay}</td>
           ${cellsHtml}
         </tr>`;
       }).join("");
@@ -1510,7 +1546,7 @@
       await loadSchedulePeriodData();
     }
 
-    // ==================== 2. แฟ้มประวัติ & แก้ไขข้อมูลส่วนตัวตนเอง & รูปโปรไฟล์ ====================
+    // ==================== 2. ประวัติพนักงาน ====================
     function openSelfEditProfileModal() {
       if (!currentUserEmp) return;
       const selectedId = document.getElementById("profileViewerSelect").value || currentUserEmp.id;
@@ -1530,9 +1566,7 @@
       document.getElementById("selfEditProfileModal").classList.remove("hidden");
     }
 
-    function closeSelfEditProfileModal() {
-      document.getElementById("selfEditProfileModal").classList.add("hidden");
-    }
+    function closeSelfEditProfileModal() { document.getElementById("selfEditProfileModal").classList.add("hidden"); }
 
     document.getElementById("selfEditProfileForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1552,10 +1586,7 @@
       const { error } = await sb.from("employees").update(updates).eq("id", targetId);
       btn.disabled = false;
 
-      if (error) {
-        alert("บันทึกข้อมูลส่วนตัวไม่สำเร็จ: " + error.message);
-        return;
-      }
+      if (error) { alert("บันทึกข้อมูลส่วนตัวไม่สำเร็จ: " + error.message); return; }
 
       const empObj = employeesData.find((x) => x.id === targetId);
       if (empObj) Object.assign(empObj, updates);
@@ -1591,21 +1622,13 @@
       const filePath = `emp_${targetId}_${Date.now()}.${ext}`;
 
       const { error: upErr } = await sb.storage.from(AVATAR_BUCKET).upload(filePath, file, { upsert: true, contentType: file.type || "image/jpeg" });
-      if (upErr) {
-        statusEl.textContent = "อัปโหลดไม่สำเร็จ: " + upErr.message;
-        event.target.value = "";
-        return;
-      }
+      if (upErr) { statusEl.textContent = "อัปโหลดไม่สำเร็จ: " + upErr.message; event.target.value = ""; return; }
 
       const { data: pubData } = sb.storage.from(AVATAR_BUCKET).getPublicUrl(filePath);
       const publicUrl = pubData?.publicUrl;
 
       const { error: dbErr } = await sb.from("employees").update({ avatar_url: publicUrl }).eq("id", targetId);
-      if (dbErr) {
-        statusEl.textContent = "บันทึกลิงก์รูปไม่สำเร็จ: " + dbErr.message;
-        event.target.value = "";
-        return;
-      }
+      if (dbErr) { statusEl.textContent = "บันทึกลิงก์รูปไม่สำเร็จ: " + dbErr.message; event.target.value = ""; return; }
 
       statusEl.textContent = "อัปโหลดรูปโปรไฟล์เรียบร้อยแล้ว!";
       event.target.value = "";
@@ -1620,12 +1643,15 @@
     }
 
     async function loadDossierData() {
-      const [{ data: careers }, { data: kpis }] = await Promise.all([
+      const yr = new Date().getFullYear();
+      const [{ data: careers }, { data: kpis }, { data: leaves }] = await Promise.all([
         sb.from("employee_career_records").select("*").order("effective_date", { ascending: false }),
-        sb.from("monthly_kpi_scores").select("*").order("month_key", { ascending: false })
+        sb.from("monthly_kpi_scores").select("*").order("month_key", { ascending: false }),
+        sb.from("leave_requests").select("*").neq("status", "rejected").gte("start_date", `${yr}-01-01`).lte("end_date", `${yr}-12-31`).order("start_date", { ascending: false })
       ]);
       careerRecordsCache = careers || [];
       kpiRecordsCache = kpis || [];
+      schedLeavesData = leaves || [];
       renderEmployeeDossier();
     }
 
@@ -1653,7 +1679,9 @@
       const br = branchesData.find((b) => b.id === emp.current_branch_id);
       const shortMeta = getShortLocationMeta(br ? br.branch_code : "");
       const isH18 = emp.tenure_tier === "old_18";
-      const offDays = (emp.weekly_off_days || ["Sun"]).map((d) => DAY_CODE_TH[d] || d).join(", ");
+      const offList = emp.weekly_off_days && emp.weekly_off_days.length ? emp.weekly_off_days : ["Sun"];
+      const offDays = offList.map((d) => DAY_CODE_TH[d] || d).join(", ");
+      const workDaysPerWeek = Math.max(1, 7 - offList.length);
 
       const avatarImg = document.getElementById("dossierAvatarImg");
       const avatarInit = document.getElementById("dossierAvatarInitials");
@@ -1677,8 +1705,8 @@
 
       document.getElementById("dossierAboutGrid").innerHTML = `
         <div class="space-y-1.5">
-          <div class="text-slate-500">ประเภทการจ้าง: <b class="text-slate-900">${emp.employment_type === "part_time" ? "พาร์ทไทม์" : "บรรจุ - ประจำ"}</b></div>
-          <div class="text-slate-500">วันหยุดประจำสัปดาห์: <b class="text-slate-900">ทุกวัน${offDays}</b></div>
+          <div class="text-slate-500">รูปแบบวันทำงาน/หยุด: <b class="text-slate-900">ทำงาน ${workDaysPerWeek} วัน / หยุด ${offList.length} วันต่อสัปดาห์</b></div>
+          <div class="text-slate-500">วันหยุดประจำสัปดาห์: <b class="text-slate-900">วัน${offDays}</b></div>
           <div class="text-slate-500">เบอร์โทรศัพท์: <b class="text-slate-900">${emp.phone || "-"}</b></div>
         </div>
         <div class="space-y-1.5">
@@ -1687,11 +1715,44 @@
           <div class="text-slate-500">อีเมล: <b class="text-slate-900">${emp.email || "-"}</b></div>
         </div>
         <div class="space-y-1.5">
-          <div class="text-slate-500">สิทธิ์วันหยุดประจำปี: <span class="px-2 py-0.5 rounded ${isH18 ? "bg-orange-500" : "bg-cyan-600"} text-white font-bold">${isH18 ? "H18" : "H13"}</span></div>
-          <div class="text-slate-500">บทบาทระบบ: <b class="text-slate-900 uppercase">${emp.role}</b></div>
+          <div class="text-slate-500">สิทธิ์วันหยุดประจำปี: <span class="px-2 py-0.5 rounded ${isH18 ? "bg-orange-500" : "bg-cyan-600"} text-white font-bold">${isH18 ? "H18 (18 วัน)" : "H13 (13 วัน)"}</span></div>
+          <div class="text-slate-500">ประเภทการจ้าง: <b class="text-slate-900">${emp.employment_type === "part_time" ? "พาร์ทไทม์" : "พนักงานประจำ"}</b></div>
           <div class="text-slate-500">LINE / ฉุกเฉิน: <b class="text-slate-900">${emp.emergency_contact || "-"}</b></div>
         </div>
       `;
+
+      const empLeaves = schedLeavesData.filter((l) => l.employee_id === emp.id);
+      const hQuota = isH18 ? 18 : 13;
+      const hUsed = empLeaves.filter((l) => l.leave_type === "h_day").reduce((s, l) => s + Number(l.total_days || 0), 0);
+      const otherUsed = empLeaves.filter((l) => l.leave_type !== "h_day").reduce((s, l) => s + Number(l.total_days || 0), 0);
+
+      document.getElementById("dossierLeaveEntitlementSummary").innerHTML = `
+        <div class="p-3 rounded-xl bg-white border border-slate-200">
+          <div class="text-slate-400 text-[11px]">วันหยุดประจำสัปดาห์ที่กำหนด</div>
+          <div class="font-bold text-slate-900 mt-0.5">วัน${offDays}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-white border border-slate-200">
+          <div class="text-slate-400 text-[11px]">สิทธิ์วันหยุด ${isH18 ? "H18" : "H13"} ทั้งปี</div>
+          <div class="font-bold text-slate-900 mt-0.5">${hQuota} วัน / ปี</div>
+        </div>
+        <div class="p-3 rounded-xl bg-white border border-slate-200">
+          <div class="text-slate-400 text-[11px]">ใช้สิทธิ์ ${isH18 ? "H18" : "H13"} ไปแล้ว</div>
+          <div class="font-bold text-orange-600 mt-0.5">${hUsed} วัน (คงเหลือ ${Math.max(0, hQuota - hUsed)} วัน)</div>
+        </div>
+        <div class="p-3 rounded-xl bg-white border border-slate-200">
+          <div class="text-slate-400 text-[11px]">วันลาอื่นๆ ที่บันทึกไว้</div>
+          <div class="font-bold text-sky-700 mt-0.5">${otherUsed} วัน</div>
+        </div>
+      `;
+
+      document.getElementById("dossierScheduledHolidaysList").innerHTML = empLeaves.length
+        ? `<div class="font-semibold text-slate-800 mb-1">รายการวันที่กำหนด / ใช้วันหยุดและวันลา:</div>` +
+          empLeaves.map((l) => {
+            const tag = l.leave_type === "h_day" ? (isH18 ? "H18" : "H13") : l.leave_type;
+            const st = l.status === "approved" ? "อนุมัติแล้ว" : "รออนุมัติ";
+            return `<span class="inline-block px-2.5 py-1 rounded-lg bg-white border border-slate-200 mr-1.5 mb-1"><b>${tag}</b>: ${l.start_date} ถึง ${l.end_date} (${l.total_days} วัน · ${st})</span>`;
+          }).join("")
+        : `<div class="text-slate-400">ยังไม่มีรายการกำหนดใช้วันหยุด H หรือวันลาเพิ่มเติมในปีนี้ (หยุดตามวันประจำสัปดาห์: วัน${offDays})</div>`;
 
       const empRecords = careerRecordsCache.filter((r) => r.employee_id === emp.id);
       const empKpis = kpiRecordsCache.filter((k) => k.employee_id === emp.id);
@@ -1729,7 +1790,7 @@
                   </div>
                   <span class="text-xs font-semibold text-slate-400">วันที่บันทึก: ${r.effective_date}</span>
                 </div>
-                <p class="text-xs text-slate-600 whitespace-pre-line">${r.details}</p>
+                <p class="text-xs text-slate-600 whitespace-pre-line leading-relaxed">${r.details}</p>
                 ${r.file_url ? `<button type="button" onclick="openEvidenceFile('${r.file_url}')" class="inline-flex items-center gap-1 text-xs text-orange-600 hover:underline font-bold pt-1">📎 เปิดดูไฟล์เอกสารแนบ</button>` : ""}
               </div>`;
             }).join("")}
@@ -1768,7 +1829,7 @@
       await loadDossierData();
     });
 
-    // ==================== 3. DASHBOARD ====================
+    // ==================== 3. ภาพรวมวันนี้ ====================
     async function loadDashboardData() {
       const todayIso = toBangkokDateStr(new Date());
       const dayCode = JS_DAY_TO_CODE[new Date(todayIso + "T00:00:00").getDay()];
@@ -1833,7 +1894,7 @@
       document.getElementById("dashEmpStatusBody").innerHTML = rowsHtml;
     }
 
-    // ==================== 4. ทะเบียนพนักงาน ====================
+    // ==================== 4. บุคลากร ====================
     function openEditEmpModal(empId) {
       if (!isHrOrExec()) return;
       const emp = employeesData.find((x) => x.id === empId);
@@ -1844,11 +1905,10 @@
       document.getElementById("editEmpFullName").value = emp.full_name;
       document.getElementById("editEmpNickname").value = emp.nickname || "";
       if (emp.current_branch_id) document.getElementById("editEmpBranch").value = emp.current_branch_id;
-      document.getElementById("editEmpPosition").value = emp.position_title || "";
       document.getElementById("editEmpTenure").value = emp.tenure_tier || "new_13";
-      document.getElementById("editEmpWeeklyOff").value = (emp.weekly_off_days && emp.weekly_off_days[0]) || "Sun";
       const curShift = `${(emp.shift_start || "10:00").slice(0,5)}-${(emp.shift_end || "18:00").slice(0,5)}`;
       document.getElementById("editEmpShift").value = curShift === "09:00-17:00" ? "09:00-17:00" : "10:00-18:00";
+      setCheckboxOffDays("editEmpWeeklyOffGroup", "editEmpOffCounter", emp.weekly_off_days || ["Sun"]);
       document.getElementById("editEmpModal").classList.remove("hidden");
     }
     function closeEditEmpModal() { editingEmpId = null; document.getElementById("editEmpModal").classList.add("hidden"); }
@@ -1857,15 +1917,16 @@
       e.preventDefault();
       if (!editingEmpId || !isHrOrExec()) return;
       const [sStart, sEnd] = document.getElementById("editEmpShift").value.split("-");
+      const offDays = getSelectedOffDays("editEmpWeeklyOffGroup");
+
       const { error } = await sb.from("employees").update({
         emp_code: document.getElementById("editEmpCode").value.trim().toUpperCase(),
         role: document.getElementById("editEmpRole").value,
         full_name: document.getElementById("editEmpFullName").value.trim(),
         nickname: document.getElementById("editEmpNickname").value.trim(),
         current_branch_id: document.getElementById("editEmpBranch").value,
-        position_title: document.getElementById("editEmpPosition").value.trim() || null,
         tenure_tier: document.getElementById("editEmpTenure").value,
-        weekly_off_days: [document.getElementById("editEmpWeeklyOff").value],
+        weekly_off_days: offDays.length ? offDays : ["Sun"],
         shift_start: sStart + ":00", shift_end: sEnd + ":00"
       }).eq("id", editingEmpId);
       if (error) { alert("บันทึกการแก้ไขไม่สำเร็จ: " + error.message); return; }
@@ -1880,20 +1941,23 @@
       const empCodeVal = document.getElementById("empCode").value.trim().toUpperCase();
       const customPw = document.getElementById("empPasswordCode").value.trim();
       const [sStart, sEnd] = document.getElementById("empShiftPreset").value.split("-");
+      const offDays = getSelectedOffDays("addEmpWeeklyOffGroup");
 
       const { error } = await sb.from("employees").insert({
         emp_code: empCodeVal, password_code: customPw || empCodeVal, must_change_password: !customPw,
         employment_type: document.getElementById("empType").value, tenure_tier: document.getElementById("empTenure").value,
         full_name: document.getElementById("empFullName").value.trim(), nickname: document.getElementById("empNickname").value.trim(),
         team_type: document.getElementById("empTeam").value, role: document.getElementById("empRole").value,
-        current_branch_id: document.getElementById("empBranch").value, weekly_off_days: [document.getElementById("empWeeklyOff").value],
+        current_branch_id: document.getElementById("empBranch").value,
+        weekly_off_days: offDays.length ? offDays : ["Sun"],
         shift_start: sStart + ":00", shift_end: sEnd + ":00", join_date: document.getElementById("empJoinDate").value,
         position_title: document.getElementById("empPosition").value.trim() || null
       });
       if (error) { msg.textContent = "บันทึกไม่สำเร็จ: " + error.message; msg.className = "text-sm text-center font-semibold text-rose-600"; return; }
-      msg.textContent = `บันทึกพนักงานรหัส ${empCodeVal} เรียบร้อยแล้ว`;
+      msg.textContent = `บันทึกบุคลากรรหัส ${empCodeVal} เรียบร้อยแล้ว`;
       msg.className = "text-sm text-center font-bold text-emerald-700";
       document.getElementById("employeeForm").reset();
+      setCheckboxOffDays("addEmpWeeklyOffGroup", "addEmpOffCounter", ["Sun"]);
       await loadMasterData();
     });
 
@@ -1905,7 +1969,8 @@
         const isH18 = e.tenure_tier === "old_18";
         const br = branchesData.find((b) => b.id === e.current_branch_id);
         const brMeta = getShortLocationMeta(br ? br.branch_code : "");
-        const offText = (e.weekly_off_days || ["Sun"]).map((d) => DAY_CODE_TH[d] || d).join(", ");
+        const offList = e.weekly_off_days && e.weekly_off_days.length ? e.weekly_off_days : ["Sun"];
+        const offText = offList.map((d) => DAY_CODE_TH[d] || d).join(", ");
         const isSelf = currentUserEmp && e.id === currentUserEmp.id;
         const editBtn = isHrOrExec() ? `<button type="button" onclick="openEditEmpModal('${e.id}')" class="px-2 py-1 rounded bg-slate-800 text-white font-semibold">แก้ไข</button>` : "";
         const resetBtn = isSuperadmin() ? `<button type="button" onclick="superadminResetPassword('${e.id}', '${e.emp_code}')" class="px-2 py-1 rounded bg-indigo-600 text-white font-semibold">รีเซ็ตรหัส</button>` : "";
@@ -1926,7 +1991,7 @@
           <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded ${brMeta.pillCls}">${brMeta.label}</span></td>
           <td class="py-2.5 px-3">${(e.shift_start || "10:00").slice(0,5)}-${(e.shift_end || "18:00").slice(0,5)}</td>
           <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded ${isH18 ? "bg-orange-500" : "bg-cyan-600"} text-white font-bold">${isH18 ? "H18" : "H13"}</span></td>
-          <td class="py-2.5 px-3">ทุกวัน${offText}</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-700">วัน${offText}</td>
           <td class="py-2.5 px-3"><div class="flex flex-wrap gap-1">${editBtn}${resetBtn}${deleteBtn}</div></td>
         </tr>`;
       }).join("");
@@ -1959,7 +2024,7 @@
       closeDeleteEmpModal(); await loadMasterData();
     }
 
-    // ==================== 5. เปลี่ยนรหัสผ่าน & กระดิ่ง ====================
+    // ==================== 5. รหัสผ่าน & กระดิ่ง ====================
     function openChangePasswordModal() { document.getElementById("passwordModal").classList.remove("hidden"); }
     function closeChangePasswordModal() { document.getElementById("passwordModal").classList.add("hidden"); }
     document.getElementById("changePasswordForm").addEventListener("submit", async (e) => {
@@ -1991,7 +2056,7 @@
         : `<div class="text-slate-400 text-center py-3">ยังไม่มีแจ้งเตือน</div>`;
     }
 
-    // ==================== 6. ขอเปลี่ยนเวลาทำงาน / สาขา (>= 3 ชม.) ====================
+    // ==================== 6. เปลี่ยนกะ/สาขา (>= 3 ชม.) ====================
     document.getElementById("shiftChangeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUserEmp) return;
@@ -2021,7 +2086,7 @@
       }).join("");
     }
 
-    // ==================== 7. ขอลา / H13-H18 / MEMO ====================
+    // ==================== 7. การลา & สิทธิ์ H ====================
     function calculateLeaveDays() {
       const s = document.getElementById("leaveStartDate").value, e = document.getElementById("leaveEndDate").value;
       if (!s || !e) return;
@@ -2038,6 +2103,9 @@
     async function updateLeaveQuotaPreview() {
       if (!currentUserEmp) return;
       const isH18 = currentUserEmp.tenure_tier === "old_18", annualQuota = isH18 ? 18 : 13, yr = new Date().getFullYear();
+      const offList = currentUserEmp.weekly_off_days && currentUserEmp.weekly_off_days.length ? currentUserEmp.weekly_off_days : ["Sun"];
+      document.getElementById("leaveWeeklyOffSummary").textContent = `หยุดวัน${offList.map((d) => DAY_CODE_TH[d] || d).join(", ")} (ทำงาน ${7 - offList.length} วัน/สัปดาห์)`;
+
       const { data: hRows } = await sb.from("leave_requests").select("total_days").eq("employee_id", currentUserEmp.id).eq("leave_type", "h_day").neq("status", "rejected").gte("start_date", `${yr}-01-01`).lte("start_date", `${yr}-12-31`);
       const usedTotal = (hRows || []).reduce((sum, r) => sum + Number(r.total_days || 0), 0);
       document.getElementById("hQuotaSummary").textContent = `${isH18 ? "H18" : "H13"} : ${annualQuota} วัน/ปี (เหลือ ${Math.max(0, annualQuota - usedTotal)} วัน)`;
