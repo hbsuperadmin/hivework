@@ -268,28 +268,36 @@
             <button type="button" onclick="loadDashboardData()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">รีเฟรชข้อมูล</button>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-6 gap-3 text-center">
-            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 text-center">
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
               <div id="dashTotalEmp" class="text-xl font-extrabold text-slate-900">0</div>
               <div class="text-[11px] text-slate-600 font-medium mt-0.5">บุคลากรทั้งหมด</div>
             </div>
-            <div class="rounded-xl border border-purple-200 bg-purple-50/50 p-3.5">
+            <div class="rounded-xl border border-purple-200 bg-purple-50/50 p-3">
               <div id="dashBranchCount" class="text-xl font-extrabold text-purple-700">0</div>
               <div class="text-[11px] text-purple-800 font-medium mt-0.5">เข้าสาขา / สำนักงาน</div>
             </div>
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5">
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3">
               <div id="dashWfhCount" class="text-xl font-extrabold text-emerald-700">0</div>
               <div class="text-[11px] text-emerald-800 font-medium mt-0.5">WFH</div>
             </div>
-            <div class="rounded-xl border border-sky-200 bg-sky-50/50 p-3.5">
+            <div class="rounded-xl border border-sky-200 bg-sky-50/50 p-3">
               <div id="dashFieldCount" class="text-xl font-extrabold text-sky-700">0</div>
               <div class="text-[11px] text-sky-800 font-medium mt-0.5">นอกสถานที่</div>
             </div>
-            <div class="rounded-xl border border-orange-200 bg-orange-50/50 p-3.5">
+            <div class="rounded-xl border border-orange-300 bg-orange-500 text-white p-3">
+              <div id="dashLate1001Count" class="text-xl font-extrabold text-white">0</div>
+              <div class="text-[11px] text-white/95 font-bold mt-0.5">สาย +1 นาที (ตามกะ)</div>
+            </div>
+            <div class="rounded-xl border border-rose-300 bg-rose-600 text-white p-3">
+              <div id="dashLate1016Count" class="text-xl font-extrabold text-white">0</div>
+              <div class="text-[11px] text-white/95 font-bold mt-0.5">สาย +16 นาที (ตามกะ)</div>
+            </div>
+            <div class="rounded-xl border border-orange-200 bg-orange-50/50 p-3">
               <div id="dashLeaveCount" class="text-xl font-extrabold text-orange-700">0</div>
               <div class="text-[11px] text-orange-800 font-medium mt-0.5">ลากิจ / ลาป่วย / พักร้อน / H</div>
             </div>
-            <div class="rounded-xl border border-slate-200 bg-slate-100/70 p-3.5">
+            <div class="rounded-xl border border-slate-200 bg-slate-100/70 p-3">
               <div id="dashOffCount" class="text-xl font-extrabold text-slate-700">0</div>
               <div class="text-[11px] text-slate-700 font-medium mt-0.5">วันหยุดประจำสัปดาห์</div>
             </div>
@@ -2824,7 +2832,7 @@
         sb.from("leave_requests").select("*").eq("status", "approved").lte("start_date", todayIso).gte("end_date", todayIso)
       ]);
       const atts = todayAtts || [], leaves = todayLeaves || [];
-      let branchCnt = 0, wfhCnt = 0, fieldCnt = 0, leaveCnt = 0, offCnt = 0;
+      let branchCnt = 0, wfhCnt = 0, fieldCnt = 0, leaveCnt = 0, offCnt = 0, late1001Cnt = 0, late1016Cnt = 0;
       const locCounts = { RP: 0, L36: 0, S91: 0, RB: 0, RV: 0, HO: 0, WFH: 0 };
 
       const workingItems = [];
@@ -2841,10 +2849,34 @@
         if (isOffToday) { offCnt++; return; }
 
         let statusBadge = "";
-        const shiftText = `${(emp.shift_start || "10:00").slice(0,5)} - ${(emp.shift_end || "18:00").slice(0,5)} น.`;
-        const checkinTimeText = att && att.check_in_at
-          ? new Date(att.check_in_at).toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" }) + " น."
-          : `<span class="text-slate-400">ยังไม่เช็กอิน</span>`;
+        const shiftStartStr = (emp.shift_start || "10:00").slice(0,5);
+        const shiftEndStr = (emp.shift_end || "18:00").slice(0,5);
+        const [shiftH, shiftM] = shiftStartStr.split(":").map((n) => parseInt(n || "0", 10));
+        const shiftStartMins = (isNaN(shiftH) ? 10 : shiftH) * 60 + (isNaN(shiftM) ? 0 : shiftM);
+        const shiftText = `${shiftStartStr} - ${shiftEndStr} น.`;
+        let checkinTimeText = `<span class="text-slate-400">ยังไม่เช็กอิน</span>`;
+        if (att && att.check_in_at) {
+          const bkkParts = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Bangkok",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false
+          }).formatToParts(new Date(att.check_in_at));
+          const hh = parseInt(bkkParts.find((p) => p.type === "hour")?.value || "0", 10);
+          const mm = parseInt(bkkParts.find((p) => p.type === "minute")?.value || "0", 10);
+          const minsFromMidnight = hh * 60 + mm;
+          const timeLabel = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")} น.`;
+
+          if (minsFromMidnight > shiftStartMins + 16) {
+            late1016Cnt++;
+            checkinTimeText = `<span class="inline-block px-2 py-0.5 rounded bg-rose-600 text-white font-bold">${timeLabel}</span>`;
+          } else if (minsFromMidnight > shiftStartMins + 1) {
+            late1001Cnt++;
+            checkinTimeText = `<span class="inline-block px-2 py-0.5 rounded bg-orange-500 text-white font-bold">${timeLabel}</span>`;
+          } else {
+            checkinTimeText = `<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">${timeLabel}</span>`;
+          }
+        }
         const checkoutTimeText = att && att.check_out_at
           ? new Date(att.check_out_at).toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" }) + " น."
           : `<span class="text-slate-400">-</span>`;
@@ -2871,7 +2903,7 @@
           <td class="py-2 px-2.5 font-semibold text-slate-700">${emp.nickname || "-"}</td>
           <td class="py-2 px-2.5">${statusBadge}</td>
           <td class="py-2 px-2.5 text-slate-600">${shiftText}</td>
-          <td class="py-2 px-2.5 font-semibold text-emerald-700">${checkinTimeText}</td>
+          <td class="py-2 px-2.5">${checkinTimeText}</td>
           <td class="py-2 px-2.5 font-semibold text-rose-700">${checkoutTimeText}</td>
         </tr>` });
       });
@@ -2880,6 +2912,8 @@
       document.getElementById("dashBranchCount").textContent = branchCnt;
       document.getElementById("dashWfhCount").textContent = wfhCnt;
       document.getElementById("dashFieldCount").textContent = fieldCnt;
+      if (document.getElementById("dashLate1001Count")) document.getElementById("dashLate1001Count").textContent = late1001Cnt;
+      if (document.getElementById("dashLate1016Count")) document.getElementById("dashLate1016Count").textContent = late1016Cnt;
       document.getElementById("dashLeaveCount").textContent = leaveCnt;
       document.getElementById("dashOffCount").textContent = offCnt;
 
