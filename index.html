@@ -80,16 +80,16 @@
             </div>
           </div>
 
-          <button onclick="switchTab('dashboard')" id="tabDashboard" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ภาพรวมวันนี้</button>
-          <button onclick="switchTab('schedule')" id="tabSchedule" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-orange-500 text-white font-semibold">ตารางงาน</button>
-          <button onclick="switchTab('career')" id="tabCareer" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ประวัติส่วนตัว</button>
-          <button onclick="switchTab('shiftchange')" id="tabShiftchange" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">เปลี่ยนกะ/สาขา & สลับวันหยุด</button>
-          <button onclick="switchTab('leave')" id="tabLeave" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ยื่นใบลา</button>
-          <button onclick="switchTab('kpi')" id="tabKpi" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ประเมิน KPI</button>
-          <button onclick="switchTab('employees')" id="tabEmployees" style="display:none" class="hr-only hidden shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">แฟ้มประวัติพนักงาน</button>
-          <button onclick="switchTab('checkin')" id="tabCheckin" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">เช็กอิน–เอาต์</button>
-          <button type="button" onclick="openChangePasswordModal()" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold">เปลี่ยนรหัสผ่าน</button>
-          <button type="button" onclick="logoutUser()" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">ออกจากระบบ</button>
+          <button onclick="switchTab('dashboard')" id="tabDashboard" title="ภาพรวมวันนี้" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-sm leading-none">📊</span><span class="hidden sm:inline">ภาพรวมวันนี้</span></button>
+          <button onclick="switchTab('schedule')" id="tabSchedule" title="ตารางงาน" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-orange-500 text-white font-semibold"><span class="sm:hidden text-sm leading-none">📅</span><span class="hidden sm:inline">ตารางงาน</span></button>
+          <button onclick="switchTab('career')" id="tabCareer" title="ประวัติส่วนตัว" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-sm leading-none">🪪</span><span class="hidden sm:inline">ประวัติส่วนตัว</span></button>
+          <button onclick="switchTab('shiftchange')" id="tabShiftchange" title="เปลี่ยนกะ/สาขา & สลับวันหยุด" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-sm leading-none">🔄</span><span class="hidden sm:inline">เปลี่ยนกะ/สาขา & สลับวันหยุด</span></button>
+          <button onclick="switchTab('leave')" id="tabLeave" title="ยื่นใบลา" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-sm leading-none">📝</span><span class="hidden sm:inline">ยื่นใบลา</span></button>
+          <button onclick="switchTab('kpi')" id="tabKpi" title="ประเมิน KPI" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-sm leading-none">🎯</span><span class="hidden sm:inline">ประเมิน KPI</span></button>
+          <button onclick="switchTab('employees')" id="tabEmployees" title="แฟ้มประวัติพนักงาน" style="display:none" class="hr-only hidden shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-sm leading-none">👥</span><span class="hidden sm:inline">แฟ้มประวัติพนักงาน</span></button>
+          <button onclick="switchTab('checkin')" id="tabCheckin" title="เช็กอิน–เอาต์" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-sm leading-none">📸</span><span class="hidden sm:inline">เช็กอิน–เอาต์</span></button>
+          <button type="button" onclick="openChangePasswordModal()" title="เปลี่ยนรหัสผ่าน" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold"><span class="sm:hidden text-sm leading-none">🔑</span><span class="hidden sm:inline">เปลี่ยนรหัสผ่าน</span></button>
+          <button type="button" onclick="logoutUser()" title="ออกจากระบบ" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold"><span class="sm:hidden text-sm leading-none">🚪</span><span class="hidden sm:inline">ออกจากระบบ</span></button>
         </div>
       </div>
     </header>
@@ -1719,9 +1719,16 @@
       };
       Object.entries(map).forEach(([k, [vId, tId]]) => {
         document.getElementById(vId).classList.toggle("hidden", k !== tab);
-        document.getElementById(tId).className = k === tab
-          ? "px-3 py-1.5 rounded-lg bg-orange-500 text-white font-semibold"
-          : "px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold";
+        const tabEl = document.getElementById(tId);
+        if (tabEl) {
+          const isHiddenNow = tabEl.classList.contains("hidden");
+          const isHrOnly = tabEl.classList.contains("hr-only");
+          tabEl.className = k === tab
+            ? "shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-orange-500 text-white font-semibold"
+            : "shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold";
+          if (isHiddenNow) tabEl.classList.add("hidden");
+          if (isHrOnly) tabEl.classList.add("hr-only");
+        }
       });
       if (tab === "career") loadDossierData();
       if (tab === "schedule") loadSchedulePeriodData();
