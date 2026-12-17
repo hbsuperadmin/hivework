@@ -682,7 +682,7 @@
               <label class="block text-xs font-semibold mb-1">รอบเดือน *</label>
               <input type="month" id="kpiTargetMonth" onchange="syncDisciplineForKpi()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" />
             </div>
-            <div>
+            <div id="kpiSopFieldWrap">
               <label class="block text-xs font-semibold mb-1">คะแนนขั้นตอนงาน (เต็ม 80 + โบนัส)</label>
               <input type="number" step="0.25" min="0" max="100" id="kpiQuickSopTotal" value="80" oninput="applyQuickKpiScore()" class="w-full border border-sky-300 rounded-xl px-3 py-2 text-sm bg-sky-50/60 font-bold text-sky-950" />
             </div>
@@ -691,6 +691,16 @@
               <input type="number" step="0.5" min="0" max="20" id="kpiDiscInput" value="20" oninput="recalcKpiPreview()" required class="w-full border border-amber-300 rounded-xl px-3 py-2 text-sm bg-amber-50 font-bold text-amber-950" />
             </div>
           </div>
+
+          <!-- รายละเอียดคะแนนแต่ละช่อง (แสดงรายละเอียดแยกตามหัวข้อให้เห็นชัดเจน) -->
+          <div id="kpiBreakdownDetailBox" class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-slate-800">รายละเอียดคะแนนแต่ละช่อง</span>
+              <span id="kpiRoleScopeBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white text-slate-700 border border-slate-200 font-semibold">-</span>
+            </div>
+            <div id="kpiBreakdownChips" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]"></div>
+          </div>
+
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 hidden">
             <input type="number" id="sopListing" value="10" />
             <input type="number" id="sopInventory" value="20" />
@@ -1700,6 +1710,7 @@
         : `<option value="">ไม่มีพนักงานในสายบังคับบัญชา</option>`;
       const discInp = document.getElementById("kpiDiscInput");
       if (discInp) discInp.disabled = !isHrOrExec();
+      recalcKpiPreview();
 
       const tabEmpBtn = document.getElementById("tabEmployees");
       if (tabEmpBtn) tabEmpBtn.classList.toggle("hidden", !isHrOrExec());
@@ -3075,10 +3086,42 @@
       if (bonusEl) bonusEl.value = bonusVal.toFixed(2);
       recalcKpiPreview();
     }
+    function renderKpiBreakdownChips(sopSum, disc) {
+      const chipsEl = document.getElementById("kpiBreakdownChips");
+      const scopeEl = document.getElementById("kpiRoleScopeBadge");
+      const sopWrap = document.getElementById("kpiSopFieldWrap");
+      const sopInp = document.getElementById("kpiQuickSopTotal");
+      const hrOnlyMode = isPureHr();
+
+      if (sopWrap) sopWrap.classList.toggle("hidden", hrOnlyMode);
+      if (sopInp) sopInp.disabled = hrOnlyMode;
+
+      if (scopeEl) {
+        scopeEl.textContent = hrOnlyMode
+          ? "HR บันทึกเฉพาะคะแนนวินัย (เต็ม 20)"
+          : "ประเมินครบทั้งขั้นตอนงาน & วินัย";
+      }
+
+      if (!chipsEl) return;
+      const items = [
+        { label: "ขั้นตอนกระบวนการ (80)", val: `${Number(sopSum || 0).toFixed(2)}`, cls: "bg-sky-50 border-sky-200 text-sky-950" },
+        { label: "คะแนนวินัย (20)", val: `${Number(disc || 0).toFixed(1)}`, cls: "bg-amber-50 border-amber-200 text-amber-950" },
+        { label: "การลงเวลา / ตรงต่อเวลา", val: "รวมในวินัย", cls: "bg-white border-slate-200 text-slate-700" },
+        { label: "การปฏิบัติตามกฎระเบียบ", val: "รวมในวินัย", cls: "bg-white border-slate-200 text-slate-700" }
+      ];
+      chipsEl.innerHTML = items.map((it) => `
+        <div class="px-2.5 py-2 rounded-lg border ${it.cls} flex items-center justify-between gap-2">
+          <span class="truncate">${it.label}</span>
+          <b class="shrink-0">${it.val}</b>
+        </div>
+      `).join("");
+    }
+
     function recalcKpiPreview() {
       const sopSum = ["sopListing", "sopInventory", "sopMarketing", "sopRoomReady", "sopDocs", "sopHandover", "sopCoordination", "sopBonus"].reduce((s, id) => s + parseFloat(document.getElementById(id).value || "0"), 0);
       const disc = parseFloat(document.getElementById("kpiDiscInput").value || "0"), net = sopSum + disc, grade = net >= 90 ? "A" : net >= 75 ? "B" : "C";
       document.getElementById("liveKpiNetPreview").textContent = `${net.toFixed(2)} (เกรด ${grade})`;
+      renderKpiBreakdownChips(sopSum, disc);
       return { sopSum, disc, net, grade };
     }
     async function syncDisciplineForKpi() {
@@ -3091,15 +3134,41 @@
     document.getElementById("kpiFullForm").addEventListener("submit", async (e) => {
       e.preventDefault(); if (!isManagerRole()) return;
       const msg = document.getElementById("kpiFullMsg"), { sopSum, disc, net, grade } = recalcKpiPreview();
-      const { error } = await sb.from("monthly_kpi_scores").insert({
-        employee_id: document.getElementById("kpiTargetEmp").value, month_key: document.getElementById("kpiTargetMonth").value,
-        sop_listing: parseFloat(document.getElementById("sopListing").value || "0"), sop_inventory: parseFloat(document.getElementById("sopInventory").value || "0"),
-        sop_marketing: parseFloat(document.getElementById("sopMarketing").value || "0"), sop_room_ready: parseFloat(document.getElementById("sopRoomReady").value || "0"),
-        sop_docs: parseFloat(document.getElementById("sopDocs").value || "0"), sop_handover: parseFloat(document.getElementById("sopHandover").value || "0"),
-        sop_coordination: parseFloat(document.getElementById("sopCoordination").value || "0"), sop_bonus: parseFloat(document.getElementById("sopBonus").value || "0"),
-        sop_total: sopSum, discipline_score: disc, kpi_score: net, total_net_score: net, grade,
-        deduction_reason: document.getElementById("kpiDeductionReason").value.trim() || null, notes: document.getElementById("kpiEvalNotes").value.trim() || null
-      });
+      const baseKpiPayload = {
+        employee_id: document.getElementById("kpiTargetEmp").value,
+        month_key: document.getElementById("kpiTargetMonth").value,
+        sop_listing: parseFloat(document.getElementById("sopListing").value || "0"),
+        sop_inventory: parseFloat(document.getElementById("sopInventory").value || "0"),
+        sop_marketing: parseFloat(document.getElementById("sopMarketing").value || "0"),
+        sop_room_ready: parseFloat(document.getElementById("sopRoomReady").value || "0"),
+        sop_docs: parseFloat(document.getElementById("sopDocs").value || "0"),
+        sop_handover: parseFloat(document.getElementById("sopHandover").value || "0"),
+        sop_coordination: parseFloat(document.getElementById("sopCoordination").value || "0"),
+        sop_bonus: parseFloat(document.getElementById("sopBonus").value || "0"),
+        sop_total: sopSum,
+        discipline_score: disc,
+        total_net_score: net,
+        grade,
+        deduction_reason: document.getElementById("kpiDeductionReason").value.trim() || null,
+        notes: document.getElementById("kpiEvalNotes").value.trim() || null
+      };
+
+      let { error } = await sb.from("monthly_kpi_scores").insert(baseKpiPayload);
+      if (error && error.message && error.message.includes("column")) {
+        // Retry with minimal core columns if optional columns don't exist yet in table
+        const minimalPayload = {
+          employee_id: baseKpiPayload.employee_id,
+          month_key: baseKpiPayload.month_key,
+          sop_total: sopSum,
+          discipline_score: disc,
+          total_net_score: net,
+          grade,
+          deduction_reason: baseKpiPayload.deduction_reason,
+          notes: baseKpiPayload.notes
+        };
+        const retryRes = await sb.from("monthly_kpi_scores").insert(minimalPayload);
+        error = retryRes.error;
+      }
       if (error) { msg.textContent = "บันทึกไม่สำเร็จ: " + error.message; return; }
       msg.textContent = `บันทึกผลประเมิน KPI เรียบร้อย (${net.toFixed(2)} · เกรด ${grade})`; msg.className = "text-sm text-center font-bold text-emerald-700";
       await loadKpiTable();
