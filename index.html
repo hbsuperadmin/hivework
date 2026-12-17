@@ -47,7 +47,7 @@
 
   <!-- ==================== หน้าหลักหลัง LOGIN ==================== -->
   <div id="appShell" class="hidden">
-    <header class="no-print bg-white border-b border-slate-200/90 px-4 py-3 sticky top-0 z-30">
+    <header class="no-print bg-white border-b border-slate-900/90 px-4 py-3 sticky top-0 z-30">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl bg-orange-500 text-white font-extrabold flex items-center justify-center text-sm">HB</div>
@@ -80,16 +80,16 @@
             </div>
           </div>
 
-          <button onclick="switchTab('dashboard')" id="tabDashboard" title="ภาพรวมวันนี้" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-sm leading-none">📊</span><span class="hidden sm:inline">ภาพรวมวันนี้</span></button>
-          <button onclick="switchTab('schedule')" id="tabSchedule" title="ตารางงาน" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-orange-500 text-white font-semibold"><span class="sm:hidden text-sm leading-none">📅</span><span class="hidden sm:inline">ตารางงาน</span></button>
-          <button onclick="switchTab('career')" id="tabCareer" title="ประวัติส่วนตัว" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-sm leading-none">🪪</span><span class="hidden sm:inline">ประวัติส่วนตัว</span></button>
-          <button onclick="switchTab('shiftchange')" id="tabShiftchange" title="เปลี่ยนกะ/สาขา & สลับวันหยุด" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-sm leading-none">🔄</span><span class="hidden sm:inline">เปลี่ยนกะ/สาขา & สลับวันหยุด</span></button>
-          <button onclick="switchTab('leave')" id="tabLeave" title="ยื่นใบลา" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-sm leading-none">📝</span><span class="hidden sm:inline">ยื่นใบลา</span></button>
-          <button onclick="switchTab('kpi')" id="tabKpi" title="ประเมิน KPI" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-sm leading-none">🎯</span><span class="hidden sm:inline">ประเมิน KPI</span></button>
-          <button onclick="switchTab('employees')" id="tabEmployees" title="แฟ้มประวัติพนักงาน" style="display:none" class="hr-only hidden shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-sm leading-none">👥</span><span class="hidden sm:inline">แฟ้มประวัติพนักงาน</span></button>
-          <button onclick="switchTab('checkin')" id="tabCheckin" title="เช็กอิน–เอาต์" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-sm leading-none">📸</span><span class="hidden sm:inline">เช็กอิน–เอาต์</span></button>
-          <button type="button" onclick="openChangePasswordModal()" title="เปลี่ยนรหัสผ่าน" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold"><span class="sm:hidden text-sm leading-none">🔑</span><span class="hidden sm:inline">เปลี่ยนรหัสผ่าน</span></button>
-          <button type="button" onclick="logoutUser()" title="ออกจากระบบ" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold"><span class="sm:hidden text-sm leading-none">🚪</span><span class="hidden sm:inline">ออกจากระบบ</span></button>
+          <button onclick="switchTab('dashboard')" id="tabDashboard" title="ภาพรวมวันนี้" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">ภาพรวม</span><span class="hidden sm:inline">ภาพรวมวันนี้</span></button>
+          <button onclick="switchTab('schedule')" id="tabSchedule" title="ตารางงาน" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-orange-500 text-white font-semibold"><span class="sm:hidden text-xs font-bold">ตาราง</span><span class="hidden sm:inline">ตารางงาน</span></button>
+          <button onclick="switchTab('career')" id="tabCareer" title="ประวัติส่วนตัว" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">ประวัติ</span><span class="hidden sm:inline">ประวัติส่วนตัว</span></button>
+          <button onclick="switchTab('shiftchange')" id="tabShiftchange" title="เปลี่ยนกะ/สาขา & สลับวันหยุด" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">สลับกะ</span><span class="hidden sm:inline">เปลี่ยนกะ/สาขา & สลับวันหยุด</span></button>
+          <button onclick="switchTab('leave')" id="tabLeave" title="ยื่นใบลา" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">ใบลา</span><span class="hidden sm:inline">ยื่นใบลา</span></button>
+          <button onclick="switchTab('kpi')" id="tabKpi" title="ประเมิน KPI" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">KPI</span><span class="hidden sm:inline">ประเมิน KPI</span></button>
+          <button onclick="switchTab('employees')" id="tabEmployees" title="แฟ้มประวัติพนักงาน" style="display:none" class="hr-only hidden shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">แฟ้ม</span><span class="hidden sm:inline">แฟ้มประวัติพนักงาน</span></button>
+          <button onclick="switchTab('checkin')" id="tabCheckin" title="เช็กอิน–เอาต์" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">เช็กอิน</span><span class="hidden sm:inline">เช็กอิน–เอาต์</span></button>
+          <button type="button" onclick="openChangePasswordModal()" title="เปลี่ยนรหัสผ่าน" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold"><span class="sm:hidden text-xs font-bold">รหัส</span><span class="hidden sm:inline">เปลี่ยนรหัสผ่าน</span></button>
+          <button type="button" onclick="logoutUser()" title="ออกจากระบบ" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold"><span class="sm:hidden text-xs font-bold">ออก</span><span class="hidden sm:inline">ออกจากระบบ</span></button>
         </div>
       </div>
     </header>
@@ -123,7 +123,7 @@
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="jumpScheduleToday()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold">วันนี้</button>
               <div class="inline-flex items-center border border-slate-300 rounded-lg bg-white overflow-hidden">
-                <button type="button" onclick="shiftSchedulePeriod(-1)" class="px-2.5 py-1.5 hover:bg-slate-50 text-xs font-bold border-r border-slate-200">&lt;</button>
+                <button type="button" onclick="shiftSchedulePeriod(-1)" class="px-2.5 py-1.5 hover:bg-slate-50 text-xs font-bold border-r border-slate-900">&lt;</button>
                 <span id="schedulePeriodLabel" class="px-3 py-1.5 text-xs font-bold text-slate-800 whitespace-nowrap">กำลังโหลด...</span>
                 <button type="button" onclick="shiftSchedulePeriod(1)" class="px-2.5 py-1.5 hover:bg-slate-50 text-xs font-bold border-l border-slate-200">&gt;</button>
               </div>
@@ -135,15 +135,15 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-600">
-            <span class="px-2 py-0.5 rounded font-semibold text-slate-950" style="background-color:#b3ff75">RP</span>
-            <span class="px-2 py-0.5 rounded font-semibold text-slate-950" style="background-color:#f6b7ce">RB</span>
-            <span class="px-2 py-0.5 rounded font-semibold text-slate-950" style="background-color:#c59965">S91 / SPL</span>
-            <span class="px-2 py-0.5 rounded font-semibold text-slate-950" style="background-color:#7cb0ff">L36 / Life</span>
-            <span class="px-2 py-0.5 rounded font-semibold text-slate-950" style="background-color:#83ebeb">RV</span>
-            <span class="px-2 py-0.5 rounded font-semibold text-white" style="background-color:#ff0000">W / Day Off</span>
-            <span class="px-2 py-0.5 rounded font-semibold text-slate-950" style="background-color:#d2cbeb">SL / BL / AL</span>
-            <span class="px-2 py-0.5 rounded font-semibold text-slate-950" style="background-color:#f074b1">H / Holiday</span>
-            <span class="px-2 py-0.5 rounded font-semibold text-white" style="background-color:#8e7cc3">LWP</span>
+            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#b3ff75">RP</span>
+            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#f6b7ce">RB</span>
+            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#c59965">S91 / SPL</span>
+            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#7cb0ff">L36 / Life</span>
+            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#83ebeb">RV</span>
+            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-white" style="background-color:#ff0000">W / Day Off</span>
+            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#d2cbeb">SL / BL / AL</span>
+            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#f074b1">H / Holiday</span>
+            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-white" style="background-color:#8e7cc3">LWP</span>
             <span class="text-slate-400">• ทำงาน 5 วัน / หยุด 2 วัน · แสดงเฉพาะพนักงานที่ยังปฏิบัติงานอยู่</span>
           </div>
         </div>
@@ -201,7 +201,7 @@
           <div class="overflow-x-auto">
             <table class="w-full border-collapse text-xs">
               <thead>
-                <tr id="visualScheduleHead" class="bg-white border-b border-slate-200 text-slate-700"></tr>
+                <tr id="visualScheduleHead" class="bg-white border-b border-slate-900 text-slate-700"></tr>
               </thead>
               <tbody id="visualScheduleBody" class="divide-y divide-slate-100"></tbody>
             </table>
@@ -247,7 +247,7 @@
             </div>
           </div>
 
-          <div class="border-b border-slate-200 px-6 flex flex-wrap gap-6 text-xs font-bold bg-white">
+          <div class="border-b border-slate-900 px-6 flex flex-wrap gap-6 text-xs font-bold bg-white">
             <button type="button" onclick="setDossierSubTab('overview')" id="dTab_overview" class="py-3 border-b-2 border-orange-500 text-orange-600">ข้อมูลทั่วไป</button>
             <button type="button" onclick="setDossierSubTab('leave_entitlement')" id="dTab_leave_entitlement" class="py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800">สิทธิ์วันหยุด & วันลา</button>
             <button type="button" onclick="setDossierSubTab('kpi_history')" id="dTab_kpi_history" class="py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800">ผลประเมิน KPI</button>
@@ -306,7 +306,7 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 whitespace-nowrap">
+                <tr class="bg-slate-50 border-b border-slate-900 text-slate-600 whitespace-nowrap">
                   <th class="py-2.5 px-3">รหัส</th>
                   <th class="py-2.5 px-3 min-w-[160px]">ชื่อจริง - นามสกุล</th>
                   <th class="py-2.5 px-3">ชื่อเล่น</th>
@@ -400,7 +400,7 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="border-b border-slate-200 text-slate-500">
+                <tr class="border-b border-slate-900 text-slate-500">
                   <th class="py-2 px-2">พนักงาน</th>
                   <th class="py-2 px-2">วันหยุดเดิมที่มาทำงาน</th>
                   <th class="py-2 px-2">วันที่ขอหยุดแทน</th>
@@ -419,7 +419,7 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="border-b border-slate-200 text-slate-500">
+                <tr class="border-b border-slate-900 text-slate-500">
                   <th class="py-2 px-2">วันที่</th>
                   <th class="py-2 px-2">ชื่อจริง - ชื่อเล่น</th>
                   <th class="py-2 px-2">เวลาเดิม → เวลาใหม่</th>
@@ -595,7 +595,7 @@
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr class="border-b border-slate-200 text-slate-500">
+                  <tr class="border-b border-slate-900 text-slate-500">
                     <th class="py-2 px-2">เลขที่ใบลา</th>
                     <th class="py-2 px-2">ชื่อจริง - ชื่อเล่น</th>
                     <th class="py-2 px-2">ประเภท</th>
@@ -631,7 +631,7 @@
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+                  <tr class="bg-slate-50 border-b border-slate-900 text-slate-600 font-bold">
                     <th class="py-2.5 px-3">ประเภทการลา</th>
                     <th class="py-2.5 px-3 text-center">โควต้าเต็ม (วัน/ปี)</th>
                     <th class="py-2.5 px-3 text-center">วันลาเก่าที่ใช้ไปก่อนเข้าระบบ (วัน)</th>
@@ -778,7 +778,7 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="border-b border-slate-200 text-slate-500">
+                <tr class="border-b border-slate-900 text-slate-500">
                   <th class="py-2 px-2">รอบเดือน</th>
                   <th class="py-2 px-2">ชื่อจริง - นามสกุล</th>
                   <th class="py-2 px-2">ชื่อเล่น</th>
@@ -822,7 +822,7 @@
           </div>
 
           <form id="employeeForm" class="hr-only hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3.5 text-xs">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <div class="flex items-center justify-between border-b border-slate-900 pb-2">
               <span class="font-bold text-sm text-slate-900">เพิ่มข้อมูลพนักงานใหม่</span>
               <button type="button" onclick="toggleAddEmployeeDrawer()" class="text-xs text-slate-500 hover:text-slate-800 font-semibold">พับเก็บ</button>
             </div>
@@ -956,7 +956,7 @@
           <div class="overflow-x-auto border border-slate-200/80 rounded-xl">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold">
+                <tr class="bg-slate-50 border-b border-slate-900 text-slate-500 font-bold">
                   <th class="py-3 px-3.5">รหัส</th>
                   <th class="py-3 px-3.5">รายชื่อ</th>
                   <th class="py-3 px-3.5">สังกัด</th>
@@ -1021,9 +1021,17 @@
               <input type="text" id="fieldNoteInput" class="w-full border border-sky-300 rounded-xl px-3 py-2 text-sm bg-white" />
             </div>
           </div>
-          <div class="space-y-2">
-            <label class="block text-xs font-semibold">ถ่ายรูปยืนยัน *</label>
-            <input type="file" id="cameraInput" accept="image/jpeg,image/png,image/webp" capture="environment" required class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label class="block text-xs font-semibold">ถ่ายรูปยืนยัน *</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openLiveCamera()" id="btnOpenLiveCam" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">📷 เปิดกล้องถ่ายรูป</button>
+                <button type="button" onclick="captureLivePhoto()" id="btnCaptureLiveCam" class="hidden px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold">📸 กดถ่ายภาพ</button>
+              </div>
+            </div>
+            <video id="liveCameraVideo" autoplay playsinline muted class="hidden w-full rounded-xl border border-slate-300 bg-black aspect-[4/3] object-cover"></video>
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-800" />
+            <p id="cameraHintText" class="text-[11px] text-slate-500">กด "เปิดกล้องถ่ายรูป" เพื่อถ่ายสดจากกล้องหลังมือถือ หรือเลือกจากกล้องของเครื่อง</p>
             <canvas id="previewCanvas" class="hidden w-full rounded-xl border border-slate-300"></canvas>
           </div>
           <button type="submit" id="submitBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">ยืนยันบันทึกเวลา</button>
@@ -1038,7 +1046,7 @@
   <div id="printLeaveModal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl border border-slate-200">
       <div id="printableLeaveSlip" class="space-y-3 text-xs text-slate-800">
-        <div class="flex items-start justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-start justify-between border-b border-slate-900 pb-3">
           <div>
             <div class="font-extrabold text-base text-slate-900">ใบลาปฏิบัติงาน / ขอใช้สิทธิ์วันหยุด</div>
             <div class="text-[11px] text-slate-500">ระบบบริหารงานบุคคล HIVEWORK</div>
@@ -1580,7 +1588,17 @@
             el.style.display = hideEmp ? "none" : "";
           } else {
             el.classList.toggle("hidden", mobile);
+            el.style.display = mobile ? "none" : "";
           }
+        }
+      });
+
+      const mobileMinimalIds = ["tabSchedule", "tabCheckin"];
+      mobileMinimalIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.toggle("text-xs", !mobile);
+          el.classList.toggle("text-base", mobile);
         }
       });
 
@@ -2672,10 +2690,10 @@
       const minColWidth = scheduleHorizon === "week" ? "min-w-[110px]" : "min-w-[54px]";
 
       document.getElementById("visualScheduleHead").innerHTML = `
-        <th class="py-3 px-4 text-left font-bold min-w-[165px] sm:min-w-[240px] sticky left-0 bg-white z-20 border-r border-slate-200">รูป · ชื่อ · ตำแหน่ง</th>
+        <th class="py-3 px-4 text-left font-bold min-w-[165px] sm:min-w-[240px] sticky left-0 bg-white z-20 border-r border-slate-900">รูป · ชื่อ · ตำแหน่ง</th>
         ${daysArr.map((d) => {
           const isToday = d.iso === todayIso;
-          return `<th class="py-2 px-1 text-center ${minColWidth} border-r border-slate-200 ${isToday ? "border-b-4 border-b-orange-500 bg-orange-50/40" : ""}">
+          return `<th class="py-2 px-1 text-center ${minColWidth} border-r border-slate-900 ${isToday ? "border-b-4 border-b-orange-500 bg-orange-50/40" : ""}">
             <div class="text-[11px] font-medium ${isToday ? "text-orange-600" : "text-slate-400"}">${d.dayShort}</div>
             <div class="text-sm font-extrabold ${isToday ? "text-orange-600" : "text-slate-800"}">${d.dayNum}</div>
           </th>`;
@@ -2749,7 +2767,7 @@
             centerLabel = m.label;
           }
 
-          return `<td class="p-0 border-r border-b border-slate-200 align-stretch">
+          return `<td class="p-0 border-r border-b border-slate-900 align-stretch">
             <button type="button" onclick="goToShiftChangeForDate('${d.iso}')" style="${styleAttr}" class="w-full h-12 flex items-center justify-center transition hover:opacity-90 ${blockCls}">
               <span class="text-xs font-extrabold tracking-wide">${centerLabel}</span>
             </button>
@@ -2757,7 +2775,7 @@
         }).join("");
 
         return `<tr>
-          <td class="py-2 px-2.5 sm:px-3 sticky left-0 bg-white z-10 border-r border-slate-200 max-w-[175px] sm:max-w-none">
+          <td class="py-2 px-2.5 sm:px-3 sticky left-0 bg-white z-10 border-r border-slate-900 max-w-[175px] sm:max-w-none">
             <div class="flex items-center gap-2.5">
               ${renderAvatarCircle(emp, "w-9 h-9", "text-xs")}
               <div class="min-w-0">
@@ -3533,29 +3551,104 @@
     function setWorkMode(mode) { workMode = mode; ["branch", "wfh", "field_work"].forEach((m) => { document.getElementById("mode_" + m).className = m === mode ? "mode-btn py-2.5 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-semibold text-xs" : "mode-btn py-2.5 px-2 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-xs"; }); document.getElementById("branchOptions").classList.toggle("hidden", mode !== "branch"); document.getElementById("wfhOptions").classList.toggle("hidden", mode !== "wfh"); document.getElementById("fieldOptions").classList.toggle("hidden", mode !== "field_work"); }
     function toggleOtherNote() { document.getElementById("otherNoteBox").classList.toggle("hidden", document.getElementById("fieldActivitySelect").value !== "other"); }
 
+
+    let liveCamStream = null;
+
+    function stampImageSourceToCanvas(sourceEl, drawWidth, drawHeight) {
+      if (!currentUserEmp) return;
+      const canvas = document.getElementById("previewCanvas");
+      const maxW = 1080;
+      const scale = drawWidth > maxW ? maxW / drawWidth : 1;
+      canvas.width = Math.round(drawWidth * scale);
+      canvas.height = Math.round(drawHeight * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(sourceEl, 0, 0, canvas.width, canvas.height);
+
+      const boxH = Math.max(64, canvas.height * 0.09);
+      ctx.fillStyle = "rgba(0,0,0,0.72)";
+      ctx.fillRect(0, canvas.height - boxH, canvas.width, boxH);
+
+      const empLabel = `[${currentUserEmp.emp_code}] ${currentUserEmp.full_name} (${currentUserEmp.nickname || "-"})`;
+      const dateOnlyStr = new Date().toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", year: "numeric", month: "short", day: "numeric" });
+      const timeOnlyStr = new Date().toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " น.";
+
+      ctx.fillStyle = "#fff";
+      ctx.font = `bold ${Math.max(14, Math.round(canvas.width * 0.028))}px sans-serif`;
+      ctx.fillText(`${empLabel} · ${actionType === "check_in" ? "เช็กอิน" : "เช็กเอาต์"}`, 16, canvas.height - boxH + 24);
+      ctx.font = `${Math.max(12, Math.round(canvas.width * 0.023))}px sans-serif`;
+      ctx.fillText(`วันที่ ${dateOnlyStr} | เวลา ${timeOnlyStr}`, 16, canvas.height - 14);
+
+      canvas.classList.remove("hidden");
+      canvas.toBlob((blob) => { stampedBlob = blob; }, "image/jpeg", 0.85);
+    }
+
+    async function openLiveCamera() {
+      const videoEl = document.getElementById("liveCameraVideo");
+      const capBtn = document.getElementById("btnCaptureLiveCam");
+      const hintEl = document.getElementById("cameraHintText");
+      try {
+        stopLiveCamera();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          document.getElementById("cameraInput").click();
+          return;
+        }
+        liveCamStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        videoEl.srcObject = liveCamStream;
+        videoEl.classList.remove("hidden");
+        if (capBtn) capBtn.classList.remove("hidden");
+        if (hintEl) hintEl.textContent = "กล้องเปิดอยู่ — กดปุ่ม 'กดถ่ายภาพ' เพื่อบันทึกภาพและประทับวันเวลา";
+      } catch (err) {
+        if (hintEl) hintEl.textContent = "ไม่สามารถเปิดกล้องสดโดยตรงได้ กำลังเปิดช่องกล้องของเครื่องแทน...";
+        document.getElementById("cameraInput").click();
+      }
+    }
+
+    function captureLivePhoto() {
+      const videoEl = document.getElementById("liveCameraVideo");
+      if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) return;
+      stampImageSourceToCanvas(videoEl, videoEl.videoWidth, videoEl.videoHeight);
+      stopLiveCamera();
+      const hintEl = document.getElementById("cameraHintText");
+      if (hintEl) hintEl.textContent = "ถ่ายภาพเรียบร้อยแล้ว สามารถกด 'ยืนยันบันทึกเวลา' ได้เลย";
+    }
+
+    function stopLiveCamera() {
+      const videoEl = document.getElementById("liveCameraVideo");
+      const capBtn = document.getElementById("btnCaptureLiveCam");
+      if (liveCamStream) {
+        liveCamStream.getTracks().forEach((t) => t.stop());
+        liveCamStream = null;
+      }
+      if (videoEl) {
+        videoEl.srcObject = null;
+        videoEl.classList.add("hidden");
+      }
+      if (capBtn) capBtn.classList.add("hidden");
+    }
+
     document.getElementById("cameraInput").addEventListener("change", (e) => {
       const file = e.target.files[0]; if (!file || !currentUserEmp) return;
-      const empLabel = `[${currentUserEmp.emp_code}] ${currentUserEmp.full_name} (${currentUserEmp.nickname || "-"})`, nowStr = new Date().toLocaleString("th-TH", { timeZone: "Asia/Bangkok" });
       const img = new Image();
       img.onload = () => {
-        const canvas = document.getElementById("previewCanvas"), scale = img.width > 1080 ? 1080 / img.width : 1;
-        canvas.width = img.width * scale; canvas.height = img.height * scale;
-        const ctx = canvas.getContext("2d"); ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const boxH = Math.max(64, canvas.height * 0.09);
-        ctx.fillStyle = "rgba(0,0,0,0.72)"; ctx.fillRect(0, canvas.height - boxH, canvas.width, boxH);
-        ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.max(14, Math.round(canvas.width * 0.028))}px sans-serif`;
-        const dateOnlyStr = new Date().toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", year: "numeric", month: "short", day: "numeric" });
-        const timeOnlyStr = new Date().toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " น.";
-        ctx.fillText(`${empLabel} · ${actionType === "check_in" ? "เช็กอิน" : "เช็กเอาต์"}`, 16, canvas.height - boxH + 24);
-        ctx.font = `${Math.max(12, Math.round(canvas.width * 0.023))}px sans-serif`;
-        ctx.fillText(`วันที่ ${dateOnlyStr} | เวลา ${timeOnlyStr}`, 16, canvas.height - 14);
-        canvas.classList.remove("hidden"); canvas.toBlob((blob) => { stampedBlob = blob; }, "image/jpeg", 0.85);
+        stampImageSourceToCanvas(img, img.width, img.height);
       };
       img.src = URL.createObjectURL(file);
     });
 
     document.getElementById("checkinForm").addEventListener("submit", async (e) => {
-      e.preventDefault(); if (!currentUserEmp || !isMobileDevice() || !stampedBlob) return;
+      e.preventDefault();
+      if (!currentUserEmp || !isMobileDevice()) return;
+      if (!stampedBlob) {
+        const msgEl = document.getElementById("statusMsg");
+        if (msgEl) {
+          msgEl.textContent = "กรุณากด 'เปิดกล้องถ่ายรูป' และ 'กดถ่ายภาพ' ยืนยันก่อนครับ";
+          msgEl.className = "text-sm text-center font-semibold text-rose-600";
+        }
+        return;
+      }
       const msg = document.getElementById("statusMsg"), btn = document.getElementById("submitBtn"); btn.disabled = true;
       try {
         const nowIso = new Date().toISOString(), todayStr = toBangkokDateStr(new Date()), filePath = `${todayStr}/${currentUserEmp.id}/${actionType}_${Date.now()}.jpg`;
