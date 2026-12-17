@@ -686,17 +686,25 @@
               <div id="liveKpiNetPreview" class="text-lg font-extrabold text-emerald-700">100.00 (เกรด A)</div>
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
             <div>
               <label class="block text-xs font-semibold mb-1">พนักงานที่ประเมิน *</label>
-              <select id="kpiTargetEmp" onchange="syncDisciplineForKpi()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white font-semibold"></select>
+              <select id="kpiTargetEmp" onchange="onKpiEmpOrTierChange()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white font-semibold"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">เกณฑ์ประเมิน</label>
+              <select id="kpiEvalTier" onchange="onKpiEmpOrTierChange()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white font-semibold">
+                <option value="jr">Jr (เกณฑ์เดิม)</option>
+                <option value="senior">Senior (เกณฑ์เดิม)</option>
+                <option value="exec_temjai">ผู้บริหารประเมินคุณเต็มใจ (รอกำหนดเกณฑ์)</option>
+              </select>
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">รอบเดือน *</label>
               <input type="month" id="kpiTargetMonth" onchange="syncDisciplineForKpi()" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" />
             </div>
             <div id="kpiSopFieldWrap">
-              <label class="block text-xs font-semibold mb-1">คะแนนขั้นตอนงาน (เต็ม 80 + โบนัส)</label>
+              <label class="block text-xs font-semibold mb-1">คะแนนขั้นตอนงาน (เต็ม 80)</label>
               <input type="number" step="0.25" min="0" max="80" id="kpiQuickSopTotal" value="80" oninput="applyQuickKpiScore()" class="w-full border border-sky-300 rounded-xl px-3 py-2 text-sm bg-sky-50/60 font-bold text-sky-950" />
             </div>
             <div>
@@ -3027,12 +3035,47 @@
       }
 
       if (activeDossierTab === "kpi_history") {
-        const empKpis = kpiRecordsCache.filter((k) => k.employee_id === emp.id);
+        const empKpis = kpiRecordsCache.filter((k) => String(k.employee_id) === String(emp.id));
+        let extraMetaMap = {};
+        try { extraMetaMap = JSON.parse(localStorage.getItem("hivework_kpi_extra_meta") || "{}"); } catch {}
+
         area.innerHTML = empKpis.length
-          ? `<div class="space-y-2.5">${empKpis.map((k) => `<div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div><div class="font-bold text-sm text-slate-900">รอบเดือน ${k.month_key}</div><div class="text-slate-600 mt-0.5">ขั้นตอนงาน: <b>${Number(k.sop_total || 0).toFixed(2)}/80</b> · วินัย: <b>${Number(k.discipline_score ?? 20).toFixed(1)}/20</b></div></div>
-              <div class="text-right"><div class="text-base font-extrabold text-emerald-700">${Number(k.total_net_score || k.kpi_score || 0).toFixed(2)}</div><span class="px-2.5 py-0.5 rounded bg-emerald-600 text-white text-xs font-bold">เกรด ${k.grade || "-"}</span></div>
-            </div>`).join("")}</div>`
+          ? `<div class="space-y-3 text-xs">
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-[11px] text-slate-600">
+                สรุปผลประเมินรายเดือนแบบสะอาดตา แสดงที่มาของคะแนนขั้นตอนงาน (80) คะแนนวินัย (20) และรายการที่ถูกหัก/หมายเหตุชี้แจง
+              </div>
+              ${empKpis.map((k) => {
+                const extra = extraMetaMap[`${k.employee_id}__${k.month_key}`] || {};
+                const sopVal = Number(k.sop_total ?? extra.sop_total ?? 0);
+                const discVal = Number(k.discipline_score ?? extra.discipline_score ?? 20);
+                const netVal = Number(k.total_net_score ?? extra.total_net_score ?? (sopVal + discVal));
+                const gradeVal = k.grade || extra.grade || (netVal >= 90 ? "A" : netVal >= 75 ? "B" : "C");
+                const sopDed = Math.max(0, 80 - sopVal);
+                const discDed = Math.max(0, 20 - discVal);
+                const dedNote = [k.deduction_reason || extra.deduction_reason, k.notes || extra.notes].filter(Boolean).join(" · ");
+
+                const dedSummaryParts = [];
+                if (sopDed > 0) dedSummaryParts.push(`ขั้นตอนงานลด -${sopDed.toFixed(2)} คะแนน`);
+                if (discDed > 0) dedSummaryParts.push(`วินัยลด -${discDed.toFixed(1)} คะแนน`);
+                if (dedNote) dedSummaryParts.push(dedNote);
+
+                return `<div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div class="font-bold text-sm text-slate-900">รอบเดือน ${k.month_key}</div>
+                      <div class="text-slate-600 mt-0.5">ที่มาคะแนน: ขั้นตอนงาน <b>${sopVal.toFixed(2)}/80</b> · วินัย <b>${discVal.toFixed(1)}/20</b></div>
+                    </div>
+                    <div class="text-right">
+                      <div class="text-base font-extrabold text-emerald-700">${netVal.toFixed(2)} คะแนน</div>
+                      <span class="px-2.5 py-0.5 rounded bg-emerald-600 text-white text-xs font-bold">เกรด ${gradeVal}</span>
+                    </div>
+                  </div>
+                  <div class="pt-2 border-t border-slate-100 text-[11px] ${dedSummaryParts.length ? "text-amber-900 bg-amber-50/70 px-3 py-2 rounded-lg border border-amber-200/80" : "text-emerald-700"}">
+                    ${dedSummaryParts.length ? `<b>จุดที่ถูกหัก / หมายเหตุ:</b> ${dedSummaryParts.join(" · ")}` : "ไม่มีคะแนนถูกหักในรอบเดือนนี้"}
+                  </div>
+                </div>`;
+              }).join("")}
+            </div>`
           : `<div class="p-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">ยังไม่มีประวัติผลประเมิน KPI</div>`;
       }
     }
@@ -3719,28 +3762,95 @@
       if (bonusEl) bonusEl.value = bonusVal.toFixed(2);
       recalcKpiPreview();
     }
+    function onKpiEmpOrTierChange() {
+      const selEmpId = document.getElementById("kpiTargetEmp")?.value || "";
+      const tierSel = document.getElementById("kpiEvalTier");
+      const empObj = allEmployeesIncludingResigned.find((x) => String(x.id) === String(selEmpId));
+      const fullNameLower = String(empObj?.full_name || "").toLowerCase();
+      const nickLower = String(empObj?.nickname || "").toLowerCase();
+      if (tierSel && (nickLower.includes("เต็มใจ") || fullNameLower.includes("เต็มใจ") || nickLower.includes("temjai") || fullNameLower.includes("temjai"))) {
+        tierSel.value = "exec_temjai";
+      }
+      syncDisciplineForKpi();
+    }
+
+    function getKpiCriteriaByTier(tierVal, sopSum) {
+      const ratio = Math.max(0, Math.min(1, Number(sopSum || 0) / 80));
+      const clamp = (val, max) => Math.max(0, Math.min(max, Number(val || 0)));
+
+      if (tierVal === "senior") {
+        return {
+          title: "เกณฑ์ Senior (80 คะแนน · Lead (Visit) ขายเต็ม 50)",
+          rows: [
+            { label: "คัดทรัพย์ / Inventory (0)", val: "0.00", sub: "Aum", max: 0 },
+            { label: "Lead (Visit) ขาย (เต็ม 50: 3=50, 2=33, 1=17, 0=0)", val: `${clamp(50 * ratio, 50).toFixed(2)}`, sub: "MKT", max: 50 },
+            { label: "ความพร้อมก่อนเปิดห้อง (5)", val: `${clamp(5 * ratio, 5).toFixed(2)}`, sub: "HR/Head AG", max: 5 },
+            { label: "เอกสาร / การเงิน (5)", val: `${clamp(5 * ratio, 5).toFixed(2)}`, sub: "Temjai", max: 5 },
+            { label: "ความพร้อมก่อนส่งมอบ (10)", val: `${clamp(10 * ratio, 10).toFixed(2)}`, sub: "Bhub ภาคสนาม", max: 10 },
+            { label: "ประสานงานภายใน (10)", val: `${clamp(10 * ratio, 10).toFixed(2)}`, sub: "Admin / All", max: 10 }
+          ]
+        };
+      }
+      if (tierVal === "exec_temjai") {
+        return {
+          title: "ผู้บริหารประเมินคุณเต็มใจ (รอกำหนดเกณฑ์)",
+          rows: [
+            { label: "สถานะเกณฑ์", val: "รอกำหนดเกณฑ์", sub: "ผู้บริหาร", max: 0 },
+            { label: "คะแนนขั้นตอนงาน (80)", val: `${clamp(sopSum, 80).toFixed(2)}`, sub: "ปรับตามรอบประเมิน", max: 80 }
+          ]
+        };
+      }
+      return {
+        title: "เกณฑ์ Jr (80 คะแนน · Lead (Visit) เช่า 1×2.31 / ขาย 1×3.33)",
+        rows: [
+          { label: "คัดทรัพย์ / Inventory (10)", val: `${clamp(10 * ratio, 10).toFixed(2)}`, sub: "Aum", max: 10 },
+          { label: "Lead (Visit) เช่า (1×2.31 · เต็ม 30)", val: `${clamp(30 * ratio, 30).toFixed(2)}`, sub: "RST-Lead เช่า", max: 30 },
+          { label: "Lead (Visit) ขาย (1×3.33 · เต็ม 10)", val: `${clamp(10 * ratio, 10).toFixed(2)}`, sub: "SDT-Lead ขาย", max: 10 },
+          { label: "ความพร้อมก่อนเปิดห้อง (5)", val: `${clamp(5 * ratio, 5).toFixed(2)}`, sub: "HR/Head AG", max: 5 },
+          { label: "เอกสาร / การเงิน (5)", val: `${clamp(5 * ratio, 5).toFixed(2)}`, sub: "Temjai", max: 5 },
+          { label: "ความพร้อมก่อนส่งมอบ (10)", val: `${clamp(10 * ratio, 10).toFixed(2)}`, sub: "Bhub ภาคสนาม", max: 10 },
+          { label: "ประสานงานภายใน (10)", val: `${clamp(10 * ratio, 10).toFixed(2)}`, sub: "Admin / All", max: 10 }
+        ]
+      };
+    }
+
     function renderKpiBreakdownChips(sopSum, disc) {
       const chipsEl = document.getElementById("kpiBreakdownChips");
       const scopeEl = document.getElementById("kpiRoleScopeBadge");
       const sopWrap = document.getElementById("kpiSopFieldWrap");
       const sopInp = document.getElementById("kpiQuickSopTotal");
       const hrOnlyMode = isPureHr();
+      const tierVal = document.getElementById("kpiEvalTier")?.value || "jr";
+      const criteria = getKpiCriteriaByTier(tierVal, sopSum);
 
       if (sopWrap) sopWrap.classList.toggle("hidden", hrOnlyMode);
       if (sopInp) sopInp.disabled = hrOnlyMode;
 
       if (scopeEl) {
         scopeEl.textContent = hrOnlyMode
-          ? "HR บันทึกเฉพาะคะแนนวินัย (เต็ม 20)"
-          : "ประเมินครบทั้งขั้นตอนงาน & วินัย";
+          ? `HR บันทึกเฉพาะคะแนนวินัย (เต็ม 20) · ${criteria.title}`
+          : `${criteria.title} · วินัยเต็ม 20`;
       }
 
       if (!chipsEl) return;
+      const sopLoss = Math.max(0, 80 - Number(sopSum || 0));
+      const discLoss = Math.max(0, 20 - Number(disc || 0));
       const items = [
-        { label: "ขั้นตอนกระบวนการ (80)", val: `${Number(sopSum || 0).toFixed(2)}`, cls: "bg-sky-50 border-sky-200 text-sky-950" },
-        { label: "คะแนนวินัย (20)", val: `${Number(disc || 0).toFixed(1)}`, cls: "bg-amber-50 border-amber-200 text-amber-950" },
-        { label: "การลงเวลา / ตรงต่อเวลา", val: "รวมในวินัย", cls: "bg-white border-slate-200 text-slate-700" },
-        { label: "การปฏิบัติตามกฎระเบียบ", val: "รวมในวินัย", cls: "bg-white border-slate-200 text-slate-700" }
+        ...criteria.rows.map((r) => ({
+          label: `${r.label} (${r.sub})`,
+          val: r.val,
+          cls: "bg-sky-50/80 border-sky-200 text-sky-950"
+        })),
+        {
+          label: "คะแนนวินัย (เต็ม 20)",
+          val: `${Number(disc || 0).toFixed(1)}`,
+          cls: "bg-amber-50 border-amber-200 text-amber-950"
+        },
+        {
+          label: "ส่วนต่างที่ลด/หักรวม",
+          val: `SOP -${sopLoss.toFixed(2)} / วินัย -${discLoss.toFixed(1)}`,
+          cls: "bg-white border-slate-200 text-slate-700"
+        }
       ];
       chipsEl.innerHTML = items.map((it) => `
         <div class="px-2.5 py-2 rounded-lg border ${it.cls} flex items-center justify-between gap-2">
