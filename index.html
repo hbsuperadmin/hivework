@@ -725,13 +725,55 @@
           <p id="kpiFullMsg" class="text-sm text-center font-semibold"></p>
         </form>
 
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 space-y-3">
-          <div class="flex items-center justify-between">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="font-bold text-sm text-slate-900">ตารางสรุปผลการประเมิน KPI รายเดือน</h3>
               <p id="kpiPrivacyHint" class="text-xs text-slate-500"></p>
             </div>
-            <button onclick="loadKpiTable()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">รีเฟรชผลประเมิน</button>
+            <div class="no-print flex flex-wrap items-center gap-2 text-xs">
+              <button type="button" onclick="printKpiReport()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold">
+                🖨️ ปริ้นรายงาน
+              </button>
+              <button type="button" onclick="exportKpiToExcel()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+                📊 ส่งออก Excel (.xls)
+              </button>
+              <button type="button" onclick="loadKpiTable()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold">
+                รีเฟรชผลประเมิน
+              </button>
+            </div>
+          </div>
+
+          <!-- แถบค้นหาและกรองคะแนนรายเดือน (ดูว่าแต่ละเดือนใครได้คะแนนเท่าไหร่) -->
+          <div class="no-print grid grid-cols-1 sm:grid-cols-4 gap-2.5 bg-slate-50/80 border border-slate-200/80 rounded-xl p-3 text-xs items-end">
+            <div>
+              <label class="block font-semibold mb-1 text-slate-700">เลือกเดือนที่ต้องการดู</label>
+              <input type="month" id="kpiFilterMonth" onchange="renderFilteredKpiTable()" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 bg-white font-semibold" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1 text-slate-700">ค้นหาชื่อจริง / ชื่อเล่น / รหัส</label>
+              <input type="text" id="kpiFilterSearch" oninput="renderFilteredKpiTable()" placeholder="พิมพ์ชื่อหรือชื่อเล่น..." class="w-full border border-slate-300 rounded-xl px-3 py-1.5 bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1 text-slate-700">กรองเกรด</label>
+              <select id="kpiFilterGrade" onchange="renderFilteredKpiTable()" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 bg-white font-semibold">
+                <option value="ALL">ทุกเกรด (A / B / C)</option>
+                <option value="A">เกรด A (90 ขึ้นไป)</option>
+                <option value="B">เกรด B (75 - 89.99)</option>
+                <option value="C">เกรด C (ต่ำกว่า 75)</option>
+              </select>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="resetKpiReportFilters()" class="flex-1 py-1.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold">
+                ล้างตัวกรอง
+              </button>
+            </div>
+          </div>
+
+          <!-- หัวรายงานสำหรับโหมดปริ้น -->
+          <div id="kpiPrintBanner" class="hidden print:block border-b border-slate-300 pb-2 text-xs text-slate-800">
+            <div class="font-extrabold text-base text-slate-900">รายงานสรุปผลการประเมิน KPI รายเดือน</div>
+            <div id="kpiPrintMetaText" class="text-[11px] text-slate-600 mt-0.5">-</div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
@@ -745,6 +787,7 @@
                   <th class="py-2 px-2">รวมสุทธิ (100)</th>
                   <th class="py-2 px-2">เกรด</th>
                   <th class="py-2 px-2">สาเหตุหักวินัย / หมายเหตุ</th>
+                  <th class="py-2 px-2 text-right">จัดการ</th>
                 </tr>
               </thead>
               <tbody id="kpiResultBody" class="divide-y divide-slate-100"></tbody>
@@ -3245,24 +3288,186 @@
       await loadKpiTable();
     });
 
+    
+    async function deleteKpiRecord(recId, empId, monthKey) {
+      if (!isSuperadmin()) return;
+      if (!confirm(`ยืนยันลบผลประเมิน KPI รอบ ${monthKey || ""} ใช่หรือไม่?`)) return;
+      if (recId) {
+        await sb.from("monthly_kpi_scores").delete().eq("id", recId);
+      } else if (empId && monthKey) {
+        await sb.from("monthly_kpi_scores").delete().eq("employee_id", empId).eq("month_key", monthKey);
+      }
+      try {
+        if (empId && monthKey) {
+          const kpiMetaMap = JSON.parse(localStorage.getItem("hivework_kpi_extra_meta") || "{}");
+          delete kpiMetaMap[`${empId}__${monthKey}`];
+          localStorage.setItem("hivework_kpi_extra_meta", JSON.stringify(kpiMetaMap));
+        }
+      } catch {}
+      await loadKpiTable();
+    }
+
+    function getFilteredKpiRows() {
+      const allAllowed = window._kpiAllowedRows || [];
+      const monthVal = (document.getElementById("kpiFilterMonth")?.value || "").trim();
+      const q = (document.getElementById("kpiFilterSearch")?.value || "").trim().toLowerCase();
+      const gradeFilter = document.getElementById("kpiFilterGrade")?.value || "ALL";
+
+      let extraMetaMap = {};
+      try { extraMetaMap = JSON.parse(localStorage.getItem("hivework_kpi_extra_meta") || "{}"); } catch {}
+
+      return allAllowed
+        .map((k) => {
+          const emp = allEmployeesIncludingResigned.find((x) => x.id === k.employee_id);
+          const extra = extraMetaMap[`${k.employee_id}__${k.month_key}`] || {};
+          const sopVal = Number(k.sop_total ?? extra.sop_total ?? 0);
+          const discVal = Number(k.discipline_score ?? extra.discipline_score ?? 20);
+          const netVal = Number(k.total_net_score ?? extra.total_net_score ?? (sopVal + discVal));
+          const gradeVal = k.grade || extra.grade || (netVal >= 90 ? "A" : netVal >= 75 ? "B" : "C");
+          const reasonText = [k.deduction_reason || extra.deduction_reason, k.notes || extra.notes].filter(Boolean).join(" · ") || "-";
+          return {
+            raw: k,
+            emp,
+            month_key: k.month_key || "-",
+            full_name: emp ? emp.full_name : "-",
+            nickname: emp ? (emp.nickname || "-") : "-",
+            emp_code: emp ? (emp.emp_code || "") : "",
+            sopVal,
+            discVal,
+            netVal,
+            gradeVal,
+            reasonText
+          };
+        })
+        .filter((item) => {
+          const matchMonth = !monthVal || item.month_key === monthVal;
+          const matchGrade = gradeFilter === "ALL" || item.gradeVal === gradeFilter;
+          const matchSearch = !q
+            || item.full_name.toLowerCase().includes(q)
+            || item.nickname.toLowerCase().includes(q)
+            || item.emp_code.toLowerCase().includes(q)
+            || item.month_key.toLowerCase().includes(q);
+          return matchMonth && matchGrade && matchSearch;
+        });
+    }
+
+    function renderFilteredKpiTable() {
+      const items = getFilteredKpiRows();
+      window._kpiFilteredReportItems = items;
+      const bodyEl = document.getElementById("kpiResultBody");
+      if (!bodyEl) return;
+
+      bodyEl.innerHTML = items.length
+        ? items.map((item) => {
+            const k = item.raw;
+            const gradeBadge = item.gradeVal === "A"
+              ? `<span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold">A</span>`
+              : item.gradeVal === "B"
+              ? `<span class="px-2 py-0.5 rounded bg-amber-500 text-white font-bold">B</span>`
+              : `<span class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold">C</span>`;
+            const delBtn = isSuperadmin()
+              ? `<button type="button" onclick="deleteKpiRecord('${k.id || ""}', '${k.employee_id || ""}', '${k.month_key || ""}')" class="no-print px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold whitespace-nowrap">ลบ</button>`
+              : `<span class="text-slate-300">-</span>`;
+            return `<tr>
+              <td class="py-2 px-2 font-semibold">${item.month_key}</td>
+              <td class="py-2 px-2 font-medium text-slate-900">${item.full_name}</td>
+              <td class="py-2 px-2 font-bold text-slate-700">${item.nickname}</td>
+              <td class="py-2 px-2">${item.sopVal.toFixed(2)}</td>
+              <td class="py-2 px-2 font-semibold">${item.discVal.toFixed(1)}</td>
+              <td class="py-2 px-2 font-extrabold text-slate-900">${item.netVal.toFixed(2)}</td>
+              <td class="py-2 px-2">${gradeBadge}</td>
+              <td class="py-2 px-2 text-slate-600">${item.reasonText}</td>
+              <td class="py-2 px-2 text-right">${delBtn}</td>
+            </tr>`;
+          }).join("")
+        : `<tr><td colspan="9" class="py-6 text-center text-slate-400">ไม่พบข้อมูลผลประเมิน KPI ตามเงื่อนไขที่เลือก</td></tr>`;
+    }
+
+    function resetKpiReportFilters() {
+      const mEl = document.getElementById("kpiFilterMonth");
+      const sEl = document.getElementById("kpiFilterSearch");
+      const gEl = document.getElementById("kpiFilterGrade");
+      if (mEl) mEl.value = "";
+      if (sEl) sEl.value = "";
+      if (gEl) gEl.value = "ALL";
+      renderFilteredKpiTable();
+    }
+
+    function printKpiReport() {
+      const items = getFilteredKpiRows();
+      const monthVal = document.getElementById("kpiFilterMonth")?.value || "ทุกเดือน";
+      const metaEl = document.getElementById("kpiPrintMetaText");
+      const bannerEl = document.getElementById("kpiPrintBanner");
+      if (metaEl) {
+        metaEl.textContent = `รอบเดือน: ${monthVal} · จำนวนรายการ: ${items.length} รายการ · พิมพ์เมื่อ: ${new Date().toLocaleString("th-TH", { timeZone: "Asia/Bangkok" })}`;
+      }
+      if (bannerEl) bannerEl.classList.remove("hidden");
+      window.print();
+      if (bannerEl) bannerEl.classList.add("hidden");
+    }
+
+    function exportKpiToExcel() {
+      const items = getFilteredKpiRows();
+      const monthVal = document.getElementById("kpiFilterMonth")?.value || "all-months";
+      const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const tableRowsHtml = items.map((it) => `
+        <tr>
+          <td>${esc(it.month_key)}</td>
+          <td>${esc(it.emp_code)}</td>
+          <td>${esc(it.full_name)}</td>
+          <td>${esc(it.nickname)}</td>
+          <td>${it.sopVal.toFixed(2)}</td>
+          <td>${it.discVal.toFixed(1)}</td>
+          <td>${it.netVal.toFixed(2)}</td>
+          <td>${esc(it.gradeVal)}</td>
+          <td>${esc(it.reasonText)}</td>
+        </tr>
+      `).join("");
+
+      const excelHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8" /></head>
+        <body>
+          <table border="1">
+            <thead>
+              <tr>
+                <th>รอบเดือน</th>
+                <th>รหัสพนักงาน</th>
+                <th>ชื่อจริง - นามสกุล</th>
+                <th>ชื่อเล่น</th>
+                <th>รวมขั้นตอนงาน (80)</th>
+                <th>วินัย (20)</th>
+                <th>รวมสุทธิ (100)</th>
+                <th>เกรด</th>
+                <th>สาเหตุหักวินัย / หมายเหตุ</th>
+              </tr>
+            </thead>
+            <tbody>${tableRowsHtml}</tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(["﻿" + excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kpi-report-${monthVal}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
     async function loadKpiTable() {
       const { data } = await sb.from("monthly_kpi_scores").select("*").order("month_key", { ascending: false });
       const rows = isHrOrExec()
         ? (data || [])
         : (data || []).filter((r) => canViewOrManageSubordinate(r.employee_id));
-      let extraMetaMap = {};
-      try { extraMetaMap = JSON.parse(localStorage.getItem("hivework_kpi_extra_meta") || "{}"); } catch {}
-      document.getElementById("kpiResultBody").innerHTML = rows.map((k) => {
-        const emp = allEmployeesIncludingResigned.find((x) => x.id === k.employee_id);
-        const extra = extraMetaMap[`${k.employee_id}__${k.month_key}`] || {};
-        const sopVal = Number(k.sop_total ?? extra.sop_total ?? 0);
-        const discVal = Number(k.discipline_score ?? extra.discipline_score ?? 20);
-        const netVal = Number(k.total_net_score ?? extra.total_net_score ?? (sopVal + discVal));
-        const gradeVal = k.grade || extra.grade || (netVal >= 90 ? "A" : netVal >= 75 ? "B" : "C");
-        const reasonText = [k.deduction_reason || extra.deduction_reason, k.notes || extra.notes].filter(Boolean).join(" · ") || "-";
-        const gradeBadge = gradeVal === "A" ? `<span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold">A</span>` : gradeVal === "B" ? `<span class="px-2 py-0.5 rounded bg-amber-500 text-white font-bold">B</span>` : `<span class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold">C</span>`;
-        return `<tr><td class="py-2 px-2 font-semibold">${k.month_key}</td><td class="py-2 px-2 font-medium text-slate-900">${emp ? emp.full_name : "-"}</td><td class="py-2 px-2 font-bold text-slate-700">${emp ? emp.nickname || "-" : "-"}</td><td class="py-2 px-2">${sopVal.toFixed(2)}</td><td class="py-2 px-2 font-semibold">${discVal.toFixed(1)}</td><td class="py-2 px-2 font-extrabold text-slate-900">${netVal.toFixed(2)}</td><td class="py-2 px-2">${gradeBadge}</td><td class="py-2 px-2 text-slate-600">${reasonText}</td></tr>`;
-      }).join("");
+      window._kpiAllowedRows = rows;
+      renderFilteredKpiTable();
     }
 
     // ==================== เช็กอิน–เอาต์ & ยูทิลิตี้อื่นๆ ====================
