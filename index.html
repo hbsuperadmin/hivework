@@ -1777,11 +1777,17 @@
         if (tabEl) {
           const isHiddenNow = tabEl.classList.contains("hidden");
           const isHrOnly = tabEl.classList.contains("hr-only");
+          const isMgrOnly = tabEl.classList.contains("manager-only");
           tabEl.className = k === tab
             ? "shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-orange-500 text-white font-semibold"
             : "shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold";
           if (isHiddenNow) tabEl.classList.add("hidden");
           if (isHrOnly) tabEl.classList.add("hr-only");
+          if (isMgrOnly) tabEl.classList.add("manager-only");
+          if (tId === "tabKpi" && !isManagerRole()) {
+            tabEl.classList.add("hidden");
+            tabEl.style.display = "none";
+          }
         }
       });
       if (tab === "career") loadDossierData();
