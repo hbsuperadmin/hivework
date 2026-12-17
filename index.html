@@ -63,8 +63,8 @@
 
         <div class="flex items-center gap-1.5 text-xs overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap max-w-full">
           <div class="relative">
-            <button type="button" onclick="toggleNotifDropdown()" class="relative px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold flex items-center gap-1">
-              <span>🔔</span>
+            <button type="button" onclick="toggleNotifDropdown()" title="แจ้งเตือน" class="relative px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold flex items-center gap-1">
+              <span class="hidden sm:inline">🔔</span><span class="sm:hidden text-xs">แจ้งเตือน</span>
               <span id="notifBadgeCount" class="px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px]">0</span>
             </button>
             <div id="notifDropdown" class="hidden fixed left-3 right-3 sm:left-24 sm:right-auto top-16 w-auto sm:w-96 max-w-[calc(100vw-24px)] bg-white rounded-2xl shadow-xl border border-slate-200 p-3.5 z-50 space-y-2.5 text-left">
@@ -144,7 +144,7 @@
             <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#d2cbeb">SL / BL / AL</span>
             <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#f074b1">H / Holiday</span>
             <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-white" style="background-color:#8e7cc3">LWP</span>
-            <span class="text-slate-400">• ทำงาน 5 วัน / หยุด 2 วัน · แสดงเฉพาะพนักงานที่ยังปฏิบัติงานอยู่</span>
+            <span class="hidden sm:inline text-slate-400">• ทำงาน 5 วัน / หยุด 2 วัน · แสดงเฉพาะพนักงานที่ยังปฏิบัติงานอยู่</span>
           </div>
         </div>
 
@@ -1602,6 +1602,15 @@
         }
       });
 
+      const schedView = document.getElementById("viewSchedule");
+      if (schedView) {
+        const legendRow = schedView.querySelector("div.flex.flex-wrap.items-center.gap-2.pt-2");
+        if (legendRow) {
+          legendRow.classList.toggle("hidden", mobile);
+          legendRow.style.display = mobile ? "none" : "";
+        }
+      }
+
       const plannerCard = document.getElementById("superadminSchedulePlannerCard");
       if (plannerCard) plannerCard.classList.toggle("hidden", mobile || !isHrOrExec());
 
@@ -2690,12 +2699,12 @@
       const minColWidth = scheduleHorizon === "week" ? "min-w-[110px]" : "min-w-[54px]";
 
       document.getElementById("visualScheduleHead").innerHTML = `
-        <th class="py-3 px-4 text-left font-bold min-w-[165px] sm:min-w-[240px] sticky left-0 bg-white z-20 border-r border-slate-900">รูป · ชื่อ · ตำแหน่ง</th>
+        <th class="py-3 px-4 text-left font-bold text-slate-800 tracking-wide min-w-[165px] sm:min-w-[240px] sticky left-0 bg-slate-50 z-20 border-r border-b border-slate-800">พนักงาน</th>
         ${daysArr.map((d) => {
           const isToday = d.iso === todayIso;
-          return `<th class="py-2 px-1 text-center ${minColWidth} border-r border-slate-900 ${isToday ? "border-b-4 border-b-orange-500 bg-orange-50/40" : ""}">
-            <div class="text-[11px] font-medium ${isToday ? "text-orange-600" : "text-slate-400"}">${d.dayShort}</div>
-            <div class="text-sm font-extrabold ${isToday ? "text-orange-600" : "text-slate-800"}">${d.dayNum}</div>
+          return `<th class="py-2 px-1.5 text-center ${minColWidth} border-r border-b border-slate-800 transition ${isToday ? "bg-orange-50/90 border-b-4 border-b-orange-500" : "bg-slate-50/70"}">
+            <div class="text-[11px] font-semibold tracking-wide ${isToday ? "text-orange-600" : "text-slate-500"}">${d.dayShort}</div>
+            <div class="text-sm font-extrabold mt-0.5 ${isToday ? "text-orange-600" : "text-slate-900"}">${d.dayNum}</div>
           </th>`;
         }).join("")}
       `;
@@ -2767,15 +2776,17 @@
             centerLabel = m.label;
           }
 
-          return `<td class="p-0 border-r border-b border-slate-900 align-stretch">
-            <button type="button" onclick="goToShiftChangeForDate('${d.iso}')" style="${styleAttr}" class="w-full h-12 flex items-center justify-center transition hover:opacity-90 ${blockCls}">
-              <span class="text-xs font-extrabold tracking-wide">${centerLabel}</span>
+          const isBranchCodeLabel = ["RP", "RB", "S91", "L36", "RV", "HO", "SPL", "LIFE"].includes(String(centerLabel || "").toUpperCase());
+          const mobileCellText = (isMobileDevice() && isBranchCodeLabel) ? "" : centerLabel;
+          return `<td class="p-0 border-r border-b border-slate-700 align-stretch">
+            <button type="button" onclick="goToShiftChangeForDate('${d.iso}')" style="${styleAttr}" class="w-full h-12 flex items-center justify-center hover:brightness-95 ${blockCls}">
+              <span class="text-xs font-extrabold tracking-wide">${mobileCellText}</span>
             </button>
           </td>`;
         }).join("");
 
         return `<tr>
-          <td class="py-2 px-2.5 sm:px-3 sticky left-0 bg-white z-10 border-r border-slate-900 max-w-[175px] sm:max-w-none">
+          <td class="py-2 px-2.5 sm:px-3 sticky left-0 bg-white z-10 border-r border-b border-slate-700 max-w-[175px] sm:max-w-none">
             <div class="flex items-center gap-2.5">
               ${renderAvatarCircle(emp, "w-9 h-9", "text-xs")}
               <div class="min-w-0">
