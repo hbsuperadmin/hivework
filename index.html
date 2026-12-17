@@ -1623,6 +1623,12 @@
         }
       }
 
+      const mainEl = document.querySelector("#appShell > main");
+      if (mainEl) {
+        mainEl.classList.toggle("p-2", mobile);
+        mainEl.classList.toggle("p-4", !mobile);
+      }
+
       if (mobile) {
         const curSchedHidden = document.getElementById("viewSchedule")?.classList.contains("hidden");
         const curCheckHidden = document.getElementById("viewCheckin")?.classList.contains("hidden");
@@ -2698,13 +2704,14 @@
 
       const minColWidth = scheduleHorizon === "week" ? "min-w-[110px]" : "min-w-[54px]";
 
+      const mobileColWidth = scheduleHorizon === "week" ? "min-w-[46px] sm:min-w-[110px]" : "min-w-[42px] sm:min-w-[54px]";
       document.getElementById("visualScheduleHead").innerHTML = `
-        <th class="py-3 px-4 text-left font-bold text-slate-800 tracking-wide min-w-[165px] sm:min-w-[240px] sticky left-0 bg-slate-50 z-20 border-r border-b border-slate-800">พนักงาน</th>
+        <th class="py-2.5 px-2.5 sm:px-4 text-left font-bold text-slate-800 tracking-wide min-w-[124px] max-w-[132px] sm:min-w-[240px] sm:max-w-none sticky left-0 bg-slate-50 z-20 border-r border-b border-slate-800">พนักงาน</th>
         ${daysArr.map((d) => {
           const isToday = d.iso === todayIso;
-          return `<th class="py-2 px-1.5 text-center ${minColWidth} border-r border-b border-slate-800 transition ${isToday ? "bg-orange-50/90 border-b-4 border-b-orange-500" : "bg-slate-50/70"}">
-            <div class="text-[11px] font-semibold tracking-wide ${isToday ? "text-orange-600" : "text-slate-500"}">${d.dayShort}</div>
-            <div class="text-sm font-extrabold mt-0.5 ${isToday ? "text-orange-600" : "text-slate-900"}">${d.dayNum}</div>
+          return `<th class="py-2 px-1 sm:px-1.5 text-center ${mobileColWidth} border-r border-b border-slate-800 transition ${isToday ? "bg-orange-50/90 border-b-4 border-b-orange-500" : "bg-slate-50/70"}">
+            <div class="text-[10px] sm:text-[11px] font-semibold tracking-wide ${isToday ? "text-orange-600" : "text-slate-500"}">${d.dayShort}</div>
+            <div class="text-xs sm:text-sm font-extrabold mt-0.5 ${isToday ? "text-orange-600" : "text-slate-900"}">${d.dayNum}</div>
           </th>`;
         }).join("")}
       `;
@@ -2776,22 +2783,20 @@
             centerLabel = m.label;
           }
 
-          const isBranchCodeLabel = ["RP", "RB", "S91", "L36", "RV", "HO", "SPL", "LIFE"].includes(String(centerLabel || "").toUpperCase());
-          const mobileCellText = (isMobileDevice() && isBranchCodeLabel) ? "" : centerLabel;
           return `<td class="p-0 border-r border-b border-slate-700 align-stretch">
             <button type="button" onclick="goToShiftChangeForDate('${d.iso}')" style="${styleAttr}" class="w-full h-12 flex items-center justify-center hover:brightness-95 ${blockCls}">
-              <span class="text-xs font-extrabold tracking-wide">${mobileCellText}</span>
+              <span class="text-[10px] sm:text-xs font-extrabold tracking-wide leading-tight">${centerLabel}</span>
             </button>
           </td>`;
         }).join("");
 
         return `<tr>
-          <td class="py-2 px-2.5 sm:px-3 sticky left-0 bg-white z-10 border-r border-b border-slate-700 max-w-[175px] sm:max-w-none">
-            <div class="flex items-center gap-2.5">
-              ${renderAvatarCircle(emp, "w-9 h-9", "text-xs")}
+          <td class="py-1.5 px-2 sm:px-3 sticky left-0 bg-white z-10 border-r border-b border-slate-700 min-w-[124px] max-w-[132px] sm:min-w-[240px] sm:max-w-none">
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+              ${renderAvatarCircle(emp, "w-7 h-7 sm:w-9 sm:h-9", "text-[10px] sm:text-xs")}
               <div class="min-w-0">
-                <div class="font-bold text-slate-900 text-xs truncate">${emp.full_name}</div>
-                <div class="text-[11px] text-slate-500 truncate">${emp.position_title || "-"}</div>
+                <div class="font-bold text-slate-900 text-[11px] sm:text-xs truncate">${emp.full_name}</div>
+                <div class="hidden sm:block text-[11px] text-slate-500 truncate">${emp.position_title || "-"}</div>
               </div>
             </div>
           </td>
