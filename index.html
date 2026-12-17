@@ -1359,35 +1359,42 @@
     let activeDossierTab = "overview";
 
     const SPECIAL_HOLIDAYS_BY_MM = {
-      "01": [{ day: "01", name: "วันขึ้นปีใหม่" }],
-      "02": [{ day: "21", name: "วันมาฆบูชา" }],
+      "01": [{ day: "01", name: "วันขึ้นปีใหม่", mode: "closed" }],
+      "02": [{ day: "21", name: "วันมาฆบูชา", mode: "swap" }],
       "04": [
-        { day: "06", name: "วันจักรี" },
-        { day: "13", name: "วันสงกรานต์" },
-        { day: "14", name: "วันสงกรานต์" },
-        { day: "15", name: "วันสงกรานต์" }
+        { day: "06", name: "วันจักรี", mode: "swap" },
+        { day: "13", name: "วันสงกรานต์", mode: "closed" },
+        { day: "14", name: "วันสงกรานต์", mode: "closed" },
+        { day: "15", name: "วันสงกรานต์", mode: "closed" }
       ],
       "05": [
-        { day: "01", name: "วันแรงงานแห่งชาติ" },
-        { day: "04", name: "วันฉัตรมงคล" },
-        { day: "20", name: "วันวิสาขบูชา" }
+        { day: "01", name: "วันแรงงานแห่งชาติ", mode: "closed" },
+        { day: "04", name: "วันฉัตรมงคล", mode: "swap" },
+        { day: "20", name: "วันวิสาขบูชา", mode: "swap" }
       ],
-      "06": [{ day: "03", name: "วันเฉลิมพระชนมพรรษา สมเด็จพระบรมราชินี" }],
+      "06": [{ day: "03", name: "วันเฉลิมพระชนมพรรษา สมเด็จพระบรมราชินี", mode: "swap" }],
       "07": [
-        { day: "18", name: "วันอาสาฬหบูชา" },
-        { day: "28", name: "วันเฉลิมพระชนมพรรษา ร.10" }
+        { day: "18", name: "วันอาสาฬหบูชา", mode: "swap" },
+        { day: "28", name: "วันเฉลิมพระชนมพรรษา ร.10", mode: "swap" }
       ],
-      "08": [{ day: "12", name: "วันแม่แห่งชาติ" }],
+      "08": [{ day: "12", name: "วันแม่แห่งชาติ", mode: "swap" }],
       "10": [
-        { day: "13", name: "วันนวมินทรมหาราช" },
-        { day: "23", name: "วันปิยมหาราช" }
+        { day: "13", name: "วันนวมินทรมหาราช", mode: "swap" },
+        { day: "23", name: "วันปิยมหาราช", mode: "swap" }
       ],
       "12": [
-        { day: "05", name: "วันพ่อแห่งชาติ" },
-        { day: "30", name: "วันหยุดพิเศษ" },
-        { day: "31", name: "วันสิ้นปี" }
+        { day: "05", name: "วันพ่อแห่งชาติ", mode: "swap" },
+        { day: "30", name: "วันหยุดพิเศษ", mode: "closed" },
+        { day: "31", name: "วันสิ้นปี", mode: "closed" }
       ]
     };
+
+    function getCompanyHolidayMetaByIso(isoDateStr) {
+      if (!isoDateStr || !isoDateStr.includes("-")) return null;
+      const [, mm, dd] = isoDateStr.split("-");
+      const list = SPECIAL_HOLIDAYS_BY_MM[mm] || [];
+      return list.find((h) => h.day === dd) || null;
+    }
 
     const DAY_CODE_TH = { Mon: "จันทร์", Tue: "อังคาร", Wed: "พุธ", Thu: "พฤหัสบดี", Fri: "ศุกร์", Sat: "เสาร์", Sun: "อาทิตย์" };
     const DAY_SHORT_TH = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
@@ -2090,8 +2097,13 @@
 
       chipsEl.innerHTML = list.map((item) => {
         const fullIso = `${yyyy}-${mm}-${item.day}`;
+        if (item.mode === "closed") {
+          return `<div class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-900 border border-rose-200 font-semibold">
+            วันที่ ${parseInt(item.day, 10)} ${MONTHS_TH[monthIdx]} · ${item.name} <span class="ml-1 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">ปิดทำการ (หยุดอัตโนมัติ)</span>
+          </div>`;
+        }
         return `<button type="button" onclick="applySpecialHolidayDate('${fullIso}', '${item.name}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-orange-50 text-slate-800 hover:text-orange-700 border border-amber-300 font-semibold transition">
-          วันที่ ${parseInt(item.day, 10)} ${MONTHS_TH[monthIdx]} · ${item.name}
+          วันที่ ${parseInt(item.day, 10)} ${MONTHS_TH[monthIdx]} · ${item.name} <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">สลับวันหยุด</span>
         </button>`;
       }).join("");
     }
@@ -2654,7 +2666,11 @@
 
           let blockCls = defaultCellMeta.blockCls, centerLabel = defaultCellMeta.label;
 
-          if (leaveRow) {
+          const companyHol = getCompanyHolidayMetaByIso(d.iso);
+          if (companyHol && companyHol.mode === "closed") {
+            blockCls = "bg-rose-100/90 text-rose-900";
+            centerLabel = "ปิดทำการ";
+          } else if (leaveRow) {
             blockCls = leaveRow.leave_type === "h_day" ? "bg-pink-100 text-pink-900" : "bg-purple-100 text-purple-950";
             centerLabel = getLeaveDisplayName(leaveRow.leave_type, emp);
           } else if ((att && (att.status === "absent" || att.work_mode === "off")) || (!att && offSet.has(d.dayCode))) {
@@ -2739,13 +2755,14 @@
       const locCounts = { RP: 0, L36: 0, S91: 0, RB: 0, RV: 0, HO: 0, WFH: 0 };
 
       const workingItems = [];
+      const todayClosedHol = getCompanyHolidayMetaByIso(todayIso);
       employeesData.forEach((emp) => {
         if (isEmployeeResigned(emp)) return;
         const defaultCell = getEmployeeDefaultCellDisplay(emp, dayCode);
         const offSet = new Set(emp.weekly_off_days || ["Sun"]);
         const att = atts.find((a) => a.employee_id === emp.id);
         const lv = leaves.find((l) => l.employee_id === emp.id);
-        const isOffToday = (att && att.field_activity_note === "CODE:W") || (!att && offSet.has(dayCode));
+        const isOffToday = (todayClosedHol && todayClosedHol.mode === "closed") || (att && att.field_activity_note === "CODE:W") || (!att && offSet.has(dayCode));
 
         if (lv) { leaveCnt++; return; }
         if (isOffToday) { offCnt++; return; }
