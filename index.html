@@ -72,20 +72,24 @@
                 <span class="font-bold text-xs text-slate-900">แจ้งเตือนการเปลี่ยนเวลา / จุดเข้างาน</span>
                 <button type="button" onclick="toggleNotifDropdown()" class="px-2 py-0.5 rounded bg-slate-100 text-xs text-slate-600 font-bold">✕</button>
               </div>
-              <div id="notifListBody" class="max-h-72 overflow-y-auto space-y-2 text-xs"></div>
+              <div class="flex items-center justify-between gap-2 pb-1 border-b border-slate-100">
+        <span class="text-[11px] text-slate-500">รายการแจ้งเตือนล่าสุด</span>
+        <button type="button" onclick="acknowledgeAllNotifications()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">✓ รับทราบ</button>
+      </div>
+      <div id="notifListBody" class="max-h-72 overflow-y-auto space-y-2 text-xs"></div>
             </div>
           </div>
 
-          <button onclick="switchTab('dashboard')" id="tabDashboard" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ภาพรวมวันนี้</button>
-          <button onclick="switchTab('schedule')" id="tabSchedule" class="shrink-0 px-3 py-1.5 rounded-lg bg-orange-500 text-white font-semibold">ตารางงาน</button>
-          <button onclick="switchTab('career')" id="tabCareer" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ประวัติส่วนตัว</button>
-          <button onclick="switchTab('shiftchange')" id="tabShiftchange" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">เปลี่ยนกะ/สาขา & สลับวันหยุด</button>
-          <button onclick="switchTab('leave')" id="tabLeave" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ยื่นใบลา</button>
-          <button onclick="switchTab('kpi')" id="tabKpi" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ประเมิน KPI</button>
-          <button onclick="switchTab('employees')" id="tabEmployees" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">แฟ้มประวัติพนักงาน</button>
-          <button onclick="switchTab('checkin')" id="tabCheckin" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">เช็กอิน–เอาต์</button>
-          <button type="button" onclick="openChangePasswordModal()" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold">เปลี่ยนรหัสผ่าน</button>
-          <button type="button" onclick="logoutUser()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">ออกจากระบบ</button>
+          <button onclick="switchTab('dashboard')" id="tabDashboard" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ภาพรวมวันนี้</button>
+          <button onclick="switchTab('schedule')" id="tabSchedule" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-orange-500 text-white font-semibold">ตารางงาน</button>
+          <button onclick="switchTab('career')" id="tabCareer" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ประวัติส่วนตัว</button>
+          <button onclick="switchTab('shiftchange')" id="tabShiftchange" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">เปลี่ยนกะ/สาขา & สลับวันหยุด</button>
+          <button onclick="switchTab('leave')" id="tabLeave" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ยื่นใบลา</button>
+          <button onclick="switchTab('kpi')" id="tabKpi" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ประเมิน KPI</button>
+          <button onclick="switchTab('employees')" id="tabEmployees" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">แฟ้มประวัติพนักงาน</button>
+          <button onclick="switchTab('checkin')" id="tabCheckin" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">เช็กอิน–เอาต์</button>
+          <button type="button" onclick="openChangePasswordModal()" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold">เปลี่ยนรหัสผ่าน</button>
+          <button type="button" onclick="logoutUser()" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">ออกจากระบบ</button>
         </div>
       </div>
     </header>
@@ -302,9 +306,9 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 whitespace-nowrap">
                   <th class="py-2.5 px-3">รหัส</th>
-                  <th class="py-2.5 px-3">ชื่อจริง - นามสกุล</th>
+                  <th class="py-2.5 px-3 min-w-[160px]">ชื่อจริง - นามสกุล</th>
                   <th class="py-2.5 px-3">ชื่อเล่น</th>
                   <th class="py-2.5 px-3">จุดเข้างาน</th>
                   <th class="py-2.5 px-3">กะเวลา</th>
@@ -515,7 +519,7 @@
                   <option value="personal">ลากิจ</option>
                   <option value="sick">ลาป่วย</option>
                   <option value="annual">ลาพักร้อน</option>
-                  <option value="h_day">วันหยุดประจำปี (H13 / H18)</option>
+                  <option value="h_day">วันหยุดประจำปี</option>
                   <option value="hdl">ลาครึ่งวัน</option>
                   <option value="hds">ลาป่วยครึ่งวัน</option>
                   <option value="training">อบรม / ดูงาน</option>
@@ -966,7 +970,7 @@
           </div>
           <div class="space-y-2">
             <label class="block text-xs font-semibold">ถ่ายรูปยืนยัน *</label>
-            <input type="file" id="cameraInput" accept="image/*" capture="environment" required class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
+            <input type="file" id="cameraInput" accept="image/jpeg,image/png,image/webp" capture="environment" required class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
             <canvas id="previewCanvas" class="hidden w-full rounded-xl border border-slate-300"></canvas>
           </div>
           <button type="submit" id="submitBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">ยืนยันบันทึกเวลา</button>
@@ -1481,7 +1485,37 @@
       const mobile = isMobileDevice();
       document.getElementById("desktopBlock").classList.toggle("hidden", mobile);
       document.getElementById("checkinForm").classList.toggle("hidden", !mobile);
+      applyMobileFocusedMode();
     }
+    function applyMobileFocusedMode() {
+      const mobile = isMobileDevice();
+      const desktopOnlyNavIds = ["tabDashboard", "tabCareer", "tabShiftchange", "tabLeave", "tabKpi", "tabEmployees"];
+      desktopOnlyNavIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", mobile || (id === "tabEmployees" && !isHrOrExec()));
+      });
+
+      const plannerCard = document.getElementById("superadminSchedulePlannerCard");
+      if (plannerCard) plannerCard.classList.toggle("hidden", mobile || !isHrOrExec());
+
+      const schedToolbar = document.querySelector("#viewSchedule > div.no-print");
+      if (schedToolbar) {
+        const filterRow = schedToolbar.querySelector("div.flex.flex-wrap.items-center.justify-between");
+        if (filterRow) {
+          const leftFilters = filterRow.querySelector("div.flex.flex-wrap.items-center.gap-2");
+          if (leftFilters) leftFilters.classList.toggle("hidden", mobile);
+        }
+      }
+
+      if (mobile) {
+        const curSchedHidden = document.getElementById("viewSchedule")?.classList.contains("hidden");
+        const curCheckHidden = document.getElementById("viewCheckin")?.classList.contains("hidden");
+        if (curSchedHidden && curCheckHidden) {
+          switchTab("schedule");
+        }
+      }
+    }
+
 
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition((pos) => { gpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude }; }, () => {});
@@ -1573,10 +1607,15 @@
       onLeaveTypeChange();
       renderSelectedMonthHolidays(todayStr);
       await loadDashboardData();
+      applyMobileFocusedMode();
       resetIdleLogoutTimer();
     }
 
     function switchTab(tab) {
+      if (tab === "employees" && !isHrOrExec()) { tab = "schedule"; }
+      if (isMobileDevice() && !["schedule", "checkin"].includes(tab)) {
+        tab = "schedule";
+      }
       const map = {
         career: ["viewCareer", "tabCareer"],
         schedule: ["viewSchedule", "tabSchedule"],
@@ -1973,7 +2012,7 @@
         const hInfo = getEffectiveQuotaInfo("h_day", currentUserEmp, isoDateStr);
         const annInfo = getEffectiveQuotaInfo("annual", currentUserEmp, isoDateStr);
         const hTag = currentUserEmp.tenure_tier === "old_18" ? "H18" : "H13";
-        quotaTextEl.textContent = `สิทธิ์วันหยุดประจำปี ${yearBe} (${hTag}): คงเหลือ ${hInfo ? hInfo.remaining : 0}/${hInfo ? hInfo.totalQuota : 0} วัน · ลาพักร้อนคงเหลือ: ${annInfo ? annInfo.remaining : 0} วัน`;
+        quotaTextEl.textContent = `สิทธิ์วันหยุดประจำปี ${yearBe}: คงเหลือ ${hInfo ? hInfo.remaining : 0}/${hInfo ? hInfo.totalQuota : 0} วัน · ลาพักร้อนคงเหลือ: ${annInfo ? annInfo.remaining : 0} วัน`;
         quotaRuleEl.textContent = parseInt(mm, 10) <= 5
           ? "พักร้อนปีก่อนสะสมใช้ได้ถึง 31/05"
           : "หลัง 31/05 ใช้เฉพาะสิทธิ์ปีปัจจุบัน";
@@ -2408,7 +2447,7 @@
               <div><b>วันหยุดประจำสัปดาห์:</b> <span class="font-bold text-orange-700">วัน${offDays}</span></div>
             </div>
             <div class="border border-orange-200 rounded-xl p-4 space-y-2 bg-orange-50/40">
-              <div class="font-bold text-sm text-slate-900">สิทธิ์วันหยุดประจำปี (${isH18 ? "H18" : "H13"}) ปี 2569</div>
+              <div class="font-bold text-sm text-slate-900">สิทธิ์วันหยุดประจำปี ปี 2569</div>
               <div class="grid grid-cols-3 gap-2 text-center pt-1">
                 <div class="p-2 rounded-xl bg-white border border-slate-200">
                   <div class="text-[11px] text-slate-500">สิทธิ์ทั้งหมด</div>
@@ -2501,7 +2540,7 @@
         personal: "ลากิจ",
         sick: "ลาป่วย",
         annual: "ลาพักร้อน",
-        h_day: isH18 ? "H18" : "H13",
+        h_day: "วันหยุดประจำปี",
         hdl: "ลาครึ่งวัน",
         hds: "ลาป่วยครึ่งวัน",
         training: "อบรม / ดูงาน",
@@ -2529,7 +2568,7 @@
       const minColWidth = scheduleHorizon === "week" ? "min-w-[110px]" : "min-w-[54px]";
 
       document.getElementById("visualScheduleHead").innerHTML = `
-        <th class="py-3 px-4 text-left font-bold min-w-[240px] sticky left-0 bg-white z-20 border-r border-slate-200">รูป · ชื่อ · ตำแหน่ง</th>
+        <th class="py-3 px-4 text-left font-bold min-w-[165px] sm:min-w-[240px] sticky left-0 bg-white z-20 border-r border-slate-200">รูป · ชื่อ · ตำแหน่ง</th>
         ${daysArr.map((d) => {
           const isToday = d.iso === todayIso;
           return `<th class="py-2 px-1 text-center ${minColWidth} border-r border-slate-200 ${isToday ? "border-b-4 border-b-orange-500 bg-orange-50/40" : ""}">
@@ -2599,7 +2638,7 @@
         }).join("");
 
         return `<tr>
-          <td class="py-2 px-3 sticky left-0 bg-white z-10 border-r border-slate-200">
+          <td class="py-2 px-2.5 sm:px-3 sticky left-0 bg-white z-10 border-r border-slate-200 max-w-[175px] sm:max-w-none">
             <div class="flex items-center gap-2.5">
               ${renderAvatarCircle(emp, "w-9 h-9", "text-xs")}
               <div class="min-w-0">
@@ -2672,7 +2711,7 @@
           statusBadge = `<span class="px-2.5 py-0.5 rounded ${m.pillCls}">${m.label}</span>`;
         }
 
-        workingItems.push({ locCode, html: `<tr>
+        workingItems.push({ locCode, html: `<tr class="whitespace-nowrap">
           <td class="py-2 px-2.5 font-bold text-slate-900">${emp.emp_code}</td>
           <td class="py-2 px-2.5"><div class="flex items-center gap-2">${renderAvatarCircle(emp, "w-7 h-7", "text-[10px]")}<span class="font-medium text-slate-900">${emp.full_name}</span></div></td>
           <td class="py-2 px-2.5 font-semibold text-slate-700">${emp.nickname || "-"}</td>
@@ -2848,7 +2887,7 @@
         document.getElementById("leaveQuotaSummaryText").textContent = `${labelName}: ตามเงื่อนไขที่กำหนด`;
         document.getElementById("leaveQuotaQuickBadge").textContent = "ตามระเบียบ";
       }
-      document.getElementById("leavePolicyHint").innerHTML = `<b>เงื่อนไข${labelName}:</b> กรุณายื่นล่วงหน้าตามระเบียบบริษัท และระบุผู้รับผิดชอบงานแทนให้ชัดเจน`;
+      document.getElementById("leavePolicyHint").innerHTML = `<b>เงื่อนไขการใช้วันหยุดประจำปี:</b> กรุณายื่นล่วงหน้าตามระเบียบบริษัท และระบุผู้รับผิดชอบงานแทนให้ชัดเจน`;
     }
 
     function resetLeaveForm() {
@@ -3094,9 +3133,11 @@
         const boxH = Math.max(64, canvas.height * 0.09);
         ctx.fillStyle = "rgba(0,0,0,0.72)"; ctx.fillRect(0, canvas.height - boxH, canvas.width, boxH);
         ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.max(14, Math.round(canvas.width * 0.028))}px sans-serif`;
-        ctx.fillText(`${empLabel} | ${actionType === "check_in" ? "เข้างาน" : "เลิกงาน"}`, 16, canvas.height - boxH + 24);
+        const dateOnlyStr = new Date().toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", year: "numeric", month: "short", day: "numeric" });
+        const timeOnlyStr = new Date().toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " น.";
+        ctx.fillText(`${empLabel} · ${actionType === "check_in" ? "เช็กอิน" : "เช็กเอาต์"}`, 16, canvas.height - boxH + 24);
         ctx.font = `${Math.max(12, Math.round(canvas.width * 0.023))}px sans-serif`;
-        ctx.fillText(`เวลา: ${nowStr}`, 16, canvas.height - 14);
+        ctx.fillText(`วันที่ ${dateOnlyStr} | เวลา ${timeOnlyStr}`, 16, canvas.height - 14);
         canvas.classList.remove("hidden"); canvas.toBlob((blob) => { stampedBlob = blob; }, "image/jpeg", 0.85);
       };
       img.src = URL.createObjectURL(file);
@@ -3190,13 +3231,42 @@
       alert(`ตั้งรหัสผ่านใหม่ให้ ${empCode} เรียบร้อยแล้ว`);
     }
     function toggleNotifDropdown() { document.getElementById("notifDropdown").classList.toggle("hidden"); }
+    function getAckNotifIds() {
+      try { return new Set(JSON.parse(localStorage.getItem("hivework_ack_notifs") || "[]")); } catch { return new Set(); }
+    }
+    function saveAckNotifIds(setObj) {
+      localStorage.setItem("hivework_ack_notifs", JSON.stringify(Array.from(setObj)));
+    }
+    async function acknowledgeNotificationItem(notifId) {
+      const ackSet = getAckNotifIds();
+      if (notifId) ackSet.add(String(notifId));
+      saveAckNotifIds(ackSet);
+      await loadNotifications();
+    }
+    async function acknowledgeAllNotifications() {
+      const list = window._latestNotifList || [];
+      const ackSet = getAckNotifIds();
+      list.forEach((n, i) => ackSet.add(String(n.id || `idx_${i}`)));
+      saveAckNotifIds(ackSet);
+      await loadNotifications();
+      toggleNotifDropdown();
+    }
     async function loadNotifications() {
       const { data } = await sb.from("schedule_notifications").select("*").order("created_at", { ascending: false }).limit(20);
-      const list = data || [];
-      document.getElementById("notifBadgeCount").textContent = list.length;
-      document.getElementById("notifListBody").innerHTML = list.length
-        ? list.map((n) => `<div class="p-2 rounded-xl bg-amber-50 border border-amber-200 text-slate-800">${n.message || ""}</div>`).join("")
-        : `<div class="text-slate-400 text-center py-4">ยังไม่มีแจ้งเตือน</div>`;
+      const rawList = data || [];
+      window._latestNotifList = rawList;
+      const ackSet = getAckNotifIds();
+      const unacked = rawList.filter((n, i) => !ackSet.has(String(n.id || `idx_${i}`)));
+      document.getElementById("notifBadgeCount").textContent = unacked.length;
+      document.getElementById("notifListBody").innerHTML = unacked.length
+        ? unacked.map((n, i) => {
+            const nid = String(n.id || `idx_${i}`);
+            return `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-slate-800 flex items-start justify-between gap-2">
+              <span class="leading-relaxed">${n.message || ""}</span>
+              <button type="button" onclick="acknowledgeNotificationItem('${nid}')" class="shrink-0 px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold">รับทราบ</button>
+            </div>`;
+          }).join("")
+        : `<div class="text-slate-400 text-center py-4">รับทราบแจ้งเตือนทั้งหมดแล้ว</div>`;
     }
 
     function updateLiveHeaderClock() {
