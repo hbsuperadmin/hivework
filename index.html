@@ -86,7 +86,7 @@
           <button onclick="switchTab('shiftchange')" id="tabShiftchange" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">เปลี่ยนกะ/สาขา & สลับวันหยุด</button>
           <button onclick="switchTab('leave')" id="tabLeave" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ยื่นใบลา</button>
           <button onclick="switchTab('kpi')" id="tabKpi" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ประเมิน KPI</button>
-          <button onclick="switchTab('employees')" id="tabEmployees" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">แฟ้มประวัติพนักงาน</button>
+          <button onclick="switchTab('employees')" id="tabEmployees" class="hr-only hidden shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">แฟ้มประวัติพนักงาน</button>
           <button onclick="switchTab('checkin')" id="tabCheckin" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">เช็กอิน–เอาต์</button>
           <button type="button" onclick="openChangePasswordModal()" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold">เปลี่ยนรหัสผ่าน</button>
           <button type="button" onclick="logoutUser()" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">ออกจากระบบ</button>
@@ -684,7 +684,7 @@
             </div>
             <div id="kpiSopFieldWrap">
               <label class="block text-xs font-semibold mb-1">คะแนนขั้นตอนงาน (เต็ม 80 + โบนัส)</label>
-              <input type="number" step="0.25" min="0" max="100" id="kpiQuickSopTotal" value="80" oninput="applyQuickKpiScore()" class="w-full border border-sky-300 rounded-xl px-3 py-2 text-sm bg-sky-50/60 font-bold text-sky-950" />
+              <input type="number" step="0.25" min="0" max="80" id="kpiQuickSopTotal" value="80" oninput="applyQuickKpiScore()" class="w-full border border-sky-300 rounded-xl px-3 py-2 text-sm bg-sky-50/60 font-bold text-sky-950" />
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">คะแนนวินัย (เต็ม 20)</label>
@@ -1502,7 +1502,13 @@
       const desktopOnlyNavIds = ["tabDashboard", "tabCareer", "tabShiftchange", "tabLeave", "tabKpi", "tabEmployees"];
       desktopOnlyNavIds.forEach((id) => {
         const el = document.getElementById(id);
-        if (el) el.classList.toggle("hidden", mobile || (id === "tabEmployees" && !isHrOrExec()));
+        if (el) {
+          if (id === "tabEmployees") {
+            el.classList.toggle("hidden", mobile || !isHrOrExec());
+          } else {
+            el.classList.toggle("hidden", mobile);
+          }
+        }
       });
 
       const plannerCard = document.getElementById("superadminSchedulePlannerCard");
@@ -1610,6 +1616,8 @@
         ? "สิทธิ์ฝ่ายบุคคล/ผู้บริหาร/Superadmin: แสดงผลประเมินตามสิทธิ์"
         : (currentUserEmp?.role === "supervisor" ? "สิทธิ์หัวหน้า: แสดงผลประเมินเฉพาะของตนเองและลูกน้อง" : "สิทธิ์พนักงานทั่วไป: แสดงผลประเมินเฉพาะของตนเองเท่านั้น");
 
+      const empTabBtnInit = document.getElementById("tabEmployees");
+      if (empTabBtnInit) empTabBtnInit.classList.toggle("hidden", !isHrOrExec());
       checkMobileGuard();
       await loadMasterData();
       await loadLeaveRequests();
@@ -3076,9 +3084,18 @@
 
     // ==================== ประเมิน KPI ====================
     function applyQuickKpiScore() {
-      const quickVal = parseFloat(document.getElementById("kpiQuickSopTotal")?.value || "80");
-      const base80 = Math.min(80, Math.max(0, quickVal));
-      const bonusVal = Math.max(0, quickVal - base80);
+      const inpEl = document.getElementById("kpiQuickSopTotal");
+      let quickVal = parseFloat(inpEl?.value || "0");
+      if (isNaN(quickVal)) quickVal = 0;
+      if (quickVal > 80) {
+        quickVal = 80;
+        if (inpEl) inpEl.value = "80";
+      } else if (quickVal < 0) {
+        quickVal = 0;
+        if (inpEl) inpEl.value = "0";
+      }
+      const base80 = quickVal;
+      const bonusVal = 0;
       const ratio = base80 / 80;
       const weights = [["sopListing", 10], ["sopInventory", 20], ["sopMarketing", 20], ["sopRoomReady", 5], ["sopDocs", 5], ["sopHandover", 10], ["sopCoordination", 10]];
       weights.forEach(([id, maxPts]) => { const el = document.getElementById(id); if (el) el.value = (maxPts * ratio).toFixed(2); });
@@ -3118,8 +3135,18 @@
     }
 
     function recalcKpiPreview() {
-      const sopSum = ["sopListing", "sopInventory", "sopMarketing", "sopRoomReady", "sopDocs", "sopHandover", "sopCoordination", "sopBonus"].reduce((s, id) => s + parseFloat(document.getElementById(id).value || "0"), 0);
-      const disc = parseFloat(document.getElementById("kpiDiscInput").value || "0"), net = sopSum + disc, grade = net >= 90 ? "A" : net >= 75 ? "B" : "C";
+      const discEl = document.getElementById("kpiDiscInput");
+      let disc = parseFloat(discEl?.value || "0");
+      if (isNaN(disc)) disc = 0;
+      if (disc > 20) { disc = 20; if (discEl) discEl.value = "20"; }
+      if (disc < 0) { disc = 0; if (discEl) discEl.value = "0"; }
+
+      let sopSum = ["sopListing", "sopInventory", "sopMarketing", "sopRoomReady", "sopDocs", "sopHandover", "sopCoordination", "sopBonus"].reduce((s, id) => s + parseFloat(document.getElementById(id).value || "0"), 0);
+      if (sopSum > 80) sopSum = 80;
+      if (sopSum < 0) sopSum = 0;
+
+      const net = Math.min(100, sopSum + disc);
+      const grade = net >= 90 ? "A" : net >= 75 ? "B" : "C";
       document.getElementById("liveKpiNetPreview").textContent = `${net.toFixed(2)} (เกรด ${grade})`;
       renderKpiBreakdownChips(sopSum, disc);
       return { sopSum, disc, net, grade };
@@ -3134,6 +3161,11 @@
     document.getElementById("kpiFullForm").addEventListener("submit", async (e) => {
       e.preventDefault(); if (!isManagerRole()) return;
       const msg = document.getElementById("kpiFullMsg"), { sopSum, disc, net, grade } = recalcKpiPreview();
+      if (sopSum > 80 || disc > 20 || net > 100) {
+        msg.textContent = "คะแนนรวมต้องไม่เกิน 100 คะแนน (ขั้นตอนงานไม่เกิน 80 / วินัยไม่เกิน 20)";
+        msg.className = "text-sm text-center font-bold text-rose-600";
+        return;
+      }
       const baseKpiPayload = {
         employee_id: document.getElementById("kpiTargetEmp").value,
         month_key: document.getElementById("kpiTargetMonth").value,
@@ -3185,7 +3217,7 @@
       let error = null;
       let savedData = null;
       for (const payload of candidatePayloads) {
-        const res = await sb.from("monthly_kpi_scores").insert(payload).select();
+        const res = await sb.from("monthly_kpi_scores").upsert(payload, { onConflict: "employee_id,month_key" }).select();
         if (!res.error) {
           error = null;
           savedData = res.data;
