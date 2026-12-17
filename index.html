@@ -85,7 +85,7 @@
           <button onclick="switchTab('career')" id="tabCareer" title="ประวัติส่วนตัว" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">ประวัติ</span><span class="hidden sm:inline">ประวัติส่วนตัว</span></button>
           <button onclick="switchTab('shiftchange')" id="tabShiftchange" title="เปลี่ยนกะ/สาขา & สลับวันหยุด" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">สลับกะ</span><span class="hidden sm:inline">เปลี่ยนกะ/สาขา & สลับวันหยุด</span></button>
           <button onclick="switchTab('leave')" id="tabLeave" title="ยื่นใบลา" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">ใบลา</span><span class="hidden sm:inline">ยื่นใบลา</span></button>
-          <button onclick="switchTab('kpi')" id="tabKpi" title="ประเมิน KPI" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">KPI</span><span class="hidden sm:inline">ประเมิน KPI</span></button>
+          <button onclick="switchTab('kpi')" id="tabKpi" title="ประเมิน KPI" style="display:none" class="manager-only hidden shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">KPI</span><span class="hidden sm:inline">ประเมิน KPI</span></button>
           <button onclick="switchTab('employees')" id="tabEmployees" title="แฟ้มประวัติพนักงาน" style="display:none" class="hr-only hidden shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">แฟ้ม</span><span class="hidden sm:inline">แฟ้มประวัติพนักงาน</span></button>
           <button onclick="switchTab('checkin')" id="tabCheckin" title="เช็กอิน–เอาต์" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">เช็กอิน</span><span class="hidden sm:inline">เช็กอิน–เอาต์</span></button>
           <button type="button" onclick="openChangePasswordModal()" title="เปลี่ยนรหัสผ่าน" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold"><span class="sm:hidden text-xs font-bold">รหัส</span><span class="hidden sm:inline">เปลี่ยนรหัสผ่าน</span></button>
@@ -194,6 +194,7 @@
               </button>
             </div>
           </form>
+          <div id="adminPlanLeaveWarning" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 font-semibold"></div>
           <p id="adminPlanMsg" class="text-xs font-semibold text-emerald-700"></p>
         </div>
 
@@ -1377,6 +1378,7 @@
     let scheduleHorizon = "week";
     let scheduleOffset = 0;
     let activeDossierTab = "overview";
+    let adminPlannedSchedulesCache = {};
 
     const SPECIAL_HOLIDAYS_BY_MM = {
       "01": [{ day: "01", name: "วันขึ้นปีใหม่", mode: "closed" }],
@@ -1556,15 +1558,17 @@
       return m[emp.id] || emp.supervisor_id || null;
     }
     function isDirectSubordinate(targetEmp) {
-      if (!currentUserEmp || !targetEmp) return false;
-      return getEffectiveSupervisorId(targetEmp) === currentUserEmp.id;
+      if (!currentUserEmp || !currentUserEmp.id || !targetEmp || !targetEmp.id) return false;
+      const supId = getEffectiveSupervisorId(targetEmp);
+      return Boolean(supId && String(supId) === String(currentUserEmp.id));
     }
     function canViewOrManageSubordinate(targetEmpId) {
-      if (!currentUserEmp) return false;
+      if (!currentUserEmp || !targetEmpId) return false;
       if (isHrOrExec()) return true;
-      if (targetEmpId === currentUserEmp.id) return true;
+      if (String(targetEmpId) === String(currentUserEmp.id)) return true;
       if (currentUserEmp.role === "supervisor") {
-        const targetEmp = employeesData.find((x) => x.id === targetEmpId);
+        const targetEmp = employeesData.find((x) => String(x.id) === String(targetEmpId))
+          || allEmployeesIncludingResigned.find((x) => String(x.id) === String(targetEmpId));
         return isDirectSubordinate(targetEmp);
       }
       return false;
@@ -1720,7 +1724,11 @@
 
       document.querySelectorAll(".hr-only").forEach((el) => el.classList.toggle("hidden", !isHrOrExec()));
       document.querySelectorAll(".exec-only").forEach((el) => el.classList.toggle("hidden", !isExecOrSuperadmin()));
-      document.querySelectorAll(".manager-only").forEach((el) => el.classList.toggle("hidden", !isManagerRole()));
+      const showMgrMenu = !!isManagerRole();
+      document.querySelectorAll(".manager-only").forEach((el) => {
+        el.classList.toggle("hidden", !showMgrMenu);
+        if (el.id === "tabKpi") el.style.display = showMgrMenu ? "" : "none";
+      });
 
       const todayStr = toBangkokDateStr(new Date());
       document.getElementById("kpiTargetMonth").value = todayStr.slice(0, 7);
@@ -1749,6 +1757,7 @@
 
     function switchTab(tab) {
       if (tab === "employees" && !isHrOrExec()) { tab = "schedule"; }
+      if (tab === "kpi" && !isManagerRole()) { tab = "schedule"; }
       if (isMobileDevice() && !["schedule", "checkin"].includes(tab)) {
         tab = "schedule";
       }
@@ -1825,6 +1834,7 @@
       }
       const planDateInp = document.getElementById("planWorkDate");
       if (planDateInp && !planDateInp.value) planDateInp.value = toBangkokDateStr(new Date());
+      if (typeof checkAdminPlanLeaveOverlap === "function") checkAdminPlanLeaveOverlap();
 
       const carrySel = document.getElementById("carryTargetEmp");
       if (carrySel) {
@@ -2062,10 +2072,47 @@
 
     
     function getAdminPlannedScheduleMap() {
-      try { return JSON.parse(localStorage.getItem("hivework_admin_planned_schedule") || "{}"); } catch { return {}; }
+      let localMap = {};
+      try { localMap = JSON.parse(localStorage.getItem("hivework_admin_planned_schedule") || "{}"); } catch { localMap = {}; }
+      return { ...localMap, ...(adminPlannedSchedulesCache || {}) };
     }
     function saveAdminPlannedScheduleMap(m) {
-      localStorage.setItem("hivework_admin_planned_schedule", JSON.stringify(m));
+      adminPlannedSchedulesCache = { ...(m || {}) };
+      try { localStorage.setItem("hivework_admin_planned_schedule", JSON.stringify(m || {})); } catch {}
+    }
+
+    async function fetchAdminPlannedSchedulesFromSupabase(startIso, endIso) {
+      try {
+        let query = sb.from("admin_planned_schedules").select("*");
+        if (startIso) query = query.gte("work_date", startIso);
+        if (endIso) query = query.lte("work_date", endIso);
+        const { data, error } = await query;
+        if (error) {
+          return getAdminPlannedScheduleMap();
+        }
+        const merged = getAdminPlannedScheduleMap();
+        if (startIso && endIso) {
+          Object.keys(merged).forEach((k) => {
+            const dt = k.split("__")[1] || "";
+            if (dt >= startIso && dt <= endIso) {
+              delete merged[k];
+            }
+          });
+        }
+        (data || []).forEach((row) => {
+          if (row.employee_id && row.work_date) {
+            merged[`${String(row.employee_id)}__${row.work_date}`] = {
+              id: row.id,
+              location: row.location_code,
+              note: row.note || ""
+            };
+          }
+        });
+        saveAdminPlannedScheduleMap(merged);
+        return merged;
+      } catch {
+        return getAdminPlannedScheduleMap();
+      }
     }
 
     function syncLeaveYearMonthSelectorsFromYm(ymStr) {
@@ -2088,36 +2135,127 @@
       onLeaveMonthPickerChange();
     }
 
-    document.getElementById("adminAssignScheduleForm")?.addEventListener("submit", (e) => {
+    async function checkAdminPlanLeaveOverlap() {
+      const warnEl = document.getElementById("adminPlanLeaveWarning");
+      if (!warnEl) return;
+      const empId = String(document.getElementById("planEmpSelect")?.value || "");
+      const workDate = document.getElementById("planWorkDate")?.value || "";
+      if (!empId || !workDate) {
+        warnEl.classList.add("hidden");
+        warnEl.textContent = "";
+        return;
+      }
+
+      let matchedLeaves = (schedLeavesData || []).filter(
+        (l) => String(l.employee_id) === empId && l.status !== "rejected" && workDate >= l.start_date && workDate <= l.end_date
+      );
+
+      if (!matchedLeaves.length) {
+        const { data } = await sb
+          .from("leave_requests")
+          .select("*")
+          .eq("employee_id", empId)
+          .neq("status", "rejected")
+          .lte("start_date", workDate)
+          .gte("end_date", workDate);
+        matchedLeaves = data || [];
+      }
+
+      if (matchedLeaves.length) {
+        const empObj = allEmployeesIncludingResigned.find((x) => String(x.id) === empId);
+        const lvSummary = matchedLeaves
+          .map((l) => `${getLeaveDisplayName(l.leave_type, empObj)} (${l.start_date} ถึง ${l.end_date})`)
+          .join(", ");
+        warnEl.textContent = `⚠️ แจ้งเตือน: พนักงานมีรายการลางานในวันที่ ${workDate} — ${lvSummary} (ระบบยังคงแสดงสถานะการลาเป็นหลักในตาราง)`;
+        warnEl.classList.remove("hidden");
+      } else {
+        warnEl.classList.add("hidden");
+        warnEl.textContent = "";
+      }
+    }
+
+    document.getElementById("planEmpSelect")?.addEventListener("change", checkAdminPlanLeaveOverlap);
+    document.getElementById("planWorkDate")?.addEventListener("change", checkAdminPlanLeaveOverlap);
+
+    document.getElementById("adminAssignScheduleForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!isHrOrExec()) return;
-      const empId = document.getElementById("planEmpSelect").value;
+      const empId = String(document.getElementById("planEmpSelect").value || "");
       const workDate = document.getElementById("planWorkDate").value;
       const locVal = document.getElementById("planLocationSelect").value;
       const note = document.getElementById("planNoteInput").value.trim();
       if (!empId || !workDate) return;
+      await checkAdminPlanLeaveOverlap();
 
       const mapObj = getAdminPlannedScheduleMap();
-      const key = `${empId}__${workDate}`;
-      mapObj[key] = { location: locVal, note };
+      mapObj[`${empId}__${workDate}`] = { location: locVal, note };
       saveAdminPlannedScheduleMap(mapObj);
+
+      const { error: sbPlanErr } = await sb
+        .from("admin_planned_schedules")
+        .upsert(
+          {
+            employee_id: empId,
+            work_date: workDate,
+            location_code: locVal,
+            note: note || null,
+            created_by: currentUserEmp?.id || null,
+            updated_at: new Date().toISOString()
+          },
+          { onConflict: "employee_id,work_date" }
+        );
+      if (sbPlanErr) {
+        console.warn("Supabase admin_planned_schedules upsert warning:", sbPlanErr.message);
+      }
+
+      // Ensure the visible schedule period includes `workDate` so the change is immediately visible
+      const visibleDays = getScheduleDatesArray();
+      const isInView = visibleDays.some((d) => d.iso === workDate);
+      if (!isInView && workDate) {
+        const todayStr = toBangkokDateStr(new Date());
+        const base = new Date(todayStr + "T00:00:00");
+        const target = new Date(workDate + "T00:00:00");
+        if (scheduleHorizon === "month") {
+          scheduleOffset = (target.getFullYear() - base.getFullYear()) * 12 + (target.getMonth() - base.getMonth());
+        } else {
+          const baseDow = base.getDay();
+          const baseMon = new Date(base);
+          baseMon.setDate(base.getDate() + (baseDow === 0 ? -6 : 1 - baseDow));
+          const targetDow = target.getDay();
+          const targetMon = new Date(target);
+          targetMon.setDate(target.getDate() + (targetDow === 0 ? -6 : 1 - targetDow));
+          scheduleOffset = Math.round((targetMon - baseMon) / (7 * 24 * 60 * 60 * 1000));
+        }
+        await loadSchedulePeriodData();
+      } else {
+        renderVisualSchedule();
+      }
 
       const msgEl = document.getElementById("adminPlanMsg");
       if (msgEl) {
         msgEl.textContent = `บันทึกตารางวันที่ ${workDate} เรียบร้อยแล้ว`;
         setTimeout(() => { msgEl.textContent = ""; }, 3000);
       }
-      renderVisualSchedule();
     });
 
-    function clearAdminPlanForSelected() {
+    async function clearAdminPlanForSelected() {
       if (!isHrOrExec()) return;
-      const empId = document.getElementById("planEmpSelect").value;
+      const empId = String(document.getElementById("planEmpSelect").value || "");
       const workDate = document.getElementById("planWorkDate").value;
       if (!empId || !workDate) return;
       const mapObj = getAdminPlannedScheduleMap();
       delete mapObj[`${empId}__${workDate}`];
       saveAdminPlannedScheduleMap(mapObj);
+
+      const { error: sbDelErr } = await sb
+        .from("admin_planned_schedules")
+        .delete()
+        .eq("employee_id", empId)
+        .eq("work_date", workDate);
+      if (sbDelErr) {
+        console.warn("Supabase admin_planned_schedules delete warning:", sbDelErr.message);
+      }
+
       const msgEl = document.getElementById("adminPlanMsg");
       if (msgEl) {
         msgEl.textContent = `ล้างตารางวันที่ ${workDate} เรียบร้อยแล้ว`;
@@ -2930,6 +3068,7 @@
       schedLeavesData = leaves || [];
       schedAttendanceData = atts || [];
       schedShiftChangesData = shifts || [];
+      await fetchAdminPlannedSchedulesFromSupabase(startIso, endIso);
       renderVisualSchedule();
     }
 
@@ -2990,6 +3129,8 @@
 
           let blockCls = defaultCellMeta.blockCls, centerLabel = defaultCellMeta.label, styleAttr = defaultCellMeta.styleAttr || "";
 
+          const plannedMap = getAdminPlannedScheduleMap();
+          const planned = plannedMap[`${String(emp.id)}__${d.iso}`] || plannedMap[`${emp.id}__${d.iso}`];
           const companyHol = getCompanyHolidayMetaByIso(d.iso);
           if (companyHol && companyHol.mode === "closed") {
             blockCls = "bg-rose-100/90 text-rose-900";
@@ -3000,27 +3141,7 @@
             blockCls = lStyle.cls;
             styleAttr = lStyle.styleAttr;
             centerLabel = getLeaveDisplayName(leaveRow.leave_type, emp);
-          } else if ((att && (att.status === "absent" || att.work_mode === "off")) || (!att && offSet.has(d.dayCode))) {
-            blockCls = "text-white";
-            styleAttr = "background-color:#ff0000;color:#ffffff;";
-            centerLabel = "W";
-          } else if (att && att.work_mode === "wfh") {
-            const m = getShortLocationMeta("WFH");
-            blockCls = m.blockCls;
-            styleAttr = m.styleAttr || "";
-            centerLabel = "WFH";
-          } else if (att && att.work_mode === "field_work") {
-            blockCls = "bg-sky-100 text-sky-900";
-            styleAttr = "";
-            centerLabel = "นอกสถานที่";
-          } else if (att && att.actual_branch_id) {
-            const actBr = branchesData.find((b) => b.id === att.actual_branch_id);
-            const m = getShortLocationMeta(actBr ? actBr.branch_code : defaultCellMeta.code);
-            blockCls = m.blockCls;
-            styleAttr = m.styleAttr || "";
-            centerLabel = m.label;
-          } else if (getAdminPlannedScheduleMap()[`${emp.id}__${d.iso}`]) {
-            const planned = getAdminPlannedScheduleMap()[`${emp.id}__${d.iso}`];
+          } else if (planned) {
             if (planned.location === "OFF_W") {
               blockCls = "text-white";
               styleAttr = "background-color:#ff0000;color:#ffffff;";
@@ -3038,8 +3159,27 @@
               centerLabel = m.label;
             }
           } else if (sc) {
-            const scBr = branchesData.find((b) => b.id === sc.new_branch_id);
+            const scBr = branchesData.find((b) => String(b.id) === String(sc.new_branch_id));
             const m = getShortLocationMeta(scBr ? scBr.branch_code : defaultCellMeta.code);
+            blockCls = m.blockCls;
+            styleAttr = m.styleAttr || "";
+            centerLabel = m.label;
+          } else if ((att && (att.status === "absent" || att.work_mode === "off")) || (!att && offSet.has(d.dayCode))) {
+            blockCls = "text-white";
+            styleAttr = "background-color:#ff0000;color:#ffffff;";
+            centerLabel = "W";
+          } else if (att && att.work_mode === "wfh") {
+            const m = getShortLocationMeta("WFH");
+            blockCls = m.blockCls;
+            styleAttr = m.styleAttr || "";
+            centerLabel = "WFH";
+          } else if (att && att.work_mode === "field_work") {
+            blockCls = "bg-sky-100 text-sky-900";
+            styleAttr = "";
+            centerLabel = "นอกสถานที่";
+          } else if (att && att.actual_branch_id) {
+            const actBr = branchesData.find((b) => String(b.id) === String(att.actual_branch_id));
+            const m = getShortLocationMeta(actBr ? actBr.branch_code : defaultCellMeta.code);
             blockCls = m.blockCls;
             styleAttr = m.styleAttr || "";
             centerLabel = m.label;
@@ -3229,7 +3369,39 @@
       e.preventDefault();
       if (!currentUserEmp) return;
       const msg = document.getElementById("scMsg");
-      const targetDate = document.getElementById("scTargetDate").value, [newStart, newEnd] = document.getElementById("scNewShiftPreset").value.split("-");
+      const targetDate = document.getElementById("scTargetDate").value;
+
+      // Check if employee is on leave on targetDate (excluding rejected)
+      const { data: activeLeavesOnDate } = await sb
+        .from("leave_requests")
+        .select("*")
+        .eq("employee_id", currentUserEmp.id)
+        .neq("status", "rejected")
+        .lte("start_date", targetDate)
+        .gte("end_date", targetDate);
+
+      const isOnLeave = (activeLeavesOnDate && activeLeavesOnDate.length > 0)
+        || schedLeavesData.some((l) => String(l.employee_id) === String(currentUserEmp.id) && targetDate >= l.start_date && targetDate <= l.end_date);
+
+      // Allow only if they have an approved/pending swap/return entry on targetDate via dayoff_swap_requests
+      let hasSwapReturnOverride = false;
+      if (isOnLeave) {
+        const { data: swapRows } = await sb
+          .from("dayoff_swap_requests")
+          .select("*")
+          .eq("employee_id", currentUserEmp.id)
+          .neq("status", "rejected")
+          .or(`work_instead_date.eq.${targetDate},off_instead_date.eq.${targetDate}`);
+        hasSwapReturnOverride = Boolean(swapRows && swapRows.length > 0);
+      }
+
+      if (isOnLeave && !hasSwapReturnOverride) {
+        msg.textContent = "พนักงานที่อยู่ในสถานะลางานไม่สามารถแจ้งเปลี่ยนตารางวันทำงานได้ ยกเว้นทำเรื่องสลับกะ/เปลี่ยนกลับด้วยตัวเอง";
+        msg.className = "text-xs text-center font-bold text-rose-600";
+        return;
+      }
+
+      const [newStart, newEnd] = document.getElementById("scNewShiftPreset").value.split("-");
       const newBranchId = document.getElementById("scNewBranch").value, reason = document.getElementById("scReason").value.trim();
       const diffHours = (new Date(`${targetDate}T${newStart}:00+07:00`) - new Date()) / (1000 * 60 * 60);
       if (diffHours < 3) { msg.textContent = `ต้องแจ้งล่วงหน้าไม่น้อยกว่า 3 ชั่วโมงก่อนเวลาเริ่มงานใหม่`; msg.className = "text-xs text-center font-bold text-rose-600"; return; }
@@ -3583,7 +3755,15 @@
     }
     document.getElementById("kpiFullForm").addEventListener("submit", async (e) => {
       e.preventDefault(); if (!isManagerRole()) return;
-      const msg = document.getElementById("kpiFullMsg"), { sopSum, disc, net, grade } = recalcKpiPreview();
+      const msg = document.getElementById("kpiFullMsg");
+      const chosenEmpId = document.getElementById("kpiTargetEmp").value;
+      const chosenEmpObj = employeesData.find((x) => String(x.id) === String(chosenEmpId)) || allEmployeesIncludingResigned.find((x) => String(x.id) === String(chosenEmpId));
+      if (!chosenEmpObj || !canEvaluateEmployee(chosenEmpObj)) {
+        msg.textContent = "ไม่มีสิทธิ์ประเมินพนักงานคนนี้ (สามารถประเมินได้เฉพาะลูกน้องในสายบังคับบัญชาของตนเอง)";
+        msg.className = "text-sm text-center font-bold text-rose-600";
+        return;
+      }
+      const { sopSum, disc, net, grade } = recalcKpiPreview();
       if (sopSum > 80 || disc > 20 || net > 100) {
         msg.textContent = "คะแนนรวมต้องไม่เกิน 100 คะแนน (ขั้นตอนงานไม่เกิน 80 / วินัยไม่เกิน 20)";
         msg.className = "text-sm text-center font-bold text-rose-600";
