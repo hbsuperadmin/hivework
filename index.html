@@ -72,10 +72,10 @@
                 <span class="font-bold text-xs text-slate-900">แจ้งเตือนการเปลี่ยนเวลา / จุดเข้างาน</span>
                 <button type="button" onclick="toggleNotifDropdown()" class="px-2 py-0.5 rounded bg-slate-100 text-xs text-slate-600 font-bold">✕</button>
               </div>
-              <div class="flex items-center justify-between gap-2 pb-1 border-b border-slate-100">
-        <span class="text-[11px] text-slate-500">รายการแจ้งเตือนล่าสุด</span>
-        <button type="button" onclick="acknowledgeAllNotifications()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">✓ รับทราบ</button>
-      </div>
+              <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+                <span class="text-[11px] text-slate-500">คลิกที่ข้อความเพื่ออ่าน (อ่านแล้วสีจางลง)</span>
+                <button type="button" onclick="markAllNotificationsRead()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">อ่านทั้งหมด</button>
+              </div>
       <div id="notifListBody" class="max-h-72 overflow-y-auto space-y-2 text-xs"></div>
             </div>
           </div>
@@ -86,7 +86,7 @@
           <button onclick="switchTab('shiftchange')" id="tabShiftchange" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">เปลี่ยนกะ/สาขา & สลับวันหยุด</button>
           <button onclick="switchTab('leave')" id="tabLeave" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ยื่นใบลา</button>
           <button onclick="switchTab('kpi')" id="tabKpi" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ประเมิน KPI</button>
-          <button onclick="switchTab('employees')" id="tabEmployees" class="hr-only hidden shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">แฟ้มประวัติพนักงาน</button>
+          <button onclick="switchTab('employees')" id="tabEmployees" style="display:none" class="hr-only hidden shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">แฟ้มประวัติพนักงาน</button>
           <button onclick="switchTab('checkin')" id="tabCheckin" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">เช็กอิน–เอาต์</button>
           <button type="button" onclick="openChangePasswordModal()" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold">เปลี่ยนรหัสผ่าน</button>
           <button type="button" onclick="logoutUser()" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">ออกจากระบบ</button>
@@ -1547,7 +1547,9 @@
         const el = document.getElementById(id);
         if (el) {
           if (id === "tabEmployees") {
-            el.classList.toggle("hidden", mobile || !isHrOrExec());
+            const hideEmp = mobile || !isHrOrExec();
+            el.classList.toggle("hidden", hideEmp);
+            el.style.display = hideEmp ? "none" : "";
           } else {
             el.classList.toggle("hidden", mobile);
           }
@@ -1660,7 +1662,7 @@
         : (currentUserEmp?.role === "supervisor" ? "สิทธิ์หัวหน้า: แสดงผลประเมินเฉพาะของตนเองและลูกน้อง" : "สิทธิ์พนักงานทั่วไป: แสดงผลประเมินเฉพาะของตนเองเท่านั้น");
 
       const empTabBtnInit = document.getElementById("tabEmployees");
-      if (empTabBtnInit) empTabBtnInit.classList.toggle("hidden", !isHrOrExec());
+      if (empTabBtnInit) { const showEmp = !!isHrOrExec(); empTabBtnInit.classList.toggle("hidden", !showEmp); empTabBtnInit.style.display = showEmp ? "" : "none"; }
       checkMobileGuard();
       await loadMasterData();
       await loadLeaveRequests();
@@ -1764,7 +1766,7 @@
       recalcKpiPreview();
 
       const tabEmpBtn = document.getElementById("tabEmployees");
-      if (tabEmpBtn) tabEmpBtn.classList.toggle("hidden", !isHrOrExec());
+      if (tabEmpBtn) { const showEmp = !!isHrOrExec(); tabEmpBtn.classList.toggle("hidden", !showEmp); tabEmpBtn.style.display = showEmp ? "" : "none"; }
 
       renderEmployeeTable();
       await loadNotifications();
@@ -3596,30 +3598,36 @@
       saveAckNotifIds(ackSet);
       await loadNotifications();
     }
-    async function acknowledgeAllNotifications() {
+    async function markAllNotificationsRead() {
       const list = window._latestNotifList || [];
       const ackSet = getAckNotifIds();
       list.forEach((n, i) => ackSet.add(String(n.id || `idx_${i}`)));
       saveAckNotifIds(ackSet);
       await loadNotifications();
-      toggleNotifDropdown();
     }
     async function loadNotifications() {
       const { data } = await sb.from("schedule_notifications").select("*").order("created_at", { ascending: false }).limit(20);
       const rawList = data || [];
       window._latestNotifList = rawList;
       const ackSet = getAckNotifIds();
-      const unacked = rawList.filter((n, i) => !ackSet.has(String(n.id || `idx_${i}`)));
-      document.getElementById("notifBadgeCount").textContent = unacked.length;
-      document.getElementById("notifListBody").innerHTML = unacked.length
-        ? unacked.map((n, i) => {
+      const unreadCount = rawList.filter((n, i) => !ackSet.has(String(n.id || `idx_${i}`))).length;
+      document.getElementById("notifBadgeCount").textContent = unreadCount;
+      document.getElementById("notifListBody").innerHTML = rawList.length
+        ? rawList.map((n, i) => {
             const nid = String(n.id || `idx_${i}`);
-            return `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-slate-800 flex items-start justify-between gap-2">
-              <span class="leading-relaxed">${n.message || ""}</span>
-              <button type="button" onclick="acknowledgeNotificationItem('${nid}')" class="shrink-0 px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold">รับทราบ</button>
+            const isRead = ackSet.has(nid);
+            const cardCls = isRead
+              ? "bg-slate-50/70 border-slate-200/70 text-slate-400 opacity-50"
+              : "bg-amber-50/80 border-amber-200 text-slate-800 hover:bg-amber-100/70";
+            const newBadge = isRead
+              ? `<span class="shrink-0 px-2 py-0.5 rounded-full bg-slate-200 text-slate-500 text-[10px] font-bold">อ่านแล้ว</span>`
+              : `<span class="shrink-0 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">ใหม่</span>`;
+            return `<div onclick="acknowledgeNotificationItem('${nid}')" role="button" tabindex="0" class="p-2.5 rounded-xl border transition cursor-pointer flex items-start justify-between gap-2 ${cardCls}">
+              <span class="leading-relaxed ${isRead ? "line-through decoration-slate-300" : "font-medium"}">${n.message || ""}</span>
+              ${newBadge}
             </div>`;
           }).join("")
-        : `<div class="text-slate-400 text-center py-4">รับทราบแจ้งเตือนทั้งหมดแล้ว</div>`;
+        : `<div class="text-slate-400 text-center py-4">ยังไม่มีแจ้งเตือน</div>`;
     }
 
     function updateLiveHeaderClock() {
