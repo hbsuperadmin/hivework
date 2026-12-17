@@ -1541,7 +1541,25 @@
     function isPureHr() { return currentUserEmp && currentUserEmp.role === "hr"; }
     function isExecOrSuperadmin() { return currentUserEmp && ["executive", "superadmin"].includes(currentUserEmp.role); }
     function isHrOrExec() { return currentUserEmp && ["hr", "executive", "superadmin"].includes(currentUserEmp.role); }
-    function isManagerRole() { return currentUserEmp && ["supervisor", "hr", "executive", "superadmin"].includes(currentUserEmp.role); }
+    function isManagerRole() {
+      const r = String(currentUserEmp?.role || "").trim().toLowerCase();
+      return Boolean(currentUserEmp && ["supervisor", "hr", "executive", "superadmin"].includes(r));
+    }
+
+    function syncRoleMenuVisibility() {
+      const canMgr = isManagerRole();
+      const kpiTab = document.getElementById("tabKpi");
+      if (kpiTab) {
+        kpiTab.classList.toggle("hidden", !canMgr);
+        kpiTab.style.display = canMgr ? "" : "none";
+        if (!canMgr) kpiTab.setAttribute("hidden", "true");
+        else kpiTab.removeAttribute("hidden");
+      }
+      document.querySelectorAll(".manager-only").forEach((el) => {
+        el.classList.toggle("hidden", !canMgr);
+        if (el.id === "tabKpi") el.style.display = canMgr ? "" : "none";
+      });
+    }
 
     function getSupervisorMap() {
       try { return JSON.parse(localStorage.getItem("hivework_supervisor_map") || "{}"); } catch { return {}; }
@@ -1724,11 +1742,7 @@
 
       document.querySelectorAll(".hr-only").forEach((el) => el.classList.toggle("hidden", !isHrOrExec()));
       document.querySelectorAll(".exec-only").forEach((el) => el.classList.toggle("hidden", !isExecOrSuperadmin()));
-      const showMgrMenu = !!isManagerRole();
-      document.querySelectorAll(".manager-only").forEach((el) => {
-        el.classList.toggle("hidden", !showMgrMenu);
-        if (el.id === "tabKpi") el.style.display = showMgrMenu ? "" : "none";
-      });
+      syncRoleMenuVisibility();
 
       const todayStr = toBangkokDateStr(new Date());
       document.getElementById("kpiTargetMonth").value = todayStr.slice(0, 7);
@@ -1802,6 +1816,7 @@
         loadLeaveRequests();
       }
       if (tab === "kpi") loadKpiTable();
+      syncRoleMenuVisibility();
     }
 
     async function loadMasterData() {
