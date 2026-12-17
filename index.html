@@ -212,7 +212,10 @@
       <!-- ==================== หน้า 2: ประวัติส่วนตัวของฉัน ==================== -->
       <section id="viewCareer" class="hidden space-y-4">
         <div class="no-print bg-white rounded-2xl border border-slate-200/90 p-4 flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-bold text-slate-700">ประวัติส่วนตัวของฉัน</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-700" id="careerHeaderLabel">ประวัติส่วนตัวของฉัน</span>
+            <select id="dossierTargetEmpSelect" onchange="onDossierTargetEmpChange()" class="hr-only hidden border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs bg-white font-semibold max-w-[260px]"></select>
+          </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btnSelfEditProfile" onclick="openSelfEditProfileModal()" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold">
               ✏️ แก้ไขข้อมูลส่วนตัว
@@ -250,6 +253,7 @@
           <div class="border-b border-slate-900 px-6 flex flex-wrap gap-6 text-xs font-bold bg-white">
             <button type="button" onclick="setDossierSubTab('overview')" id="dTab_overview" class="py-3 border-b-2 border-orange-500 text-orange-600">ข้อมูลทั่วไป</button>
             <button type="button" onclick="setDossierSubTab('leave_entitlement')" id="dTab_leave_entitlement" class="py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800">สิทธิ์วันหยุด & วันลา</button>
+            <button type="button" onclick="setDossierSubTab('attendance_summary')" id="dTab_attendance_summary" class="py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800">ขาด / ลา / สาย</button>
             <button type="button" onclick="setDossierSubTab('kpi_history')" id="dTab_kpi_history" class="py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800">ผลประเมิน KPI</button>
           </div>
 
@@ -2503,20 +2507,103 @@
     });
 
     // ==================== ประวัติส่วนตัวของฉัน ====================
+    let dossierAttCache = [];
+    let dossierSelectedMonth = "";
+    let dossierTargetEmpId = null;
+
+    function getDossierTargetEmp() {
+      if (isHrOrExec() && dossierTargetEmpId) {
+        const found = employeesData.find((x) => x.id === dossierTargetEmpId) || allEmployeesIncludingResigned.find((x) => x.id === dossierTargetEmpId);
+        if (found) return found;
+      }
+      return currentUserEmp;
+    }
+
+    function populateDossierEmpSelector() {
+      const sel = document.getElementById("dossierTargetEmpSelect");
+      if (!sel) return;
+      if (!isHrOrExec()) {
+        sel.classList.add("hidden");
+        dossierTargetEmpId = currentUserEmp?.id || null;
+        return;
+      }
+      sel.classList.remove("hidden");
+      if (!dossierTargetEmpId) dossierTargetEmpId = currentUserEmp?.id || (employeesData[0]?.id || null);
+      sel.innerHTML = employeesData.map((e) => `<option value="${e.id}">[${e.emp_code}] ${e.full_name} (${e.nickname || "-"})</option>`).join("");
+      if (dossierTargetEmpId) sel.value = dossierTargetEmpId;
+    }
+
+    async function onDossierTargetEmpChange() {
+      const sel = document.getElementById("dossierTargetEmpSelect");
+      if (!sel || !isHrOrExec()) return;
+      dossierTargetEmpId = sel.value;
+      const isSelf = currentUserEmp && dossierTargetEmpId === currentUserEmp.id;
+      const lbl = document.getElementById("careerHeaderLabel");
+      if (lbl) lbl.textContent = isSelf ? "ประวัติส่วนตัวของฉัน" : "แฟ้มประวัติพนักงาน (โหมดผู้ดูแล)";
+      const editBtn = document.getElementById("btnSelfEditProfile");
+      const avLabel = document.getElementById("btnUploadAvatarLabel");
+      if (editBtn) editBtn.classList.toggle("hidden", !isSelf);
+      if (avLabel) avLabel.classList.toggle("hidden", !isSelf);
+      await loadDossierData();
+    }
+
     async function loadDossierData() {
+      populateDossierEmpSelector();
+      const targetEmp = getDossierTargetEmp();
+      const targetId = targetEmp?.id || currentUserEmp?.id || "";
       const yr = new Date().getFullYear();
-      const [{ data: kpis }, { data: leaves }] = await Promise.all([
+      if (!dossierSelectedMonth) dossierSelectedMonth = toBangkokDateStr(new Date()).slice(0, 7);
+      const [{ data: kpis }, { data: leaves }, { data: atts }] = await Promise.all([
         sb.from("monthly_kpi_scores").select("*").order("month_key", { ascending: false }),
-        sb.from("leave_requests").select("*").neq("status", "rejected").gte("start_date", `${yr}-01-01`).lte("end_date", `${yr}-12-31`).order("start_date", { ascending: false })
+        sb.from("leave_requests").select("*").neq("status", "rejected").gte("start_date", `${yr}-01-01`).lte("end_date", `${yr}-12-31`).order("start_date", { ascending: false }),
+        sb.from("attendance").select("*").eq("employee_id", targetId).gte("work_date", `${yr}-01-01`).lte("work_date", `${yr}-12-31`).order("work_date", { ascending: false })
       ]);
       kpiRecordsCache = kpis || [];
       schedLeavesData = leaves || [];
+      dossierAttCache = atts || [];
+      renderEmployeeDossier();
+    }
+
+    function onDossierMonthChange(val) {
+      dossierSelectedMonth = val || toBangkokDateStr(new Date()).slice(0, 7);
+      renderEmployeeDossier();
+    }
+
+    function getDossierManualEventsMap() {
+      try { return JSON.parse(localStorage.getItem("hivework_dossier_manual_att") || "{}"); } catch { return {}; }
+    }
+    function saveDossierManualEventsMap(m) {
+      localStorage.setItem("hivework_dossier_manual_att", JSON.stringify(m));
+    }
+    function addDossierManualEvent(e) {
+      e.preventDefault();
+      const targetEmp = getDossierTargetEmp();
+      if (!targetEmp) return;
+      const evDate = document.getElementById("dmDate").value;
+      const evType = document.getElementById("dmType").value;
+      const evNote = document.getElementById("dmNote").value.trim();
+      if (!evDate) return;
+      const m = getDossierManualEventsMap();
+      const key = targetEmp.id;
+      const list = m[key] || [];
+      list.unshift({ id: Date.now().toString(), date: evDate, type: evType, note: evNote || "-" });
+      m[key] = list;
+      saveDossierManualEventsMap(m);
+      renderEmployeeDossier();
+    }
+    function deleteDossierManualEvent(evId) {
+      const targetEmp = getDossierTargetEmp();
+      if (!targetEmp) return;
+      const m = getDossierManualEventsMap();
+      const list = (m[targetEmp.id] || []).filter((x) => x.id !== evId);
+      m[targetEmp.id] = list;
+      saveDossierManualEventsMap(m);
       renderEmployeeDossier();
     }
 
     function setDossierSubTab(tabKey) {
       activeDossierTab = tabKey;
-      ["overview", "leave_entitlement", "kpi_history"].forEach((t) => {
+      ["overview", "leave_entitlement", "attendance_summary", "kpi_history"].forEach((t) => {
         const el = document.getElementById("dTab_" + t);
         if (el) el.className = t === tabKey ? "py-3 border-b-2 border-orange-500 text-orange-600" : "py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800";
       });
@@ -2524,7 +2611,7 @@
     }
 
     function renderEmployeeDossier() {
-      const emp = currentUserEmp;
+      const emp = getDossierTargetEmp();
       if (!emp) return;
 
       const br = branchesData.find((b) => b.id === emp.current_branch_id);
@@ -2607,6 +2694,173 @@
                   <div class="text-base font-extrabold text-emerald-700">${qH.remaining} วัน</div>
                 </div>
               </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (activeDossierTab === "attendance_summary") {
+        const ym = dossierSelectedMonth || toBangkokDateStr(new Date()).slice(0, 7);
+        const [yrNum, moNum] = ym.split("-").map((n) => parseInt(n, 10));
+        const daysInMonth = new Date(yrNum, moNum, 0).getDate();
+        const todayStr = toBangkokDateStr(new Date());
+        const offSet = new Set(emp.weekly_off_days && emp.weekly_off_days.length ? emp.weekly_off_days : ["Sun"]);
+
+        const shiftStartStr = (emp.shift_start || "10:00").slice(0, 5);
+        const [shH, shM] = shiftStartStr.split(":").map((n) => parseInt(n || "0", 10));
+        const shiftStartMins = (isNaN(shH) ? 10 : shH) * 60 + (isNaN(shM) ? 0 : shM);
+
+        let absentCount = 0;
+        let leaveCount = 0;
+        let late1Count = 0;
+        let late16Count = 0;
+        const detailRows = [];
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = `${ym}-${String(day).padStart(2, "0")}`;
+          if (iso > todayStr) continue;
+          if (emp.join_date && iso < emp.join_date) continue;
+
+          const dayCode = JS_DAY_TO_CODE[new Date(iso + "T00:00:00").getDay()];
+          const companyHol = getCompanyHolidayMetaByIso(iso);
+          const isClosedHol = companyHol && companyHol.mode === "closed";
+
+          const lv = schedLeavesData.find((l) => l.employee_id === emp.id && iso >= l.start_date && iso <= l.end_date);
+          const att = dossierAttCache.find((a) => a.work_date === iso);
+
+          if (lv) {
+            leaveCount++;
+            detailRows.push({
+              date: iso,
+              type: "ลา",
+              badge: `<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-900 font-bold">ลา (${getLeaveDisplayName(lv.leave_type, emp)})</span>`,
+              note: lv.reason || "-"
+            });
+          } else if (att && att.check_in_at) {
+            const bkkParts = new Intl.DateTimeFormat("en-GB", {
+              timeZone: "Asia/Bangkok",
+              hour: "2-digit",
+              minute: "2-digit",
+              hour12: false
+            }).formatToParts(new Date(att.check_in_at));
+            const hh = parseInt(bkkParts.find((p) => p.type === "hour")?.value || "0", 10);
+            const mm = parseInt(bkkParts.find((p) => p.type === "minute")?.value || "0", 10);
+            const mins = hh * 60 + mm;
+            const tLabel = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")} น.`;
+
+            if (mins > shiftStartMins + 16) {
+              late16Count++;
+              detailRows.push({
+                date: iso,
+                type: "สาย +16",
+                badge: `<span class="px-2 py-0.5 rounded bg-rose-600 text-white font-bold">สาย +16 นาที (${tLabel})</span>`,
+                note: `กะ ${shiftStartStr} น.`
+              });
+            } else if (mins > shiftStartMins + 1) {
+              late1Count++;
+              detailRows.push({
+                date: iso,
+                type: "สาย +1",
+                badge: `<span class="px-2 py-0.5 rounded bg-orange-500 text-white font-bold">สาย +1 นาที (${tLabel})</span>`,
+                note: `กะ ${shiftStartStr} น.`
+              });
+            }
+          } else if (!isClosedHol && !offSet.has(dayCode)) {
+            absentCount++;
+            detailRows.push({
+              date: iso,
+              type: "ขาด",
+              badge: `<span class="px-2 py-0.5 rounded bg-slate-800 text-white font-bold">ไม่มีเช็กอิน / ขาด</span>`,
+              note: `วันทำงานปกติ (กะ ${shiftStartStr} น.)`
+            });
+          }
+        }
+
+        const manualAll = getDossierManualEventsMap()[emp.id] || [];
+        const manualInMonth = manualAll.filter((x) => (x.date || "").startsWith(ym));
+        manualInMonth.forEach((mItem) => {
+          if (mItem.type === "absent") absentCount++;
+          if (mItem.type === "leave") leaveCount++;
+          if (mItem.type === "late") late1Count++;
+        });
+
+        const totalLate = late1Count + late16Count;
+
+        area.innerHTML = `
+          <div class="space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+              <div>
+                <div class="font-bold text-sm text-slate-900">สรุป ขาด / ลา / สาย ประจำเดือนของ ${emp.full_name} (${emp.nickname || "-"})</div>
+                <div class="text-[11px] text-slate-500">เลือกเดือนเพื่อค้นหาย้อนหลังได้ · คำนวณเวลาสายเทียบกับกะของคุณ (${shiftStartStr} น.)</div>
+              </div>
+              <input type="month" value="${ym}" onchange="onDossierMonthChange(this.value)" class="border border-slate-300 rounded-xl px-3 py-1.5 bg-white font-bold text-xs" />
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div class="rounded-xl border border-slate-300 bg-slate-900 text-white p-3.5">
+                <div class="text-xl font-extrabold">${absentCount}</div>
+                <div class="text-[11px] font-bold mt-0.5">ขาดงาน (วัน)</div>
+              </div>
+              <div class="rounded-xl border border-purple-200 bg-purple-50 p-3.5">
+                <div class="text-xl font-extrabold text-purple-800">${leaveCount}</div>
+                <div class="text-[11px] text-purple-900 font-bold mt-0.5">ลางาน (วัน)</div>
+              </div>
+              <div class="rounded-xl border border-orange-300 bg-orange-500 text-white p-3.5">
+                <div class="text-xl font-extrabold">${late1Count}</div>
+                <div class="text-[11px] font-bold mt-0.5">สาย +1 นาที (ครั้ง)</div>
+              </div>
+              <div class="rounded-xl border border-rose-300 bg-rose-600 text-white p-3.5">
+                <div class="text-xl font-extrabold">${late16Count}</div>
+                <div class="text-[11px] font-bold mt-0.5">สาย +16 นาที (ครั้ง)</div>
+              </div>
+            </div>
+
+            <form onsubmit="addDossierManualEvent(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-slate-50/70 p-3 rounded-xl border border-slate-200">
+              <input type="date" id="dmDate" required value="${ym}-01" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+              <select id="dmType" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold">
+                <option value="absent">เพิ่มบันทึก: ขาดงาน</option>
+                <option value="leave">เพิ่มบันทึก: ลา</option>
+                <option value="late">เพิ่มบันทึก: สาย</option>
+              </select>
+              <input type="text" id="dmNote" placeholder="หมายเหตุเพิ่มเติม..." class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold">+ เพิ่มรายการ</button>
+            </form>
+
+            <div class="space-y-2">
+              <div class="font-bold text-slate-800">รายละเอียดเดือน ${ym} (รวมสาย ${totalLate} ครั้ง)</div>
+              ${detailRows.length || manualInMonth.length ? `
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                        <th class="py-2 px-3">วันที่</th>
+                        <th class="py-2 px-3">สถานะ</th>
+                        <th class="py-2 px-3">หมายเหตุ</th>
+                        <th class="py-2 px-3 text-right">จัดการ</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 bg-white">
+                      ${detailRows.sort((a, b) => b.date.localeCompare(a.date)).map((r) => `
+                        <tr>
+                          <td class="py-2 px-3 font-mono font-bold">${r.date}</td>
+                          <td class="py-2 px-3">${r.badge}</td>
+                          <td class="py-2 px-3 text-slate-600">${r.note}</td>
+                          <td class="py-2 px-3 text-right text-slate-400">อัตโนมัติ</td>
+                        </tr>
+                      `).join("")}
+                      ${manualInMonth.map((m) => `
+                        <tr class="bg-amber-50/40">
+                          <td class="py-2 px-3 font-mono font-bold">${m.date}</td>
+                          <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">บันทึกเพิ่ม: ${m.type === "absent" ? "ขาด" : m.type === "leave" ? "ลา" : "สาย"}</span></td>
+                          <td class="py-2 px-3 text-slate-700">${m.note}</td>
+                          <td class="py-2 px-3 text-right"><button type="button" onclick="deleteDossierManualEvent('${m.id}')" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold">ลบ</button></td>
+                        </tr>
+                      `).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              ` : `<div class="p-6 text-center text-slate-400 border border-dashed border-slate-200 rounded-xl">เดือน ${ym} ไม่มีประวัติขาด / ลา / สาย</div>`}
             </div>
           </div>
         `;
