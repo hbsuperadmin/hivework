@@ -135,15 +135,15 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-600">
-            <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-900 font-semibold">RP</span>
-            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold">L36</span>
-            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-semibold">S91</span>
-            <span class="px-2 py-0.5 rounded bg-pink-100 text-pink-900 font-semibold">RB</span>
-            <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-900 font-semibold">RV</span>
-            <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-900 font-semibold">HO</span>
-            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-semibold">WFH</span>
-            <span class="px-2 py-0.5 rounded bg-violet-100 text-violet-900 font-semibold">Hybrid</span>
-            <span class="px-2 py-0.5 rounded bg-slate-200/80 text-slate-600 font-semibold">W = วันหยุด</span>
+            <span class="px-2 py-0.5 rounded font-semibold text-slate-950" style="background-color:#b3ff75">RP</span>
+            <span class="px-2 py-0.5 rounded font-semibold text-slate-950" style="background-color:#f6b7ce">RB</span>
+            <span class="px-2 py-0.5 rounded font-semibold text-slate-950" style="background-color:#c59965">S91 / SPL</span>
+            <span class="px-2 py-0.5 rounded font-semibold text-slate-950" style="background-color:#7cb0ff">L36 / Life</span>
+            <span class="px-2 py-0.5 rounded font-semibold text-slate-950" style="background-color:#83ebeb">RV</span>
+            <span class="px-2 py-0.5 rounded font-semibold text-white" style="background-color:#ff0000">W / Day Off</span>
+            <span class="px-2 py-0.5 rounded font-semibold text-slate-950" style="background-color:#d2cbeb">SL / BL / AL</span>
+            <span class="px-2 py-0.5 rounded font-semibold text-slate-950" style="background-color:#f074b1">H / Holiday</span>
+            <span class="px-2 py-0.5 rounded font-semibold text-white" style="background-color:#8e7cc3">LWP</span>
             <span class="text-slate-400">• ทำงาน 5 วัน / หยุด 2 วัน · แสดงเฉพาะพนักงานที่ยังปฏิบัติงานอยู่</span>
           </div>
         </div>
@@ -1467,19 +1467,40 @@
       return `<div class="${sizeClass} rounded-full bg-orange-100 text-orange-700 font-bold ${textClass} flex items-center justify-center shrink-0">${initials}</div>`;
     }
 
+    function getHexColorMeta(hex, textColor = "#0f172a") {
+      return {
+        blockCls: "text-slate-950",
+        pillCls: "text-slate-950 font-semibold",
+        styleAttr: `background-color:${hex};color:${textColor};`
+      };
+    }
+
     function getShortLocationMeta(rawCodeOrName) {
       const s = (rawCodeOrName || "").toUpperCase();
-      if (!s || s === "NONE") return { code: "NONE", label: "ไม่มีสังกัด", blockCls: "bg-slate-100 text-slate-600", pillCls: "bg-slate-100 text-slate-700 font-semibold" };
-      if (s.includes("RICHPARK") || s === "RP") return { code: "RP", label: "RP", blockCls: "bg-purple-100 text-purple-900", pillCls: "bg-purple-100 text-purple-900 font-semibold" };
-      if (s.includes("RATCHADA") || s === "L36") return { code: "L36", label: "L36", blockCls: "bg-amber-100 text-amber-950", pillCls: "bg-amber-100 text-amber-900 font-semibold" };
-      if (s.includes("SPL") || s === "S91") return { code: "S91", label: "S91", blockCls: "bg-sky-100 text-sky-900", pillCls: "bg-sky-100 text-sky-900 font-semibold" };
-      if (s.includes("UDRB") || s === "RB") return { code: "RB", label: "RB", blockCls: "bg-pink-100 text-pink-900", pillCls: "bg-pink-100 text-pink-900 font-semibold" };
-      if (s.includes("UDRV") || s === "RV") return { code: "RV", label: "RV", blockCls: "bg-rose-100 text-rose-900", pillCls: "bg-rose-100 text-rose-900 font-semibold" };
-      if (s.includes("HEADOFFICE") || s === "HO") return { code: "HO", label: "HO", blockCls: "bg-indigo-100 text-indigo-950", pillCls: "bg-indigo-100 text-indigo-900 font-semibold" };
-      if (s === "WFH") return { code: "WFH", label: "WFH", blockCls: "bg-emerald-100 text-emerald-950", pillCls: "bg-emerald-100 text-emerald-900 font-semibold" };
-      if (s === "HYBRID") return { code: "Hybrid", label: "Hybrid", blockCls: "bg-violet-100 text-violet-950", pillCls: "bg-violet-100 text-violet-900 font-semibold" };
-      if (s === "BHUB") return { code: "WFH", label: "WFH", blockCls: "bg-emerald-100 text-emerald-950", pillCls: "bg-emerald-100 text-emerald-900 font-semibold" };
-      return { code: rawCodeOrName, label: rawCodeOrName, blockCls: "bg-slate-100 text-slate-700", pillCls: "bg-slate-100 text-slate-700 font-semibold" };
+      if (!s || s === "NONE") return { code: "NONE", label: "ไม่มีสังกัด", blockCls: "bg-slate-100 text-slate-600", pillCls: "bg-slate-100 text-slate-700 font-semibold", styleAttr: "" };
+      if (s.includes("RICHPARK") || s === "RP") return { code: "RP", label: "RP", ...getHexColorMeta("#b3ff75", "#0f172a") };
+      if (s.includes("RATCHADA") || s === "L36" || s === "LIFE") return { code: "L36", label: "L36", ...getHexColorMeta("#7cb0ff", "#0f172a") };
+      if (s.includes("SPL") || s === "S91") return { code: "S91", label: "S91", ...getHexColorMeta("#c59965", "#0f172a") };
+      if (s.includes("UDRB") || s === "RB") return { code: "RB", label: "RB", ...getHexColorMeta("#f6b7ce", "#0f172a") };
+      if (s.includes("UDRV") || s === "RV") return { code: "RV", label: "RV", ...getHexColorMeta("#83ebeb", "#0f172a") };
+      if (s.includes("HEADOFFICE") || s === "HO") return { code: "HO", label: "HO", blockCls: "bg-indigo-100 text-indigo-950", pillCls: "bg-indigo-100 text-indigo-900 font-semibold", styleAttr: "" };
+      if (s === "WFH") return { code: "WFH", label: "WFH", blockCls: "bg-emerald-100 text-emerald-950", pillCls: "bg-emerald-100 text-emerald-900 font-semibold", styleAttr: "" };
+      if (s === "HYBRID") return { code: "Hybrid", label: "Hybrid", blockCls: "bg-violet-100 text-violet-950", pillCls: "bg-violet-100 text-violet-900 font-semibold", styleAttr: "" };
+      if (s === "BHUB") return { code: "WFH", label: "WFH", blockCls: "bg-emerald-100 text-emerald-950", pillCls: "bg-emerald-100 text-emerald-900 font-semibold", styleAttr: "" };
+      return { code: rawCodeOrName, label: rawCodeOrName, blockCls: "bg-slate-100 text-slate-700", pillCls: "bg-slate-100 text-slate-700 font-semibold", styleAttr: "" };
+    }
+
+    function getLeaveCellStyleByType(leaveType) {
+      if (leaveType === "h_day") {
+        return { cls: "text-slate-950", styleAttr: "background-color:#f074b1;color:#0f172a;" };
+      }
+      if (leaveType === "personal_unpaid" || leaveType === "lwp") {
+        return { cls: "text-white", styleAttr: "background-color:#8e7cc3;color:#ffffff;" };
+      }
+      if (["sick", "personal", "annual", "hdl", "hds", "sl", "bl", "al"].includes(leaveType)) {
+        return { cls: "text-slate-950", styleAttr: "background-color:#d2cbeb;color:#0f172a;" };
+      }
+      return { cls: "bg-purple-100 text-purple-950", styleAttr: "" };
     }
 
     function getEmployeeDefaultCellDisplay(emp, dayCode) {
@@ -2198,7 +2219,7 @@
             </div>
           </td>
           <td class="py-3 px-3.5 whitespace-nowrap">
-            <span class="px-2.5 py-1 rounded-lg ${brMeta.pillCls}">${brMeta.label}</span>
+            <span class="px-2.5 py-1 rounded-lg ${brMeta.pillCls}" style="${brMeta.styleAttr || ''}">${brMeta.label}</span>
           </td>
           <td class="py-3 px-3.5 text-slate-700 whitespace-nowrap">${shiftStr}</td>
           <td class="py-3 px-3.5 text-slate-700 whitespace-nowrap">${e.join_date || "-"}</td>
@@ -2664,54 +2685,65 @@
           const att = schedAttendanceData.find((a) => a.employee_id === emp.id && a.work_date === d.iso);
           const sc = schedShiftChangesData.find((s) => s.employee_id === emp.id && s.target_date === d.iso);
 
-          let blockCls = defaultCellMeta.blockCls, centerLabel = defaultCellMeta.label;
+          let blockCls = defaultCellMeta.blockCls, centerLabel = defaultCellMeta.label, styleAttr = defaultCellMeta.styleAttr || "";
 
           const companyHol = getCompanyHolidayMetaByIso(d.iso);
           if (companyHol && companyHol.mode === "closed") {
             blockCls = "bg-rose-100/90 text-rose-900";
+            styleAttr = "";
             centerLabel = "ปิดทำการ";
           } else if (leaveRow) {
-            blockCls = leaveRow.leave_type === "h_day" ? "bg-pink-100 text-pink-900" : "bg-purple-100 text-purple-950";
+            const lStyle = getLeaveCellStyleByType(leaveRow.leave_type);
+            blockCls = lStyle.cls;
+            styleAttr = lStyle.styleAttr;
             centerLabel = getLeaveDisplayName(leaveRow.leave_type, emp);
           } else if ((att && (att.status === "absent" || att.work_mode === "off")) || (!att && offSet.has(d.dayCode))) {
-            blockCls = "bg-slate-200/80 text-slate-500";
+            blockCls = "text-white";
+            styleAttr = "background-color:#ff0000;color:#ffffff;";
             centerLabel = "W";
           } else if (att && att.work_mode === "wfh") {
             const m = getShortLocationMeta("WFH");
             blockCls = m.blockCls;
+            styleAttr = m.styleAttr || "";
             centerLabel = "WFH";
           } else if (att && att.work_mode === "field_work") {
             blockCls = "bg-sky-100 text-sky-900";
+            styleAttr = "";
             centerLabel = "นอกสถานที่";
           } else if (att && att.actual_branch_id) {
             const actBr = branchesData.find((b) => b.id === att.actual_branch_id);
             const m = getShortLocationMeta(actBr ? actBr.branch_code : defaultCellMeta.code);
             blockCls = m.blockCls;
+            styleAttr = m.styleAttr || "";
             centerLabel = m.label;
           } else if (getAdminPlannedScheduleMap()[`${emp.id}__${d.iso}`]) {
             const planned = getAdminPlannedScheduleMap()[`${emp.id}__${d.iso}`];
             if (planned.location === "OFF_W") {
-              blockCls = "bg-slate-200/80 text-slate-500";
+              blockCls = "text-white";
+              styleAttr = "background-color:#ff0000;color:#ffffff;";
               centerLabel = "W";
             } else if (planned.location && planned.location.startsWith("BRANCH:")) {
               const pCode = planned.location.split(":")[1];
               const m = getShortLocationMeta(pCode);
               blockCls = m.blockCls;
+              styleAttr = m.styleAttr || "";
               centerLabel = m.label;
             } else {
               const m = getShortLocationMeta(planned.location);
               blockCls = m.blockCls;
+              styleAttr = m.styleAttr || "";
               centerLabel = m.label;
             }
           } else if (sc) {
             const scBr = branchesData.find((b) => b.id === sc.new_branch_id);
             const m = getShortLocationMeta(scBr ? scBr.branch_code : defaultCellMeta.code);
             blockCls = m.blockCls;
+            styleAttr = m.styleAttr || "";
             centerLabel = m.label;
           }
 
           return `<td class="p-0 border-r border-b border-slate-200 align-stretch">
-            <button type="button" onclick="goToShiftChangeForDate('${d.iso}')" class="w-full h-12 flex items-center justify-center transition hover:opacity-90 ${blockCls}">
+            <button type="button" onclick="goToShiftChangeForDate('${d.iso}')" style="${styleAttr}" class="w-full h-12 flex items-center justify-center transition hover:opacity-90 ${blockCls}">
               <span class="text-xs font-extrabold tracking-wide">${centerLabel}</span>
             </button>
           </td>`;
@@ -2789,7 +2821,7 @@
           const m = actBr ? getShortLocationMeta(actBr.branch_code) : defaultCell;
           locCode = m.code;
           if (locCounts[m.code] !== undefined) locCounts[m.code]++;
-          statusBadge = `<span class="px-2.5 py-0.5 rounded ${m.pillCls}">${m.label}</span>`;
+          statusBadge = `<span class="px-2.5 py-0.5 rounded ${m.pillCls}" style="${m.styleAttr || ''}">${m.label}</span>`;
         }
 
         workingItems.push({ locCode, html: `<tr class="whitespace-nowrap">
