@@ -142,7 +142,7 @@
             <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#83ebeb">RV</span>
             <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-white" style="background-color:#ff0000">W / Day Off</span>
             <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#d2cbeb">SL / BL / AL</span>
-            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#f074b1">H / Holiday</span>
+            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#f074b1">H / วันหยุดบริษัท &amp; วันหยุดประจำปี</span>
             <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-white" style="background-color:#8e7cc3">LWP</span>
             <span class="hidden sm:inline text-slate-400">• ทำงาน 5 วัน / หยุด 2 วัน · แสดงเฉพาะพนักงานที่ยังปฏิบัติงานอยู่</span>
           </div>
@@ -3288,11 +3288,13 @@
 
           const plannedMap = getAdminPlannedScheduleMap();
           const planned = plannedMap[`${String(emp.id)}__${d.iso}`] || plannedMap[`${emp.id}__${d.iso}`];
-          const companyHol = getCompanyHolidayMetaByIso(d.iso, emp);
+          const companyHol = getCompanyHolidayMetaByIso(d.iso, emp)
+            || getCompanyHolidayMetaByIso(d.iso, { tenure_tier: "old_18" });
           if (companyHol && companyHol.mode === "closed") {
-            blockCls = "bg-rose-100/90 text-rose-900";
-            styleAttr = "";
-            centerLabel = "ปิดทำการ";
+            const lStyle = getLeaveCellStyleByType("h_day");
+            blockCls = lStyle.cls;
+            styleAttr = lStyle.styleAttr;
+            centerLabel = "H";
           } else if (leaveRow) {
             const lStyle = getLeaveCellStyleByType(leaveRow.leave_type);
             blockCls = lStyle.cls;
