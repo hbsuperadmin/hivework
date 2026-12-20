@@ -1417,42 +1417,100 @@
     let activeDossierTab = "overview";
     let adminPlannedSchedulesCache = {};
 
-    const SPECIAL_HOLIDAYS_BY_MM = {
-      "01": [{ day: "01", name: "วันขึ้นปีใหม่", mode: "closed" }],
-      "02": [{ day: "21", name: "วันมาฆบูชา", mode: "swap" }],
-      "04": [
-        { day: "06", name: "วันจักรี", mode: "swap" },
-        { day: "13", name: "วันสงกรานต์", mode: "closed" },
-        { day: "14", name: "วันสงกรานต์", mode: "closed" },
-        { day: "15", name: "วันสงกรานต์", mode: "closed" }
-      ],
-      "05": [
-        { day: "01", name: "วันแรงงานแห่งชาติ", mode: "closed" },
-        { day: "04", name: "วันฉัตรมงคล", mode: "swap" },
-        { day: "20", name: "วันวิสาขบูชา", mode: "swap" }
-      ],
-      "06": [{ day: "03", name: "วันเฉลิมพระชนมพรรษา สมเด็จพระบรมราชินี", mode: "swap" }],
-      "07": [
-        { day: "18", name: "วันอาสาฬหบูชา", mode: "swap" },
-        { day: "28", name: "วันเฉลิมพระชนมพรรษา ร.10", mode: "swap" }
-      ],
-      "08": [{ day: "12", name: "วันแม่แห่งชาติ", mode: "swap" }],
-      "10": [
-        { day: "13", name: "วันนวมินทรมหาราช", mode: "swap" },
-        { day: "23", name: "วันปิยมหาราช", mode: "swap" }
-      ],
-      "12": [
-        { day: "05", name: "วันพ่อแห่งชาติ", mode: "swap" },
-        { day: "30", name: "วันหยุดพิเศษ", mode: "closed" },
-        { day: "31", name: "วันสิ้นปี", mode: "closed" }
-      ]
+    const COMPANY_HOLIDAYS_BY_YEAR_TENURE = {
+      "2027": {
+        old_18: {
+          "2027-01-01": { name: "วันขึ้นปีใหม่", mode: "closed" },
+          "2027-02-21": { name: "วันมาฆบูชา", mode: "swap" },
+          "2027-04-06": { name: "วันจักรี", mode: "swap" },
+          "2027-04-13": { name: "วันสงกรานต์", mode: "closed" },
+          "2027-04-14": { name: "วันสงกรานต์", mode: "closed" },
+          "2027-04-15": { name: "วันสงกรานต์", mode: "closed" },
+          "2027-05-01": { name: "วันแรงงานแห่งชาติ", mode: "closed" },
+          "2027-05-04": { name: "วันฉัตรมงคล", mode: "swap" },
+          "2027-05-20": { name: "วันวิสาขบูชา", mode: "swap" },
+          "2027-06-03": { name: "วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าฯ พระบรมราชินี", mode: "swap" },
+          "2027-07-18": { name: "วันอาสาฬหบูชา", mode: "swap" },
+          "2027-07-28": { name: "วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว", mode: "swap" },
+          "2027-08-12": { name: "วันแม่แห่งชาติ", mode: "swap" },
+          "2027-10-13": { name: "วันนวมินทรมหาราช", mode: "swap" },
+          "2027-10-23": { name: "วันปิยมหาราช", mode: "swap" },
+          "2027-12-05": { name: "วันพ่อแห่งชาติ", mode: "swap" },
+          "2027-12-30": { name: "วันหยุดพิเศษ", mode: "closed" },
+          "2027-12-31": { name: "วันสิ้นปี", mode: "closed" }
+        },
+        new_13: {
+          "2027-01-01": { name: "วันขึ้นปีใหม่", mode: "closed" },
+          "2027-02-21": { name: "วันมาฆบูชา", mode: "swap" },
+          "2027-04-13": { name: "วันสงกรานต์", mode: "closed" },
+          "2027-04-14": { name: "วันสงกรานต์", mode: "closed" },
+          "2027-04-15": { name: "วันสงกรานต์", mode: "closed" },
+          "2027-05-01": { name: "วันแรงงานแห่งชาติ", mode: "closed" },
+          "2027-05-20": { name: "วันวิสาขบูชา", mode: "swap" },
+          "2027-06-03": { name: "วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าฯ พระบรมราชินี", mode: "swap" },
+          "2027-07-28": { name: "วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว", mode: "swap" },
+          "2027-08-12": { name: "วันแม่แห่งชาติ", mode: "swap" },
+          "2027-10-13": { name: "วันนวมินทรมหาราช", mode: "swap" },
+          "2027-12-05": { name: "วันพ่อแห่งชาติ", mode: "swap" },
+          "2027-12-31": { name: "วันสิ้นปี", mode: "closed" }
+        }
+      },
+      "2026": {
+        old_18: {
+          "2026-01-01": { name: "วันขึ้นปีใหม่", mode: "closed" },
+          "2026-03-03": { name: "วันมาฆบูชา", mode: "swap" },
+          "2026-04-06": { name: "วันจักรี", mode: "swap" },
+          "2026-04-13": { name: "วันสงกรานต์", mode: "closed" },
+          "2026-04-14": { name: "วันสงกรานต์", mode: "closed" },
+          "2026-04-15": { name: "วันสงกรานต์", mode: "closed" },
+          "2026-05-01": { name: "วันแรงงานแห่งชาติ (หยุดเอกชน/ธนาคาร)", mode: "closed" },
+          "2026-05-04": { name: "วันฉัตรมงคล", mode: "swap" },
+          "2026-05-31": { name: "วันวิสาขบูชา", mode: "swap" },
+          "2026-06-03": { name: "วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าสุทิดาฯ พระบรมราชินี", mode: "swap" },
+          "2026-07-28": { name: "วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว", mode: "swap" },
+          "2026-07-29": { name: "วันอาสาฬหบูชา", mode: "swap" },
+          "2026-08-12": { name: "วันแม่แห่งชาติ", mode: "swap" },
+          "2026-10-13": { name: "วันนวมินทรมหาราช", mode: "swap" },
+          "2026-10-23": { name: "วันปิยมหาราช", mode: "swap" },
+          "2026-12-05": { name: "วันพ่อแห่งชาติ", mode: "swap" },
+          "2026-12-30": { name: "วันหยุดพิเศษ", mode: "closed" },
+          "2026-12-31": { name: "วันสิ้นปี", mode: "closed" }
+        },
+        new_13: {
+          "2026-05-01": { name: "วันแรงงานแห่งชาติ (หยุดเอกชน/ธนาคาร)", mode: "closed" },
+          "2026-05-04": { name: "วันฉัตรมงคล", mode: "swap" },
+          "2026-06-03": { name: "วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าสุทิดาฯ พระบรมราชินี", mode: "swap" },
+          "2026-07-28": { name: "วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว", mode: "swap" },
+          "2026-08-12": { name: "วันแม่แห่งชาติ", mode: "swap" },
+          "2026-10-13": { name: "วันนวมินทรมหาราช", mode: "swap" },
+          "2026-10-23": { name: "วันปิยมหาราช", mode: "swap" },
+          "2026-12-05": { name: "วันพ่อแห่งชาติ", mode: "swap" },
+          "2026-12-31": { name: "วันสิ้นปี", mode: "closed" }
+        }
+      }
     };
 
-    function getCompanyHolidayMetaByIso(isoDateStr) {
+    function getTenureBucketForHoliday(emp) {
+      return emp?.tenure_tier === "old_18" ? "old_18" : "new_13";
+    }
+
+    function getHolidaysForYearMonthTenure(yyyy, mm, emp) {
+      const bucket = getTenureBucketForHoliday(emp);
+      const yearMap = COMPANY_HOLIDAYS_BY_YEAR_TENURE[yyyy] || {};
+      const tMap = yearMap[bucket] || {};
+      const prefix = `${yyyy}-${mm}-`;
+      return Object.entries(tMap)
+        .filter(([iso]) => iso.startsWith(prefix))
+        .map(([iso, meta]) => ({ iso, day: iso.slice(8, 10), name: meta.name, mode: meta.mode }));
+    }
+
+    function getCompanyHolidayMetaByIso(isoDateStr, emp = null) {
       if (!isoDateStr || !isoDateStr.includes("-")) return null;
-      const [, mm, dd] = isoDateStr.split("-");
-      const list = SPECIAL_HOLIDAYS_BY_MM[mm] || [];
-      return list.find((h) => h.day === dd) || null;
+      const [yyyy] = isoDateStr.split("-");
+      const bucket = getTenureBucketForHoliday(emp || currentUserEmp);
+      const yearMap = COMPANY_HOLIDAYS_BY_YEAR_TENURE[yyyy] || {};
+      const tMap = yearMap[bucket] || {};
+      return tMap[isoDateStr] || null;
     }
 
     const DAY_CODE_TH = { Mon: "จันทร์", Tue: "อังคาร", Wed: "พุธ", Thu: "พฤหัสบดี", Fri: "ศุกร์", Sat: "เสาร์", Sun: "อาทิตย์" };
@@ -2342,30 +2400,30 @@
       if (!titleEl || !chipsEl || !isoDateStr) return;
 
       const parts = isoDateStr.split("-");
-      const yyyy = parts[0] || "2026";
-      const mm = parts[1] || "12";
+      const yyyy = parts[0] || "2027";
+      const mm = parts[1] || "01";
       const monthIdx = Math.max(0, Math.min(11, parseInt(mm, 10) - 1));
       const yearBe = parseInt(yyyy, 10) + 543;
-      const list = SPECIAL_HOLIDAYS_BY_MM[mm] || [];
+      const list = getHolidaysForYearMonthTenure(yyyy, mm, currentUserEmp);
+      const tenureLabel = getTenureBucketForHoliday(currentUserEmp) === "old_18" ? "พนักงานเก่า (18 วัน)" : "พนักงานใหม่ (13 วัน)";
 
       if (currentUserEmp && quotaTextEl && quotaRuleEl) {
         const hInfo = getEffectiveQuotaInfo("h_day", currentUserEmp, isoDateStr);
         const annInfo = getEffectiveQuotaInfo("annual", currentUserEmp, isoDateStr);
-        const hTag = currentUserEmp.tenure_tier === "old_18" ? "H18" : "H13";
-        quotaTextEl.textContent = `สิทธิ์วันหยุดประจำปี ${yearBe}: คงเหลือ ${hInfo ? hInfo.remaining : 0}/${hInfo ? hInfo.totalQuota : 0} วัน · ลาพักร้อนคงเหลือ: ${annInfo ? annInfo.remaining : 0} วัน`;
+        quotaTextEl.textContent = `สิทธิ์วันหยุดประจำปี ${yearBe} (${tenureLabel}): คงเหลือ ${hInfo ? hInfo.remaining : 0}/${hInfo ? hInfo.totalQuota : 0} วัน · ลาพักร้อนคงเหลือ: ${annInfo ? annInfo.remaining : 0} วัน`;
         quotaRuleEl.textContent = parseInt(mm, 10) <= 5
           ? "พักร้อนปีก่อนสะสมใช้ได้ถึง 31/05"
           : "หลัง 31/05 ใช้เฉพาะสิทธิ์ปีปัจจุบัน";
       }
 
-      titleEl.textContent = `วันหยุดพิเศษเดือน${MONTHS_TH[monthIdx]} ${yearBe} (${list.length} วัน)`;
+      titleEl.textContent = `วันหยุดประจำปี ${yearBe} · เดือน${MONTHS_TH[monthIdx]} (${tenureLabel} · ${list.length} วัน)`;
       if (!list.length) {
-        chipsEl.innerHTML = `<span class="text-slate-500">เดือนนี้ไม่มีวันหยุดพิเศษตามปฏิทินบริษัท สามารถเลือกใช้สิทธิ์วันหยุดประจำปีในวันที่สะดวกได้เลยครับ</span>`;
+        chipsEl.innerHTML = `<span class="text-slate-500">เดือนนี้ไม่มีวันหยุดประจำปีตามประกาศของ ${tenureLabel} สามารถเลือกใช้สิทธิ์ในวันที่สะดวกได้เลยครับ</span>`;
         return;
       }
 
       chipsEl.innerHTML = list.map((item) => {
-        const fullIso = `${yyyy}-${mm}-${item.day}`;
+        const fullIso = item.iso || `${yyyy}-${mm}-${item.day}`;
         if (item.mode === "closed") {
           return `<div class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-900 border border-rose-200 font-semibold">
             วันที่ ${parseInt(item.day, 10)} ${MONTHS_TH[monthIdx]} · ${item.name} <span class="ml-1 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">ปิดทำการ (หยุดอัตโนมัติ)</span>
@@ -2919,7 +2977,7 @@
           if (emp.join_date && iso < emp.join_date) continue;
 
           const dayCode = JS_DAY_TO_CODE[new Date(iso + "T00:00:00").getDay()];
-          const companyHol = getCompanyHolidayMetaByIso(iso);
+          const companyHol = getCompanyHolidayMetaByIso(iso, emp);
           const isClosedHol = companyHol && companyHol.mode === "closed";
 
           const lv = schedLeavesData.find((l) => l.employee_id === emp.id && iso >= l.start_date && iso <= l.end_date);
@@ -3126,21 +3184,23 @@
 
     function getScheduleDatesArray() {
       const todayStr = toBangkokDateStr(new Date());
-      const base = new Date(todayStr + "T00:00:00");
+      const [ty, tm, td] = todayStr.split("-").map((n) => parseInt(n, 10));
+      const base = new Date(ty, tm - 1, td);
       if (scheduleHorizon === "week") {
         const dow = base.getDay();
         base.setDate(base.getDate() + (dow === 0 ? -6 : 1 - dow) + scheduleOffset * 7);
         return Array.from({ length: 7 }, (_, i) => {
-          const d = new Date(base);
-          d.setDate(base.getDate() + i);
-          return { iso: d.toISOString().slice(0, 10), dayNum: d.getDate(), dayShort: DAY_SHORT_TH[d.getDay()], dayCode: JS_DAY_TO_CODE[d.getDay()], monthIdx: d.getMonth(), yearBe: d.getFullYear() + 543 };
+          const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          return { iso, dayNum: d.getDate(), dayShort: DAY_SHORT_TH[d.getDay()], dayCode: JS_DAY_TO_CODE[d.getDay()], monthIdx: d.getMonth(), yearBe: d.getFullYear() + 543 };
         });
       } else {
         const target = new Date(base.getFullYear(), base.getMonth() + scheduleOffset, 1);
         const yr = target.getFullYear(), mo = target.getMonth(), lastDay = new Date(yr, mo + 1, 0).getDate();
         return Array.from({ length: lastDay }, (_, i) => {
           const d = new Date(yr, mo, i + 1);
-          return { iso: d.toISOString().slice(0, 10), dayNum: d.getDate(), dayShort: DAY_SHORT_TH[d.getDay()], dayCode: JS_DAY_TO_CODE[d.getDay()], monthIdx: mo, yearBe: yr + 543 };
+          const iso = `${yr}-${String(mo + 1).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`;
+          return { iso, dayNum: d.getDate(), dayShort: DAY_SHORT_TH[d.getDay()], dayCode: JS_DAY_TO_CODE[d.getDay()], monthIdx: mo, yearBe: yr + 543 };
         });
       }
     }
@@ -3228,7 +3288,7 @@
 
           const plannedMap = getAdminPlannedScheduleMap();
           const planned = plannedMap[`${String(emp.id)}__${d.iso}`] || plannedMap[`${emp.id}__${d.iso}`];
-          const companyHol = getCompanyHolidayMetaByIso(d.iso);
+          const companyHol = getCompanyHolidayMetaByIso(d.iso, emp);
           if (companyHol && companyHol.mode === "closed") {
             blockCls = "bg-rose-100/90 text-rose-900";
             styleAttr = "";
