@@ -3288,8 +3288,7 @@
 
           const plannedMap = getAdminPlannedScheduleMap();
           const planned = plannedMap[`${String(emp.id)}__${d.iso}`] || plannedMap[`${emp.id}__${d.iso}`];
-          const companyHol = getCompanyHolidayMetaByIso(d.iso, emp)
-            || getCompanyHolidayMetaByIso(d.iso, { tenure_tier: "old_18" });
+          const companyHol = getCompanyHolidayMetaByIso(d.iso, emp);
           if (companyHol && companyHol.mode === "closed") {
             const lStyle = getLeaveCellStyleByType("h_day");
             blockCls = lStyle.cls;
