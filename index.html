@@ -144,6 +144,7 @@
             <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#d2cbeb">SL / BL / AL</span>
             <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#f074b1">H / วันหยุดบริษัท &amp; วันหยุดประจำปี</span>
             <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-white" style="background-color:#8e7cc3">LWP</span>
+            <span class="px-2 py-0.5 rounded border border-amber-700 font-semibold text-amber-950" style="background-color:#fde68a">SL* แจ้งลาฉุกเฉิน</span>
             <span class="hidden sm:inline text-slate-400">• ทำงาน 5 วัน / หยุด 2 วัน · แสดงเฉพาะพนักงานที่ยังปฏิบัติงานอยู่</span>
           </div>
         </div>
@@ -179,6 +180,7 @@
                 <option value="WFH">WFH</option>
                 <option value="HYBRID">Hybrid</option>
                 <option value="OFF_W">W (วันหยุด)</option>
+                <option value="EMERGENCY_SL">SL* (แจ้งลาฉุกเฉิน·รอยื่น)</option>
               </select>
             </div>
             <div>
@@ -195,6 +197,7 @@
             </div>
           </form>
           <div id="adminPlanLeaveWarning" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 font-semibold"></div>
+          <div id="emergencySlTrackerBanner" class="hidden rounded-xl border border-amber-300 bg-amber-50/80 px-3.5 py-2.5"></div>
           <p id="adminPlanMsg" class="text-xs font-semibold text-emerald-700"></p>
         </div>
 
@@ -266,9 +269,10 @@
       <section id="viewDashboard" class="hidden space-y-4">
         <div class="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
+            <div class="space-y-1.5">
               <h2 class="font-bold text-base text-slate-900">ภาพรวมกำลังคนและสถานะปฏิบัติงานวันนี้</h2>
               <p id="dashDateLabel" class="text-xs text-slate-500">กำลังโหลดข้อมูล...</p>
+              <div id="dashEmergencySlAlert" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950"></div>
             </div>
             <button type="button" onclick="loadDashboardData()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">รีเฟรชข้อมูล</button>
           </div>
@@ -523,8 +527,9 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label class="block text-xs font-semibold mb-1 text-slate-700">ผู้ขอลา</label>
+                <label class="block text-xs font-semibold mb-1 text-slate-700">ผู้ขอลา (หรือเลือกพนักงานสำหรับ SL*)</label>
                 <input type="text" id="leaveEmpDisplay" disabled class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50 font-semibold" />
+                <select id="emergencySlTargetEmp" class="hr-only hidden mt-1.5 w-full border border-amber-300 rounded-xl px-2.5 py-1.5 text-xs bg-amber-50/70 font-semibold"></select>
               </div>
               <div>
                 <label class="block text-xs font-semibold mb-1 text-slate-700">ประเภทการลา / สิทธิ์ที่ขอใช้ *</label>
@@ -577,7 +582,10 @@
               <input type="file" id="memoFileInput" accept="image/*,.pdf" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white" />
             </div>
 
-            <button type="submit" id="submitLeaveBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">ส่งคำขอลาเข้าระบบเพื่อรออนุมัติ</button>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <button type="submit" id="submitLeaveBtn" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">ส่งคำขอลาเข้าระบบเพื่อรออนุมัติ</button>
+              <button type="button" id="submitEmergencySlBtn" onclick="recordEmergencySickTemp()" class="hr-only hidden px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs whitespace-nowrap">🚨 บันทึกการลาฉุกเฉินแทน (SL*)</button>
+            </div>
             <p id="leaveMsg" class="text-xs text-center font-semibold"></p>
           </form>
 
@@ -1952,6 +1960,11 @@
       if (planDateInp && !planDateInp.value) planDateInp.value = toBangkokDateStr(new Date());
       if (typeof checkAdminPlanLeaveOverlap === "function") checkAdminPlanLeaveOverlap();
 
+      const slTargetSel = document.getElementById("emergencySlTargetEmp");
+      if (slTargetSel) {
+        slTargetSel.innerHTML = employeesData.map((e) => `<option value="${e.id}">[SL*] ${e.emp_code} — ${e.full_name} (${e.nickname || "-"})</option>`).join("");
+        if (currentUserEmp) slTargetSel.value = currentUserEmp.id;
+      }
       const carrySel = document.getElementById("carryTargetEmp");
       if (carrySel) {
         carrySel.innerHTML = employeesData.map((e) => `<option value="${e.id}">[${e.emp_code}] ${e.full_name} (${e.nickname || "-"})</option>`).join("");
@@ -2187,6 +2200,100 @@
     }
 
     
+
+    function getEmergencySlAgeDays(workDateIso) {
+      if (!workDateIso) return 0;
+      const todayIso = toBangkokDateStr(new Date());
+      const dWork = new Date(workDateIso + "T00:00:00");
+      const dToday = new Date(todayIso + "T00:00:00");
+      return Math.floor((dToday - dWork) / (1000 * 60 * 60 * 24));
+    }
+
+    async function clearEmergencySlForEmployeeDates(empId, startDate, endDate) {
+      if (!empId || !startDate || !endDate) return;
+      const mapObj = getAdminPlannedScheduleMap();
+      let changed = false;
+      Object.keys(mapObj).forEach((k) => {
+        const [kEmp, kDate] = k.split("__");
+        if (String(kEmp) === String(empId) && kDate >= startDate && kDate <= endDate && mapObj[k]?.location === "EMERGENCY_SL") {
+          delete mapObj[k];
+          changed = true;
+        }
+      });
+      if (changed) saveAdminPlannedScheduleMap(mapObj);
+
+      try {
+        await sb.from("admin_planned_schedules")
+          .delete()
+          .eq("employee_id", empId)
+          .eq("location_code", "EMERGENCY_SL")
+          .gte("work_date", startDate)
+          .lte("work_date", endDate);
+      } catch (err) {
+        console.warn("clearEmergencySlForEmployeeDates warning:", err);
+      }
+    }
+
+    function getPendingEmergencySlList() {
+      const mapObj = getAdminPlannedScheduleMap();
+      const rows = [];
+      Object.entries(mapObj).forEach(([k, val]) => {
+        if (!val || val.location !== "EMERGENCY_SL") return;
+        const [empId, workDate] = k.split("__");
+        const emp = allEmployeesIncludingResigned.find((x) => String(x.id) === String(empId));
+        const ageDays = getEmergencySlAgeDays(workDate);
+        rows.push({
+          key: k,
+          empId,
+          workDate,
+          note: val.note || "",
+          ageDays,
+          isOverdue: ageDays >= 2,
+          empName: emp ? `${emp.full_name} (${emp.nickname || "-"})` : empId,
+          empCode: emp?.emp_code || ""
+        });
+      });
+      return rows.sort((a, b) => b.ageDays - a.ageDays || b.workDate.localeCompare(a.workDate));
+    }
+
+    function renderEmergencySlBannerInSchedule() {
+      const host = document.getElementById("emergencySlTrackerBanner");
+      if (!host) return;
+      const pending = getPendingEmergencySlList();
+      if (!pending.length) {
+        host.classList.add("hidden");
+        host.innerHTML = "";
+        return;
+      }
+      const overdueCount = pending.filter((r) => r.isOverdue).length;
+      host.classList.remove("hidden");
+      host.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="font-bold text-xs text-amber-950">
+            ⏳ รายการแจ้งลาฉุกเฉิน (SL*) ที่รอยื่นใบลาจริง: ${pending.length} รายการ
+            ${overdueCount ? `<span class="ml-1.5 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px]">ค้างเกิน 48 ชม. ${overdueCount} รายการ</span>` : ""}
+          </div>
+          <span class="text-[11px] text-amber-900">ระบบจะล้าง SL* อัตโนมัติเมื่ออนุมัติใบลาจริง</span>
+        </div>
+        <div class="flex flex-wrap gap-2 text-[11px]">
+          ${pending.map((r) => `
+            <div class="px-2.5 py-1.5 rounded-xl border ${r.isOverdue ? "bg-rose-50 border-rose-300 text-rose-950" : "bg-white border-amber-300 text-slate-800"} flex items-center gap-2">
+              <span><b>${r.empCode ? `[${r.empCode}] ` : ""}${r.empName}</b> · ${r.workDate} (${r.ageDays <= 0 ? "วันนี้" : `ค้าง ${r.ageDays} วัน`})</span>
+              ${isHrOrExec() ? `<button type="button" onclick="clearEmergencySlQuick('${r.empId}','${r.workDate}')" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">ล้าง</button>` : ""}
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    async function clearEmergencySlQuick(empId, workDate) {
+      if (!isHrOrExec()) return;
+      await clearEmergencySlForEmployeeDates(empId, workDate, workDate);
+      renderEmergencySlBannerInSchedule();
+      renderVisualSchedule();
+      await loadDashboardData();
+    }
+
     function getAdminPlannedScheduleMap() {
       let localMap = {};
       try { localMap = JSON.parse(localStorage.getItem("hivework_admin_planned_schedule") || "{}"); } catch { localMap = {}; }
@@ -2322,6 +2429,17 @@
         );
       if (sbPlanErr) {
         console.warn("Supabase admin_planned_schedules upsert warning:", sbPlanErr.message);
+      }
+      if (locVal === "EMERGENCY_SL") {
+        const empObj = allEmployeesIncludingResigned.find((x) => String(x.id) === empId);
+        const actorLabel = currentUserEmp ? `${currentUserEmp.nickname || currentUserEmp.full_name} (${currentUserEmp.emp_code})` : "ผู้ดูแล";
+        const targetLabel = empObj ? `${empObj.full_name} (${empObj.nickname || "-"})` : empId;
+        await sb.from("schedule_notifications").insert({
+          actor_employee_id: currentUserEmp?.id || null,
+          target_date: workDate,
+          message: `[ฉุกเฉิน SL*] ${actorLabel} ลงสถานะชั่วคราวให้ ${targetLabel} วันที่ ${workDate} (รอยื่นใบลาป่วยจริง)${note ? ` · ${note}` : ""}`
+        });
+        await loadNotifications();
       }
 
       // Ensure the visible schedule period includes `workDate` so the change is immediately visible
@@ -3274,6 +3392,7 @@
         }).join("")}
       `;
 
+      renderEmergencySlBannerInSchedule();
       document.getElementById("visualScheduleBody").innerHTML = filteredEmps.map((emp) => {
         const offList = emp.weekly_off_days && emp.weekly_off_days.length ? emp.weekly_off_days : ["Sun"];
         const offSet = new Set(offList);
@@ -3300,7 +3419,11 @@
             styleAttr = lStyle.styleAttr;
             centerLabel = getLeaveDisplayName(leaveRow.leave_type, emp);
           } else if (planned) {
-            if (planned.location === "OFF_W") {
+            if (planned.location === "EMERGENCY_SL") {
+              blockCls = "text-amber-950 border border-dashed border-amber-700";
+              styleAttr = "background-color:#fde68a;color:#451a03;";
+              centerLabel = "SL*";
+            } else if (planned.location === "OFF_W") {
               blockCls = "text-white";
               styleAttr = "background-color:#ff0000;color:#ffffff;";
               centerLabel = "W";
@@ -3377,27 +3500,59 @@
     async function loadDashboardData() {
       const todayIso = toBangkokDateStr(new Date());
       const dayCode = JS_DAY_TO_CODE[new Date(todayIso + "T00:00:00").getDay()];
-      document.getElementById("dashDateLabel").textContent = `ประจำวันที่ ${todayIso} (วัน${DAY_CODE_TH[dayCode]})`;
+      const covWarn = emergencyBranchesNoCoverage.size
+        ? ` · ⚠️ แจ้งลาฉุกเฉิน (SL* รอยื่นใบลา) สาขา: ${Array.from(emergencyBranchesNoCoverage).join(", ")}`
+        : "";
+      document.getElementById("dashDateLabel").textContent = `ประจำวันที่ ${todayIso} (วัน${DAY_CODE_TH[dayCode]})${covWarn}`;
 
-      const [{ data: todayAtts }, { data: todayLeaves }] = await Promise.all([
+      const [{ data: todayAtts }, { data: todayLeaves }, { data: todayShifts }] = await Promise.all([
         sb.from("attendance").select("*").eq("work_date", todayIso),
-        sb.from("leave_requests").select("*").eq("status", "approved").lte("start_date", todayIso).gte("end_date", todayIso)
+        sb.from("leave_requests").select("*").eq("status", "approved").lte("start_date", todayIso).gte("end_date", todayIso),
+        sb.from("shift_change_requests").select("*").eq("target_date", todayIso)
       ]);
-      const atts = todayAtts || [], leaves = todayLeaves || [];
+      await fetchAdminPlannedSchedulesFromSupabase(todayIso, todayIso);
+      const atts = todayAtts || [], leaves = todayLeaves || [], shifts = todayShifts || [];
       let branchCnt = 0, wfhCnt = 0, fieldCnt = 0, leaveCnt = 0, offCnt = 0, late1001Cnt = 0, late1016Cnt = 0;
       const locCounts = { RP: 0, L36: 0, S91: 0, RB: 0, RV: 0, HO: 0, WFH: 0 };
 
       const workingItems = [];
       const todayClosedHol = getCompanyHolidayMetaByIso(todayIso);
+      const plannedTodayMap = getAdminPlannedScheduleMap();
+      const emergencyBranchesNoCoverage = new Set();
       employeesData.forEach((emp) => {
         if (isEmployeeResigned(emp)) return;
         const defaultCell = getEmployeeDefaultCellDisplay(emp, dayCode);
         const offSet = new Set(emp.weekly_off_days || ["Sun"]);
         const att = atts.find((a) => a.employee_id === emp.id);
         const lv = leaves.find((l) => l.employee_id === emp.id);
-        const isOffToday = (todayClosedHol && todayClosedHol.mode === "closed") || (att && att.field_activity_note === "CODE:W") || (!att && offSet.has(dayCode));
+        const plannedToday = plannedTodayMap[`${String(emp.id)}__${todayIso}`] || plannedTodayMap[`${emp.id}__${todayIso}`];
+        const scToday = shifts.find((s) => String(s.employee_id) === String(emp.id));
+        const isEmergencySl = Boolean(plannedToday && plannedToday.location === "EMERGENCY_SL");
 
-        if (lv) { leaveCnt++; return; }
+        let effectiveCell = defaultCell;
+        if (plannedToday && plannedToday.location && plannedToday.location !== "EMERGENCY_SL") {
+          if (plannedToday.location.startsWith("BRANCH:")) {
+            effectiveCell = getShortLocationMeta(plannedToday.location.split(":")[1]);
+          } else if (plannedToday.location !== "OFF_W") {
+            effectiveCell = getShortLocationMeta(plannedToday.location);
+          }
+        } else if (scToday && scToday.new_branch_id) {
+          const scBr = branchesData.find((b) => String(b.id) === String(scToday.new_branch_id));
+          if (scBr) effectiveCell = getShortLocationMeta(scBr.branch_code);
+        }
+
+        const isOffToday = (todayClosedHol && todayClosedHol.mode === "closed")
+          || (plannedToday && plannedToday.location === "OFF_W")
+          || (att && att.field_activity_note === "CODE:W")
+          || (!att && !plannedToday && !scToday && offSet.has(dayCode));
+
+        if (lv || isEmergencySl) {
+          leaveCnt++;
+          if (isEmergencySl && effectiveCell.code && !["NONE", "WFH", "Hybrid"].includes(effectiveCell.code)) {
+            emergencyBranchesNoCoverage.add(effectiveCell.code);
+          }
+          return;
+        }
         if (isOffToday) { offCnt++; return; }
 
         let statusBadge = "";
@@ -3433,8 +3588,8 @@
           ? new Date(att.check_out_at).toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" }) + " น."
           : `<span class="text-slate-400">-</span>`;
 
-        let locCode = defaultCell.code;
-        if ((att && att.work_mode === "wfh") || (!att && defaultCell.code === "WFH")) {
+        let locCode = effectiveCell.code;
+        if ((att && att.work_mode === "wfh") || (!att && effectiveCell.code === "WFH")) {
           wfhCnt++; locCounts.WFH++; locCode = "WFH";
           statusBadge = `<span class="px-2.5 py-0.5 rounded bg-emerald-400 text-slate-950 font-bold">WFH</span>`;
         } else if (att && att.work_mode === "field_work") {
@@ -3443,7 +3598,7 @@
         } else {
           branchCnt++;
           const actBr = att && att.actual_branch_id ? branchesData.find((b) => b.id === att.actual_branch_id) : null;
-          const m = actBr ? getShortLocationMeta(actBr.branch_code) : defaultCell;
+          const m = actBr ? getShortLocationMeta(actBr.branch_code) : effectiveCell;
           locCode = m.code;
           if (locCounts[m.code] !== undefined) locCounts[m.code]++;
           statusBadge = `<span class="px-2.5 py-0.5 rounded ${m.pillCls}" style="${m.styleAttr || ''}">${m.label}</span>`;
@@ -3481,6 +3636,27 @@
       window._dashWorkingItems = workingItems;
       window._dashActiveFilter = window._dashActiveFilter || "ALL";
       renderDashboardFilteredTable();
+
+      const slAlertEl = document.getElementById("dashEmergencySlAlert");
+      if (slAlertEl) {
+        const pendingSl = getPendingEmergencySlList();
+        if (pendingSl.length) {
+          const overdueSl = pendingSl.filter((r) => r.isOverdue);
+          slAlertEl.classList.remove("hidden");
+          slAlertEl.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold">⚠️ แจ้งเตือนรายการลาฉุกเฉิน (SL*) รอยื่นใบลาจริง: ${pendingSl.length} รายการ${overdueSl.length ? ` · ค้างเกิน 48 ชม. ${overdueSl.length} รายการ` : ""}</span>
+              <button type="button" onclick="switchTab('schedule')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[11px]">ไปตรวจที่ตารางงาน</button>
+            </div>
+            <div class="mt-1 text-[11px] text-amber-900">
+              ${pendingSl.map((r) => `${r.empCode ? `[${r.empCode}] ` : ""}${r.empName} (${r.workDate}${r.ageDays >= 2 ? ` · ค้าง ${r.ageDays} วัน` : ""})`).join(" · ")}
+            </div>
+          `;
+        } else {
+          slAlertEl.classList.add("hidden");
+          slAlertEl.innerHTML = "";
+        }
+      }
 
       document.getElementById("dashLocationPills").innerHTML = pillConfigs.map((p) => {
         const activeRing = window._dashActiveFilter === p.code ? "ring-2 ring-orange-500 scale-[1.02]" : "opacity-90 hover:opacity-100";
@@ -3822,9 +3998,55 @@
       document.getElementById("printLeaveModal").classList.add("hidden");
     }
 
+    async function recordEmergencySickTemp() {
+      if (!isHrOrExec()) return;
+      const msg = document.getElementById("leaveMsg");
+      const sDate = document.getElementById("leaveStartDate").value || toBangkokDateStr(new Date());
+      const reason = (document.getElementById("leaveReasonInput").value || "").trim() || "แจ้งลาป่วยฉุกเฉิน รอยื่นใบลาจริง";
+      const slSel = document.getElementById("emergencySlTargetEmp");
+      const empId = String((isHrOrExec() && slSel && slSel.value) ? slSel.value : (currentUserEmp?.id || ""));
+      if (!empId) return;
+
+      const mapObj = getAdminPlannedScheduleMap();
+      mapObj[`${empId}__${sDate}`] = { location: "EMERGENCY_SL", note: reason };
+      saveAdminPlannedScheduleMap(mapObj);
+
+      await sb.from("admin_planned_schedules").upsert(
+        {
+          employee_id: empId,
+          work_date: sDate,
+          location_code: "EMERGENCY_SL",
+          note: reason,
+          created_by: currentUserEmp.id,
+          updated_at: new Date().toISOString()
+        },
+        { onConflict: "employee_id,work_date" }
+      );
+
+      await sb.from("schedule_notifications").insert({
+        actor_employee_id: currentUserEmp.id,
+        target_date: sDate,
+        message: `[ฉุกเฉิน SL*] ${currentUserEmp.nickname || currentUserEmp.full_name} (${currentUserEmp.emp_code}) ลงสถานะชั่วคราวให้ ${allEmployeesIncludingResigned.find((x) => String(x.id) === empId)?.full_name || empId} วันที่ ${sDate} (รอยื่นใบลาป่วยจริง) · ${reason}`
+      });
+
+      if (msg) {
+        msg.textContent = `บันทึกสถานะชั่วคราว SL* วันที่ ${sDate} แล้ว (พนักงานยังต้องยื่นใบลาป่วยจริงเพื่อปิดเคส)`;
+        msg.className = "text-xs text-center font-bold text-amber-700";
+      }
+      await loadNotifications();
+      await loadSchedulePeriodData();
+      await loadDashboardData();
+    }
+
     async function approveOrRejectLeave(reqId, nextStatus) {
       if (!isManagerRole()) return;
+      const targetReq = (allLeavesCache || []).find((x) => String(x.id) === String(reqId));
       await sb.from("leave_requests").update({ status: nextStatus, updated_at: new Date().toISOString() }).eq("id", reqId);
+      if (nextStatus === "approved" && targetReq) {
+        await clearEmergencySlForEmployeeDates(targetReq.employee_id, targetReq.start_date, targetReq.end_date);
+        await loadSchedulePeriodData();
+        await loadDashboardData();
+      }
       await loadLeaveRequests();
       onLeaveTypeChange();
     }
