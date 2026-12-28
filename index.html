@@ -251,7 +251,7 @@
               <div id="dossierEmpCode" class="font-mono font-extrabold text-sm bg-black/20 px-2.5 py-0.5 rounded-lg inline-block">#-</div>
               <div id="dossierTenureText" class="text-white/90">-</div>
               <div class="flex items-center justify-end gap-1.5 pt-0.5">
-                <span id="dossierHBadge" class="px-2 py-0.5 rounded bg-white text-orange-700 font-extrabold text-[11px]">-</span>
+                <span id="dossierHBadge" class="hr-only hidden px-2 py-0.5 rounded bg-white text-orange-700 font-extrabold text-[11px]">-</span>
                 <span id="dossierBranchBadge" class="px-2 py-0.5 rounded bg-slate-900/70 text-white font-bold text-[11px]">-</span>
               </div>
             </div>
@@ -1093,7 +1093,7 @@
                 <option value="2027" selected>ปี 2570 (2027)</option>
                 <option value="2026">ปี 2569 (2026)</option>
               </select>
-              <select id="calTenureSelect" onchange="renderFullYearCalendar()" class="border border-slate-300 rounded-xl px-3 py-1.5 bg-white font-bold">
+              <select id="calTenureSelect" onchange="renderFullYearCalendar()" class="hr-only hidden border border-slate-300 rounded-xl px-3 py-1.5 bg-white font-bold">
                 <option value="MY">ตามสิทธิ์ของฉัน</option>
                 <option value="old_18">กลุ่มสิทธิ์ 18 วัน/ปี</option>
                 <option value="new_13">กลุ่มสิทธิ์ 13 วัน/ปี</option>
@@ -1441,7 +1441,11 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block font-semibold mb-1">วันที่เริ่มงาน *</label>
+            <input type="date" id="editEmpJoinDate" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+          </div>
           <div>
             <label class="block font-semibold mb-1">สถานะการทำงาน</label>
             <select id="editEmpStatus" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white font-semibold">
@@ -2034,6 +2038,11 @@
       document.getElementById("scEmpDisplay").value = empText;
 
       document.querySelectorAll(".hr-only").forEach((el) => el.classList.toggle("hidden", !isHrOrExec()));
+      const calTierEl = document.getElementById("calTenureSelect");
+      if (calTierEl) {
+        calTierEl.classList.toggle("hidden", !isHrOrExec());
+        if (!isHrOrExec()) calTierEl.value = "MY";
+      }
       document.querySelectorAll(".exec-only").forEach((el) => el.classList.toggle("hidden", !isExecOrSuperadmin()));
       syncRoleMenuVisibility();
 
@@ -3018,6 +3027,7 @@
       document.getElementById("editEmpTenure").value = emp.tenure_tier || "new_13";
       const curShift = `${(emp.shift_start || "10:00").slice(0,5)}-${(emp.shift_end || "18:00").slice(0,5)}`;
       document.getElementById("editEmpShift").value = curShift === "09:00-17:00" ? "09:00-17:00" : "10:00-18:00";
+      document.getElementById("editEmpJoinDate").value = emp.join_date || "";
       document.getElementById("editEmpStatus").value = isEmployeeResigned(emp) ? "resigned" : "active";
       document.getElementById("editEmpTerminationDate").value = emp.termination_date || "";
       if (document.getElementById("editEmpBankName")) document.getElementById("editEmpBankName").value = emp.bank_name || "";
@@ -3049,6 +3059,7 @@
         fixed_branch_days: fixedDay ? [fixedDay] : [],
         tenure_tier: document.getElementById("editEmpTenure").value,
         weekly_off_days: offDays.length ? offDays : ["Sun"],
+        join_date: document.getElementById("editEmpJoinDate").value || null,
         shift_start: sStart + ":00",
         shift_end: sEnd + ":00",
         is_active: !isResigned,
@@ -3252,7 +3263,11 @@
       document.getElementById("dossierDeptLine").textContent = `สังกัด: ${br ? br.branch_name : "ไม่มีสังกัด"}`;
       document.getElementById("dossierEmpCode").textContent = `#${emp.emp_code}`;
       document.getElementById("dossierTenureText").textContent = `เริ่มงาน: ${emp.join_date || "-"}`;
-      document.getElementById("dossierHBadge").textContent = isH18 ? "H18 (18 วัน/ปี)" : "H13 (13 วัน/ปี)";
+      const hBadgeEl = document.getElementById("dossierHBadge");
+      if (hBadgeEl) {
+        hBadgeEl.textContent = isH18 ? "H18 (18 วัน/ปี)" : "H13 (13 วัน/ปี)";
+        hBadgeEl.classList.toggle("hidden", !isHrOrExec());
+      }
       document.getElementById("dossierBranchBadge").textContent = `${shortMeta.label} · ${(emp.shift_start || "10:00").slice(0,5)}-${(emp.shift_end || "18:00").slice(0,5)}`;
 
       const area = document.getElementById("dossierContentArea");
@@ -3292,7 +3307,7 @@
               <div><b>วันหยุดประจำสัปดาห์:</b> <span class="font-bold text-orange-700">วัน${offDays}</span></div>
             </div>
             <div class="border border-orange-200 rounded-xl p-4 space-y-2 bg-orange-50/40">
-              <div class="font-bold text-sm text-slate-900">สิทธิ์วันหยุดประจำปี ปี 2569</div>
+              <div class="font-bold text-sm text-slate-900">สิทธิ์วันหยุดประจำปีของฉัน</div>
               <div class="grid grid-cols-3 gap-2 text-center pt-1">
                 <div class="p-2 rounded-xl bg-white border border-slate-200">
                   <div class="text-[11px] text-slate-500">สิทธิ์ทั้งหมด</div>
@@ -5179,7 +5194,10 @@
       const grid = document.getElementById("fullYearCalendarGrid");
       if (!grid) return;
       const yearStr = document.getElementById("calYearSelect")?.value || "2027";
-      const tenureMode = document.getElementById("calTenureSelect")?.value || "MY";
+      const canSwitchTier = Boolean(isHrOrExec());
+      const tenureSel = document.getElementById("calTenureSelect");
+      if (tenureSel) tenureSel.classList.toggle("hidden", !canSwitchTier);
+      const tenureMode = canSwitchTier ? (tenureSel?.value || "MY") : "MY";
       const effectiveTier = tenureMode === "MY" ? (currentUserEmp?.tenure_tier === "old_18" ? "old_18" : "new_13") : tenureMode;
       const yearMap = (COMPANY_HOLIDAYS_BY_YEAR_TENURE[yearStr] || {})[effectiveTier] || {};
       const allEntries = Object.entries(yearMap).sort(([a], [b]) => a.localeCompare(b));
@@ -5188,8 +5206,16 @@
 
       const subEl = document.getElementById("calYearSubtitle");
       const totEl = document.getElementById("calTotalDaysLabel");
-      if (subEl) subEl.textContent = `ประจำปี ${yearBe} (${yearStr}) · ${tierLabel}`;
-      if (totEl) totEl.textContent = `รวมวันหยุดทั้งหมด: ${allEntries.length} วัน`;
+      if (subEl) {
+        subEl.textContent = canSwitchTier
+          ? `ประจำปี ${yearBe} (${yearStr}) · ${tierLabel}`
+          : `ประจำปี ${yearBe} (${yearStr}) · ปฏิทินวันหยุดประจำปีของฉัน`;
+      }
+      if (totEl) {
+        totEl.textContent = canSwitchTier
+          ? `รวมวันหยุดทั้งหมด: ${allEntries.length} วัน`
+          : `วันหยุดประจำปีของฉัน (${allEntries.length} วัน)`;
+      }
 
       grid.innerHTML = Array.from({ length: 12 }, (_, mIdx) => {
         const mm = String(mIdx + 1).padStart(2, "0");
