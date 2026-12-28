@@ -1054,6 +1054,10 @@
               <input type="text" id="fieldNoteInput" class="w-full border border-sky-300 rounded-xl px-3 py-2 text-sm bg-white" />
             </div>
           </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">หมายเหตุการลงเวลา (กรณีระบบมีปัญหา / เช็คอินสายจากปัญหาเทคนิค)</label>
+            <input type="text" id="checkinNoteInput" placeholder="เช่น กดเช็กอินตอน 09:58 น. แต่ระบบหมุนค้าง" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" />
+          </div>
           <div class="space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <label class="block text-xs font-semibold">ถ่ายรูปยืนยัน *</label>
@@ -1534,14 +1538,17 @@
       wfh_only: { label: "ทำงานที่บ้านเต็มเวลา", short: "ที่บ้าน", cls: "bg-emerald-100 text-emerald-950" }
     };
 
-    function isEmployeeResigned(emp) {
+    function isEmployeeResignedOnDate(emp, isoDateStr = null) {
       if (!emp) return true;
-      if (emp.is_active === false) return true;
+      if (emp.is_active === false && !emp.termination_date) return true;
       if (emp.termination_date) {
-        const todayStr = toBangkokDateStr(new Date());
-        if (emp.termination_date <= todayStr) return true;
+        const refDate = isoDateStr || toBangkokDateStr(new Date());
+        if (refDate > emp.termination_date) return true;
       }
       return false;
+    }
+    function isEmployeeResigned(emp) {
+      return isEmployeeResignedOnDate(emp, toBangkokDateStr(new Date()));
     }
 
     function generateRandomPasswordForNewEmp() {
@@ -1929,8 +1936,12 @@
       ]);
       branchesData = branches || [];
       allEmployeesIncludingResigned = allEmps || [];
-      // พนักงานที่ยังปฏิบัติงานอยู่ (ไม่ลาออก)
-      employeesData = allEmployeesIncludingResigned.filter((e) => !isEmployeeResigned(e));
+      // พนักงานที่ยังปฏิบัติงานอยู่ ณ วันนี้ หรือมีวันสิ้นสุดการทำงานในอนาคต (เช่น มายด์ 2027-01-08)
+      const todayIsoMaster = toBangkokDateStr(new Date());
+      employeesData = allEmployeesIncludingResigned.filter((e) => {
+        if (e.termination_date && todayIsoMaster <= e.termination_date) return true;
+        return !isEmployeeResignedOnDate(e, todayIsoMaster);
+      });
 
       const cleanBranchesHtml = `<option value="">ไม่มีสังกัดหลัก</option>` +
         branchesData.map((b) => {
@@ -2292,6 +2303,47 @@
       renderEmergencySlBannerInSchedule();
       renderVisualSchedule();
       await loadDashboardData();
+    }
+
+
+    function getAttExtraMap() {
+      try { return JSON.parse(localStorage.getItem("hivework_att_extra_map") || "{}"); } catch { return {}; }
+    }
+    function saveAttExtraMap(m) {
+      try { localStorage.setItem("hivework_att_extra_map", JSON.stringify(m || {})); } catch {}
+    }
+    function getAttExtraFor(empId, workDate) {
+      const m = getAttExtraMap();
+      return m[`${String(empId)}__${workDate}`] || {};
+    }
+    function setAttExtraFor(empId, workDate, patch) {
+      const m = getAttExtraMap();
+      const k = `${String(empId)}__${workDate}`;
+      m[k] = { ...(m[k] || {}), ...(patch || {}) };
+      saveAttExtraMap(m);
+    }
+    async function approveLateExcuse(empId, workDate) {
+      if (!isHrOrExec()) return;
+      const actor = currentUserEmp ? `${currentUserEmp.nickname || currentUserEmp.full_name} (${currentUserEmp.emp_code})` : "HR";
+      const nowIso = new Date().toISOString();
+      setAttExtraFor(empId, workDate, {
+        late_excuse_approved: true,
+        late_excuse_by: actor,
+        late_excuse_at: nowIso
+      });
+      try {
+        await sb.from("attendance").update({
+          late_excuse_approved: true,
+          late_excuse_by: actor,
+          late_excuse_at: nowIso
+        }).eq("employee_id", empId).eq("work_date", workDate);
+      } catch (err) {
+        console.warn("Supabase approveLateExcuse warning:", err);
+      }
+      await loadDashboardData();
+      if (!document.getElementById("viewCareer")?.classList.contains("hidden")) {
+        renderEmployeeDossier();
+      }
     }
 
     function getAdminPlannedScheduleMap() {
@@ -3369,9 +3421,16 @@
       const q = (document.getElementById("schedSearch")?.value || "").trim().toLowerCase();
       const brFilter = document.getElementById("schedBranchFilter")?.value || "ALL";
 
-      // ตัดพนักงานที่ลาออกออกจากตารางวันทำงานอัตโนมัติ
+      // แสดงพนักงานที่ยังมีผลทำงานในช่วงวันที่เปิดดู (เช่น มกราคม 2570 ยังเห็นมายด์ถึง 8/1/70 แต่ตัดแฟ้มที่สิ้นสุด 31/12/69)
+      const periodStartIso = daysArr[0]?.iso;
+      const periodEndIso = daysArr[daysArr.length - 1]?.iso;
       const filteredEmps = employeesData.filter((e) => {
-        if (isEmployeeResigned(e)) return false;
+        if (e.termination_date) {
+          if (periodEndIso && e.termination_date < periodStartIso) return false;
+          if (periodStartIso && e.termination_date < todayIso && e.termination_date < periodStartIso) return false;
+        } else if (isEmployeeResignedOnDate(e, periodStartIso || todayIso)) {
+          return false;
+        }
         const matchName = !q || (e.full_name || "").toLowerCase().includes(q) || (e.nickname || "").toLowerCase().includes(q) || (e.emp_code || "").toLowerCase().includes(q);
         const br = branchesData.find((b) => b.id === e.current_branch_id);
         const shortCode = getShortLocationMeta(br ? br.branch_code : "NONE").code;
@@ -3408,7 +3467,11 @@
           const plannedMap = getAdminPlannedScheduleMap();
           const planned = plannedMap[`${String(emp.id)}__${d.iso}`] || plannedMap[`${emp.id}__${d.iso}`];
           const companyHol = getCompanyHolidayMetaByIso(d.iso, emp);
-          if (companyHol && companyHol.mode === "closed") {
+          if ((emp.join_date && d.iso < emp.join_date) || (emp.termination_date && d.iso > emp.termination_date)) {
+            blockCls = "bg-slate-100 text-slate-400";
+            styleAttr = "";
+            centerLabel = emp.termination_date && d.iso > emp.termination_date ? "พ้นสภาพ" : "-";
+          } else if (companyHol && companyHol.mode === "closed") {
             const lStyle = getLeaveCellStyleByType("h_day");
             blockCls = lStyle.cls;
             styleAttr = lStyle.styleAttr;
@@ -3500,10 +3563,7 @@
     async function loadDashboardData() {
       const todayIso = toBangkokDateStr(new Date());
       const dayCode = JS_DAY_TO_CODE[new Date(todayIso + "T00:00:00").getDay()];
-      const covWarn = emergencyBranchesNoCoverage.size
-        ? ` · ⚠️ แจ้งลาฉุกเฉิน (SL* รอยื่นใบลา) สาขา: ${Array.from(emergencyBranchesNoCoverage).join(", ")}`
-        : "";
-      document.getElementById("dashDateLabel").textContent = `ประจำวันที่ ${todayIso} (วัน${DAY_CODE_TH[dayCode]})${covWarn}`;
+      document.getElementById("dashDateLabel").textContent = `ประจำวันที่ ${todayIso} (วัน${DAY_CODE_TH[dayCode]})`;
 
       const [{ data: todayAtts }, { data: todayLeaves }, { data: todayShifts }] = await Promise.all([
         sb.from("attendance").select("*").eq("work_date", todayIso),
@@ -3520,7 +3580,7 @@
       const plannedTodayMap = getAdminPlannedScheduleMap();
       const emergencyBranchesNoCoverage = new Set();
       employeesData.forEach((emp) => {
-        if (isEmployeeResigned(emp)) return;
+        if (isEmployeeResignedOnDate(emp, todayIso)) return;
         const defaultCell = getEmployeeDefaultCellDisplay(emp, dayCode);
         const offSet = new Set(emp.weekly_off_days || ["Sun"]);
         const att = atts.find((a) => a.employee_id === emp.id);
@@ -3574,18 +3634,34 @@
           const minsFromMidnight = hh * 60 + mm;
           const timeLabel = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")} น.`;
 
-          if (minsFromMidnight > shiftStartMins + 16) {
-            late1016Cnt++;
-            checkinTimeText = `<span class="inline-block px-2 py-0.5 rounded bg-rose-600 text-white font-bold">${timeLabel}</span>`;
-          } else if (minsFromMidnight > shiftStartMins + 1) {
-            late1001Cnt++;
-            checkinTimeText = `<span class="inline-block px-2 py-0.5 rounded bg-orange-500 text-white font-bold">${timeLabel}</span>`;
+          const extraAtt = getAttExtraFor(emp.id, todayIso);
+          const excuseApproved = Boolean(att.late_excuse_approved ?? extraAtt.late_excuse_approved);
+          const noteHint = att.check_in_note || extraAtt.check_in_note || (att.field_activity_note && !att.field_activity_note.startsWith("CODE:") ? att.field_activity_note : "");
+          const noteHtml = noteHint ? `<div class="text-[10px] text-slate-500 mt-0.5 max-w-[180px] truncate" title="${noteHint}">หมายเหตุ: ${noteHint}</div>` : "";
+
+          if (minsFromMidnight > shiftStartMins + 1) {
+            if (excuseApproved) {
+              checkinTimeText = `<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">${timeLabel} (HR ยกเว้นสาย)</span>${noteHtml}`;
+            } else {
+              const is16 = minsFromMidnight > shiftStartMins + 16;
+              if (is16) late1016Cnt++; else late1001Cnt++;
+              const approveBtn = isHrOrExec()
+                ? ` <button type="button" onclick="approveLateExcuse('${emp.id}','${todayIso}')" class="ml-1 px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-700 text-white text-[10px] font-bold">อนุมัติไม่สาย</button>`
+                : "";
+              checkinTimeText = `<span class="inline-block px-2 py-0.5 rounded ${is16 ? "bg-rose-600" : "bg-orange-500"} text-white font-bold">${timeLabel}</span>${approveBtn}${noteHtml}`;
+            }
           } else {
-            checkinTimeText = `<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">${timeLabel}</span>`;
+            checkinTimeText = `<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">${timeLabel}</span>${noteHtml}`;
           }
         }
+        const extraLoc = getAttExtraFor(emp.id, todayIso);
+        const inLoc = att?.check_in_loc || extraLoc.check_in_loc || "";
+        const outLoc = att?.check_out_loc || extraLoc.check_out_loc || "";
+        const splitLocText = (inLoc && outLoc && inLoc !== outLoc)
+          ? `<div class="text-[10px] text-indigo-700 font-semibold">เข้า: ${inLoc} → ออก: ${outLoc}</div>`
+          : "";
         const checkoutTimeText = att && att.check_out_at
-          ? new Date(att.check_out_at).toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" }) + " น."
+          ? new Date(att.check_out_at).toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit" }) + " น." + splitLocText
           : `<span class="text-slate-400">-</span>`;
 
         let locCode = effectiveCell.code;
@@ -3614,6 +3690,11 @@
           <td class="py-2 px-2.5 font-semibold text-rose-700">${checkoutTimeText}</td>
         </tr>` });
       });
+
+      const covWarn = emergencyBranchesNoCoverage.size
+        ? ` · ⚠️ แจ้งลาฉุกเฉิน (SL* รอยื่นใบลา) สาขา: ${Array.from(emergencyBranchesNoCoverage).join(", ")}`
+        : "";
+      document.getElementById("dashDateLabel").textContent = `ประจำวันที่ ${todayIso} (วัน${DAY_CODE_TH[dayCode]})${covWarn}`;
 
       document.getElementById("dashTotalEmp").textContent = employeesData.length;
       document.getElementById("dashBranchCount").textContent = branchCnt;
@@ -4719,9 +4800,48 @@
         const { error: upErr } = await sb.storage.from(BUCKET_NAME).upload(filePath, stampedBlob, { contentType: "image/jpeg" });
         if (upErr) throw upErr;
         const fieldActivity = workMode === "field_work" ? document.getElementById("fieldActivitySelect").value : null;
-        const payload = { employee_id: currentUserEmp.id, work_date: todayStr, work_mode: workMode, actual_branch_id: workMode === "branch" ? document.getElementById("actualBranchSelect").value : null, field_activity: fieldActivity, field_activity_note: fieldActivity === "other" ? document.getElementById("fieldNoteInput").value.trim() : null };
-        if (actionType === "check_in") payload.check_in_at = nowIso; if (actionType === "check_out") payload.check_out_at = nowIso;
-        const { data: attRow, error: attErr } = await sb.from("attendance").upsert(payload, { onConflict: "employee_id,work_date" }).select().single();
+        const noteText = (document.getElementById("checkinNoteInput")?.value || "").trim();
+        const chosenBranchId = workMode === "branch" ? document.getElementById("actualBranchSelect").value : null;
+        const chosenBrObj = chosenBranchId ? branchesData.find((b) => String(b.id) === String(chosenBranchId)) : null;
+        const chosenLocLabel = workMode === "branch" ? getShortLocationMeta(chosenBrObj ? chosenBrObj.branch_code : "").label : (workMode === "wfh" ? "WFH" : "นอกสถานที่");
+
+        const payload = { employee_id: currentUserEmp.id, work_date: todayStr, work_mode: workMode, actual_branch_id: chosenBranchId, field_activity: fieldActivity, field_activity_note: (noteText || (fieldActivity === "other" ? document.getElementById("fieldNoteInput").value.trim() : null)) };
+        if (actionType === "check_in") {
+          payload.check_in_at = nowIso;
+          payload.check_in_loc = chosenLocLabel;
+          payload.check_in_note = noteText || null;
+          payload.late_excuse_approved = false;
+          setAttExtraFor(currentUserEmp.id, todayStr, {
+            check_in_loc: chosenLocLabel,
+            check_in_note: noteText,
+            late_excuse_approved: false
+          });
+        }
+        if (actionType === "check_out") {
+          payload.check_out_at = nowIso;
+          payload.check_out_loc = chosenLocLabel;
+          payload.check_out_note = noteText || null;
+          setAttExtraFor(currentUserEmp.id, todayStr, {
+            check_out_loc: chosenLocLabel,
+            check_out_note: noteText
+          });
+        }
+        let { data: attRow, error: attErr } = await sb.from("attendance").upsert(payload, { onConflict: "employee_id,work_date" }).select().single();
+        if (attErr && attErr.message && (attErr.message.includes("check_in_loc") || attErr.message.includes("check_out_loc") || attErr.message.includes("late_excuse_approved"))) {
+          const fallbackPayload = {
+            employee_id: payload.employee_id,
+            work_date: payload.work_date,
+            work_mode: payload.work_mode,
+            actual_branch_id: payload.actual_branch_id,
+            field_activity: payload.field_activity,
+            field_activity_note: payload.field_activity_note
+          };
+          if (payload.check_in_at) fallbackPayload.check_in_at = payload.check_in_at;
+          if (payload.check_out_at) fallbackPayload.check_out_at = payload.check_out_at;
+          const retryRes = await sb.from("attendance").upsert(fallbackPayload, { onConflict: "employee_id,work_date" }).select().single();
+          attRow = retryRes.data;
+          attErr = retryRes.error;
+        }
         if (attErr) throw attErr;
         await sb.from("attendance_evidence").insert({ attendance_id: attRow.id, evidence_type: actionType, photo_url: filePath, watermark_text: `${actionType} | ${workMode} | ${nowIso}`, gps_lat: gpsCoords.lat, gps_lng: gpsCoords.lng, is_mobile: true, device_info: navigator.userAgent });
         msg.textContent = actionType === "check_in" ? "เช็กอินสำเร็จเรียบร้อย" : "เช็กเอาต์สำเร็จเรียบร้อย"; msg.className = "text-sm text-center font-bold text-emerald-700";
