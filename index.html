@@ -87,6 +87,9 @@
           <button onclick="switchTab('leave')" id="tabLeave" title="ยื่นใบลา" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">ใบลา</span><span class="hidden sm:inline">ยื่นใบลา</span></button>
           <button onclick="switchTab('kpi')" id="tabKpi" title="ประเมิน KPI" style="display:none" class="manager-only hidden shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">KPI</span><span class="hidden sm:inline">ประเมิน KPI</span></button>
           <button onclick="switchTab('employees')" id="tabEmployees" title="แฟ้มประวัติพนักงาน" style="display:none" class="hr-only hidden shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">แฟ้ม</span><span class="hidden sm:inline">แฟ้มประวัติพนักงาน</span></button>
+          <button onclick="switchTab('calendar2027')" id="tabCalendar2027" title="ปฏิทิน 2027" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">ปฏิทิน</span><span class="hidden sm:inline">ปฏิทิน 2027</span></button>
+          <button onclick="switchTab('inventory')" id="tabInventory" title="สินทรัพย์" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">ทรัพย์สิน</span><span class="hidden sm:inline">สินทรัพย์</span></button>
+          <button onclick="switchTab('annualsummary')" id="tabAnnualsummary" title="สรุปประจำปี" style="display:none" class="hr-only hidden shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">สรุปปี</span><span class="hidden sm:inline">สรุปประจำปี</span></button>
           <button onclick="switchTab('checkin')" id="tabCheckin" title="เช็กอิน–เอาต์" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">เช็กอิน</span><span class="hidden sm:inline">เช็กอิน–เอาต์</span></button>
           <button type="button" onclick="openChangePasswordModal()" title="เปลี่ยนรหัสผ่าน" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold"><span class="sm:hidden text-xs font-bold">รหัส</span><span class="hidden sm:inline">เปลี่ยนรหัสผ่าน</span></button>
           <button type="button" onclick="logoutUser()" title="ออกจากระบบ" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold"><span class="sm:hidden text-xs font-bold">ออก</span><span class="hidden sm:inline">ออกจากระบบ</span></button>
@@ -1076,6 +1079,186 @@
         </form>
       </section>
 
+
+      <!-- ==================== หน้า 9: ปฏิทินวันหยุดประจำปี 2026 / 2027 (ให้พนักงานทุกคนดูได้) ==================== -->
+      <section id="viewCalendar2027" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-lg text-slate-900">ปฏิทินวันหยุดประจำปี (Calendar 2026 / 2027)</h2>
+              <p class="text-xs text-slate-500 mt-0.5" id="calYearSubtitle">แสดงวันหยุดบริษัทและวันหยุดสลับตามสิทธิ์ของพนักงานแต่ละคน</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <select id="calYearSelect" onchange="renderFullYearCalendar()" class="border border-slate-300 rounded-xl px-3 py-1.5 bg-white font-bold">
+                <option value="2027" selected>ปี 2570 (2027)</option>
+                <option value="2026">ปี 2569 (2026)</option>
+              </select>
+              <select id="calTenureSelect" onchange="renderFullYearCalendar()" class="border border-slate-300 rounded-xl px-3 py-1.5 bg-white font-bold">
+                <option value="MY">ตามสิทธิ์ของฉัน</option>
+                <option value="old_18">กลุ่มสิทธิ์ 18 วัน/ปี</option>
+                <option value="new_13">กลุ่มสิทธิ์ 13 วัน/ปี</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-[11px] pt-1 border-t border-slate-100">
+            <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 border border-rose-300 font-bold">ปิดทำการบริษัท (H)</span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 font-bold">วันหยุดสลับได้ (Swap)</span>
+            <span class="text-slate-500" id="calTotalDaysLabel">รวมวันหยุด: 0 วัน</span>
+          </div>
+
+          <div id="fullYearCalendarGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== หน้า 10: ทะเบียนสินทรัพย์ / Inventory ==================== -->
+      <section id="viewInventory" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-lg text-slate-900">ทะเบียนสินทรัพย์บริษัท (Inventory)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">ตรวจสอบรายการสินทรัพย์ของบริษัท และดูว่าปัจจุบันพนักงานคนใดเป็นผู้ถือครองอยู่</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="invSearchInput" oninput="renderInventoryTable()" placeholder="ค้นหารหัส / ชื่อสินทรัพย์ / ผู้ถือ..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-56 bg-white" />
+              <select id="invStatusFilter" onchange="renderInventoryTable()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs bg-white font-semibold">
+                <option value="ALL">ทุกสถานะ</option>
+                <option value="in_use">ใช้งานอยู่</option>
+                <option value="available">ว่าง / พร้อมเบิก</option>
+                <option value="repair">ส่งซ่อม</option>
+                <option value="retired">ปลดระวาง</option>
+              </select>
+              <button type="button" onclick="exportInventoryToExcel()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">📊 Export Excel</button>
+              <button type="button" onclick="toggleInventoryForm()" class="hr-only hidden px-3.5 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold">+ เพิ่มสินทรัพย์</button>
+            </div>
+          </div>
+
+          <form id="inventoryForm" class="hr-only hidden rounded-2xl border border-orange-200 bg-orange-50/40 p-4 space-y-3 text-xs">
+            <div class="flex items-center justify-between border-b border-orange-200 pb-2">
+              <span class="font-bold text-sm text-slate-900" id="invFormTitle">เพิ่ม / แก้ไขข้อมูลสินทรัพย์</span>
+              <button type="button" onclick="resetInventoryForm()" class="text-xs text-slate-500 hover:text-slate-800 font-semibold">ล้างฟอร์ม</button>
+            </div>
+            <input type="hidden" id="invEditId" value="" />
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block font-semibold mb-1">รหัสสินทรัพย์ *</label>
+                <input type="text" id="invAssetCode" required placeholder="เช่น AST-001" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white uppercase font-semibold" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-semibold mb-1">ชื่อ / รุ่นสินทรัพย์ *</label>
+                <input type="text" id="invAssetName" required placeholder="เช่น MacBook Air M2 / กุญแจสาขา RB" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">หมวดหมู่</label>
+                <select id="invCategory" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                  <option value="ไอที / คอมพิวเตอร์">ไอที / คอมพิวเตอร์</option>
+                  <option value="มือถือ / แท็บเล็ต">มือถือ / แท็บเล็ต</option>
+                  <option value="กุญแจ / คีย์การ์ด">กุญแจ / คีย์การ์ด</option>
+                  <option value="กล้อง / อุปกรณ์สื่อ">กล้อง / อุปกรณ์สื่อ</option>
+                  <option value="อุปกรณ์สำนักงาน">อุปกรณ์สำนักงาน</option>
+                  <option value="อื่นๆ">อื่นๆ</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block font-semibold mb-1">Serial No. / รายละเอียด</label>
+                <input type="text" id="invSerialNo" placeholder="S/N หรือเลขเครื่อง" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">ผู้ถือครองปัจจุบัน</label>
+                <select id="invHolderEmp" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white"></select>
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">สาขา / จุดเก็บ</label>
+                <select id="invBranch" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white"></select>
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">สถานะ *</label>
+                <select id="invStatus" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold">
+                  <option value="in_use">ใช้งานอยู่</option>
+                  <option value="available">ว่าง / พร้อมเบิก</option>
+                  <option value="repair">ส่งซ่อม</option>
+                  <option value="retired">ปลดระวาง</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+              <div>
+                <label class="block font-semibold mb-1">วันที่มอบหมาย / เบิก</label>
+                <input type="date" id="invAssignedDate" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-semibold mb-1">หมายเหตุ</label>
+                <input type="text" id="invNote" placeholder="สภาพเครื่อง / อุปกรณ์เสริมที่ให้ไป" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white" />
+              </div>
+              <div>
+                <button type="submit" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">บันทึกสินทรัพย์</button>
+              </div>
+            </div>
+            <p id="invFormMsg" class="text-xs font-bold text-emerald-700"></p>
+          </form>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-900 text-slate-600 font-bold">
+                  <th class="py-2.5 px-3">รหัส</th>
+                  <th class="py-2.5 px-3">รายการ / หมวดหมู่</th>
+                  <th class="py-2.5 px-3">S/N</th>
+                  <th class="py-2.5 px-3">ผู้ถือครองปัจจุบัน</th>
+                  <th class="py-2.5 px-3">สาขา</th>
+                  <th class="py-2.5 px-3">สถานะ</th>
+                  <th class="py-2.5 px-3">วันที่เบิก / หมายเหตุ</th>
+                  <th class="py-2.5 px-3 text-right">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== หน้า 11: สรุปวันหยุด / วันลาทั้งปี + Export Excel ==================== -->
+      <section id="viewAnnualsummary" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-lg text-slate-900">รายงานสรุปวันหยุด / วันลาประจำปี (ทั้งบริษัท)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">รวมยอดวันลาที่ใช้ไป (วันลาเก่าก่อนเข้าระบบ + ใบลาที่ยื่นในระบบ) และสิทธิ์คงเหลือรายบุคคล พร้อมดึงไฟล์ Excel ได้ทันที</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <select id="annualSummaryYear" onchange="renderAnnualSummaryTable()" class="border border-slate-300 rounded-xl px-3 py-1.5 bg-white font-bold">
+                <option value="2026" selected>ปี 2569 (2026)</option>
+                <option value="2027">ปี 2570 (2027)</option>
+              </select>
+              <input type="text" id="annualSummarySearch" oninput="renderAnnualSummaryTable()" placeholder="ค้นหาชื่อ / รหัส..." class="border border-slate-300 rounded-xl px-3 py-1.5 bg-white w-44" />
+              <button type="button" onclick="exportAnnualSummaryToExcel()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">📊 ดึงไฟล์ Excel (.xls)</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-900 text-slate-600 font-bold">
+                  <th class="py-2.5 px-3">รหัส</th>
+                  <th class="py-2.5 px-3 min-w-[160px]">ชื่อจริง - นามสกุล</th>
+                  <th class="py-2.5 px-3">ชื่อเล่น</th>
+                  <th class="py-2.5 px-3 text-center">สังกัด</th>
+                  <th class="py-2.5 px-3 text-center">กลุ่มสิทธิ์</th>
+                  <th class="py-2.5 px-3 text-center">ลากิจ (ใช้/เต็ม)</th>
+                  <th class="py-2.5 px-3 text-center">ลาป่วย (ใช้/เต็ม)</th>
+                  <th class="py-2.5 px-3 text-center">พักร้อน (ใช้/เหลือ)</th>
+                  <th class="py-2.5 px-3 text-center">วันหยุด H (ใช้/เหลือ)</th>
+                  <th class="py-2.5 px-3 text-center">LWP / อื่นๆ</th>
+                </tr>
+              </thead>
+              <tbody id="annualSummaryTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -1880,7 +2063,7 @@
     }
 
     function switchTab(tab) {
-      if (tab === "employees" && !isHrOrExec()) { tab = "schedule"; }
+      if ((tab === "employees" || tab === "annualsummary") && !isHrOrExec()) { tab = "schedule"; }
       if (tab === "kpi" && !isManagerRole()) { tab = "schedule"; }
       if (isMobileDevice() && !["schedule", "checkin"].includes(tab)) {
         tab = "schedule";
@@ -1893,6 +2076,9 @@
         leave: ["viewLeave", "tabLeave"],
         kpi: ["viewKpi", "tabKpi"],
         employees: ["viewEmployees", "tabEmployees"],
+        calendar2027: ["viewCalendar2027", "tabCalendar2027"],
+        inventory: ["viewInventory", "tabInventory"],
+        annualsummary: ["viewAnnualsummary", "tabAnnualsummary"],
         checkin: ["viewCheckin", "tabCheckin"]
       };
       Object.entries(map).forEach(([k, [vId, tId]]) => {
@@ -1926,6 +2112,9 @@
         loadLeaveRequests();
       }
       if (tab === "kpi") loadKpiTable();
+      if (tab === "calendar2027") renderFullYearCalendar();
+      if (tab === "inventory") { loadInventoryData(); }
+      if (tab === "annualsummary") renderAnnualSummaryTable();
       syncRoleMenuVisibility();
     }
 
@@ -4984,6 +5173,337 @@
       if (!currentUserEmp) return;
       idleLogoutTimer = setTimeout(async () => { if (currentUserEmp) await logoutUser(); }, 15 * 60 * 1000);
     }
+
+    // ==================== ปฏิทินวันหยุด 2026 / 2027 (ให้พนักงานทุกคนดูได้) ====================
+    function renderFullYearCalendar() {
+      const grid = document.getElementById("fullYearCalendarGrid");
+      if (!grid) return;
+      const yearStr = document.getElementById("calYearSelect")?.value || "2027";
+      const tenureMode = document.getElementById("calTenureSelect")?.value || "MY";
+      const effectiveTier = tenureMode === "MY" ? (currentUserEmp?.tenure_tier === "old_18" ? "old_18" : "new_13") : tenureMode;
+      const yearMap = (COMPANY_HOLIDAYS_BY_YEAR_TENURE[yearStr] || {})[effectiveTier] || {};
+      const allEntries = Object.entries(yearMap).sort(([a], [b]) => a.localeCompare(b));
+      const yearBe = parseInt(yearStr, 10) + 543;
+      const tierLabel = effectiveTier === "old_18" ? "กลุ่ม 18 วัน/ปี" : "กลุ่ม 13 วัน/ปี";
+
+      const subEl = document.getElementById("calYearSubtitle");
+      const totEl = document.getElementById("calTotalDaysLabel");
+      if (subEl) subEl.textContent = `ประจำปี ${yearBe} (${yearStr}) · ${tierLabel}`;
+      if (totEl) totEl.textContent = `รวมวันหยุดทั้งหมด: ${allEntries.length} วัน`;
+
+      grid.innerHTML = Array.from({ length: 12 }, (_, mIdx) => {
+        const mm = String(mIdx + 1).padStart(2, "0");
+        const prefix = `${yearStr}-${mm}-`;
+        const items = allEntries.filter(([iso]) => iso.startsWith(prefix));
+        const rowsHtml = items.length
+          ? items.map(([iso, meta]) => {
+              const dNum = parseInt(iso.slice(8, 10), 10);
+              const isClosed = meta.mode === "closed";
+              const badgeCls = isClosed
+                ? "bg-rose-100 text-rose-900 border-rose-200"
+                : "bg-amber-50 text-amber-900 border-amber-200";
+              const tag = isClosed ? "ปิดทำการ (H)" : "สลับได้ (Swap)";
+              return `<div class="p-2 rounded-lg border ${badgeCls} flex items-start justify-between gap-2 text-xs">
+                <span><b>${dNum} ${MONTHS_TH[mIdx]}</b> · ${meta.name}</span>
+                <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/80">${tag}</span>
+              </div>`;
+            }).join("")
+          : `<div class="text-xs text-slate-400 py-3 text-center">ไม่มีวันหยุดประจำปีในเดือนนี้</div>`;
+        return `<div class="rounded-xl border border-slate-200 bg-slate-50/40 p-3 space-y-2">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+            <span class="font-bold text-sm text-slate-900">${MONTHS_TH[mIdx]}</span>
+            <span class="text-[11px] font-bold text-slate-500">${items.length} วัน</span>
+          </div>
+          <div class="space-y-1.5">${rowsHtml}</div>
+        </div>`;
+      }).join("");
+    }
+
+    // ==================== ทะเบียนสินทรัพย์บริษัท / Inventory ====================
+    let inventoryCache = [];
+    const INV_STATUS_META = {
+      in_use: { label: "ใช้งานอยู่", cls: "bg-emerald-100 text-emerald-800 border-emerald-200" },
+      available: { label: "ว่าง / พร้อมเบิก", cls: "bg-sky-100 text-sky-800 border-sky-200" },
+      repair: { label: "ส่งซ่อม", cls: "bg-amber-100 text-amber-800 border-amber-200" },
+      retired: { label: "ปลดระวาง", cls: "bg-slate-200 text-slate-700 border-slate-300" }
+    };
+
+    function getLocalInventoryList() {
+      try { return JSON.parse(localStorage.getItem("hivework_assets_cache") || "[]"); } catch { return []; }
+    }
+    function saveLocalInventoryList(arr) {
+      try { localStorage.setItem("hivework_assets_cache", JSON.stringify(arr || [])); } catch {}
+    }
+
+    function populateInventoryDropdowns() {
+      const hSel = document.getElementById("invHolderEmp");
+      const bSel = document.getElementById("invBranch");
+      if (hSel) {
+        hSel.innerHTML = `<option value="">— ไม่มีผู้ถือ (อยู่ที่บริษัท) —</option>` +
+          allEmployeesIncludingResigned.map((e) => `<option value="${e.id}">[${e.emp_code}] ${e.full_name} (${e.nickname || "-"})${isEmployeeResigned(e) ? " [ลาออก]" : ""}</option>`).join("");
+      }
+      if (bSel) {
+        bSel.innerHTML = `<option value="">— ไม่ระบุสาขา —</option>` +
+          branchesData.map((b) => `<option value="${b.id}">${getShortLocationMeta(b.branch_code).label} — ${b.branch_name}</option>`).join("");
+      }
+    }
+
+    function toggleInventoryForm() {
+      populateInventoryDropdowns();
+      const f = document.getElementById("inventoryForm");
+      if (f) f.classList.toggle("hidden");
+    }
+
+    function resetInventoryForm() {
+      document.getElementById("invEditId").value = "";
+      document.getElementById("invAssetCode").value = "";
+      document.getElementById("invAssetName").value = "";
+      document.getElementById("invSerialNo").value = "";
+      document.getElementById("invHolderEmp").value = "";
+      document.getElementById("invBranch").value = "";
+      document.getElementById("invStatus").value = "in_use";
+      document.getElementById("invAssignedDate").value = "";
+      document.getElementById("invNote").value = "";
+      document.getElementById("invFormTitle").textContent = "เพิ่ม / แก้ไขข้อมูลสินทรัพย์";
+    }
+
+    async function loadInventoryData() {
+      populateInventoryDropdowns();
+      try {
+        const { data, error } = await sb.from("assets").select("*").order("asset_code");
+        if (!error && Array.isArray(data)) {
+          inventoryCache = data;
+          saveLocalInventoryList(data);
+        } else {
+          inventoryCache = getLocalInventoryList();
+        }
+      } catch {
+        inventoryCache = getLocalInventoryList();
+      }
+      renderInventoryTable();
+    }
+
+    function renderInventoryTable() {
+      const tbody = document.getElementById("inventoryTableBody");
+      if (!tbody) return;
+      const q = (document.getElementById("invSearchInput")?.value || "").trim().toLowerCase();
+      const st = document.getElementById("invStatusFilter")?.value || "ALL";
+
+      const rows = (inventoryCache || []).filter((a) => {
+        const emp = allEmployeesIncludingResigned.find((e) => String(e.id) === String(a.holder_employee_id));
+        const matchSt = st === "ALL" || a.status === st;
+        const matchQ = !q
+          || (a.asset_code || "").toLowerCase().includes(q)
+          || (a.asset_name || "").toLowerCase().includes(q)
+          || (a.serial_no || "").toLowerCase().includes(q)
+          || (emp?.full_name || "").toLowerCase().includes(q)
+          || (emp?.nickname || "").toLowerCase().includes(q);
+        return matchSt && matchQ;
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">ยังไม่มีรายการสินทรัพย์ที่ตรงกับเงื่อนไข</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((a) => {
+        const emp = allEmployeesIncludingResigned.find((e) => String(e.id) === String(a.holder_employee_id));
+        const br = branchesData.find((b) => String(b.id) === String(a.branch_id));
+        const brLabel = br ? getShortLocationMeta(br.branch_code).label : "-";
+        const stMeta = INV_STATUS_META[a.status] || { label: a.status, cls: "bg-slate-100 text-slate-700 border-slate-200" };
+        const holderWarn = emp && isEmployeeResigned(emp) ? ` <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">ยังถือค้าง/ลาออก</span>` : "";
+        const holderHtml = emp ? `<b>${emp.full_name}</b> (${emp.nickname || "-"})${holderWarn}` : `<span class="text-slate-400">อยู่ที่บริษัท</span>`;
+        const actions = isHrOrExec()
+          ? `<button type="button" onclick="editInventoryItem('${a.id}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 font-semibold mr-1">แก้ไข</button>
+             <button type="button" onclick="deleteInventoryItem('${a.id}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">ลบ</button>`
+          : `<span class="text-slate-300">-</span>`;
+        return `<tr>
+          <td class="py-2.5 px-3 font-mono font-bold text-slate-900 whitespace-nowrap">${a.asset_code || "-"}</td>
+          <td class="py-2.5 px-3"><div class="font-bold text-slate-900">${a.asset_name || "-"}</div><div class="text-[11px] text-slate-500">${a.category || "-"}</div></td>
+          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600">${a.serial_no || "-"}</td>
+          <td class="py-2.5 px-3">${holderHtml}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${brLabel}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${stMeta.cls}">${stMeta.label}</span></td>
+          <td class="py-2.5 px-3 text-[11px] text-slate-600">${a.assigned_date || "-"} ${a.note ? `· ${a.note}` : ""}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap">${actions}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function editInventoryItem(id) {
+      if (!isHrOrExec()) return;
+      const item = (inventoryCache || []).find((x) => String(x.id) === String(id));
+      if (!item) return;
+      populateInventoryDropdowns();
+      document.getElementById("inventoryForm").classList.remove("hidden");
+      document.getElementById("invEditId").value = item.id;
+      document.getElementById("invAssetCode").value = item.asset_code || "";
+      document.getElementById("invAssetName").value = item.asset_name || "";
+      document.getElementById("invCategory").value = item.category || "อื่นๆ";
+      document.getElementById("invSerialNo").value = item.serial_no || "";
+      document.getElementById("invHolderEmp").value = item.holder_employee_id || "";
+      document.getElementById("invBranch").value = item.branch_id || "";
+      document.getElementById("invStatus").value = item.status || "in_use";
+      document.getElementById("invAssignedDate").value = item.assigned_date || "";
+      document.getElementById("invNote").value = item.note || "";
+      document.getElementById("invFormTitle").textContent = `แก้ไขสินทรัพย์: ${item.asset_code}`;
+    }
+
+    document.getElementById("inventoryForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isHrOrExec()) return;
+      const editId = document.getElementById("invEditId").value.trim();
+      const payload = {
+        asset_code: document.getElementById("invAssetCode").value.trim().toUpperCase(),
+        asset_name: document.getElementById("invAssetName").value.trim(),
+        category: document.getElementById("invCategory").value,
+        serial_no: document.getElementById("invSerialNo").value.trim() || null,
+        holder_employee_id: document.getElementById("invHolderEmp").value || null,
+        branch_id: document.getElementById("invBranch").value || null,
+        status: document.getElementById("invStatus").value,
+        assigned_date: document.getElementById("invAssignedDate").value || null,
+        note: document.getElementById("invNote").value.trim() || null
+      };
+
+      let saved = false;
+      try {
+        if (editId && !editId.startsWith("local_")) {
+          const { error } = await sb.from("assets").update(payload).eq("id", editId);
+          if (!error) saved = true;
+        } else {
+          const { error } = await sb.from("assets").insert(payload);
+          if (!error) saved = true;
+        }
+      } catch {}
+
+      if (!saved) {
+        const list = getLocalInventoryList();
+        if (editId) {
+          const idx = list.findIndex((x) => String(x.id) === String(editId));
+          if (idx >= 0) list[idx] = { ...list[idx], ...payload };
+        } else {
+          list.unshift({ id: `local_${Date.now()}`, ...payload });
+        }
+        saveLocalInventoryList(list);
+      }
+
+      const msg = document.getElementById("invFormMsg");
+      if (msg) {
+        msg.textContent = `บันทึกสินทรัพย์ ${payload.asset_code} เรียบร้อยแล้ว`;
+        setTimeout(() => { msg.textContent = ""; }, 3000);
+      }
+      resetInventoryForm();
+      await loadInventoryData();
+    });
+
+    async function deleteInventoryItem(id) {
+      if (!isHrOrExec() || !confirm("ยืนยันลบรายการสินทรัพย์นี้?")) return;
+      try { await sb.from("assets").delete().eq("id", id); } catch {}
+      const localList = getLocalInventoryList().filter((x) => String(x.id) !== String(id));
+      saveLocalInventoryList(localList);
+      await loadInventoryData();
+    }
+
+    function exportInventoryToExcel() {
+      const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const rowsHtml = (inventoryCache || []).map((a) => {
+        const emp = allEmployeesIncludingResigned.find((e) => String(e.id) === String(a.holder_employee_id));
+        const br = branchesData.find((b) => String(b.id) === String(a.branch_id));
+        const stLabel = (INV_STATUS_META[a.status] || {}).label || a.status;
+        return `<tr>
+          <td>${esc(a.asset_code)}</td><td>${esc(a.asset_name)}</td><td>${esc(a.category)}</td>
+          <td>${esc(a.serial_no || "-")}</td><td>${esc(emp ? `${emp.full_name} (${emp.nickname || "-"})` : "อยู่ที่บริษัท")}</td>
+          <td>${esc(br ? getShortLocationMeta(br.branch_code).label : "-")}</td><td>${esc(stLabel)}</td>
+          <td>${esc(a.assigned_date || "-")}</td><td>${esc(a.note || "-")}</td>
+        </tr>`;
+      }).join("");
+      const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"/></head><body><table border="1"><thead><tr><th>รหัส</th><th>ชื่อสินทรัพย์</th><th>หมวดหมู่</th><th>S/N</th><th>ผู้ถือครอง</th><th>สาขา</th><th>สถานะ</th><th>วันที่เบิก</th><th>หมายเหตุ</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
+      const blob = new Blob(["﻿" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `hivework-inventory-${toBangkokDateStr(new Date())}.xls`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+
+    // ==================== สรุปวันหยุด / วันลาประจำปี + Export Excel ====================
+    function getAnnualSummaryRows(yearStr) {
+      const refIso = `${yearStr}-06-01`;
+      return allEmployeesIncludingResigned.map((emp) => {
+        const br = branchesData.find((b) => b.id === emp.current_branch_id);
+        const brLabel = br ? getShortLocationMeta(br.branch_code).label : "-";
+        const isH18 = emp.tenure_tier === "old_18";
+        const qP = getEffectiveQuotaInfo("personal", emp, refIso) || { totalUsed: 0, totalQuota: 3, remaining: 3 };
+        const qS = getEffectiveQuotaInfo("sick", emp, refIso) || { totalUsed: 0, totalQuota: 30, remaining: 30 };
+        const qA = getEffectiveQuotaInfo("annual", emp, refIso) || { totalUsed: 0, totalQuota: 6, remaining: 6 };
+        const qH = getEffectiveQuotaInfo("h_day", emp, refIso) || { totalUsed: 0, totalQuota: isH18 ? 18 : 13, remaining: isH18 ? 18 : 13 };
+        const lwpDays = (allLeavesCache || [])
+          .filter((l) => l.employee_id === emp.id && l.status !== "rejected" && (l.start_date || "").startsWith(yearStr) && ["personal_unpaid", "lwp"].includes(l.leave_type))
+          .reduce((s, l) => s + Number(l.total_days || 0), 0);
+        const otherDays = (allLeavesCache || [])
+          .filter((l) => l.employee_id === emp.id && l.status !== "rejected" && (l.start_date || "").startsWith(yearStr) && !["personal", "sick", "annual", "h_day", "personal_unpaid", "lwp"].includes(l.leave_type))
+          .reduce((s, l) => s + Number(l.total_days || 0), 0);
+        return {
+          emp_code: emp.emp_code || "-",
+          full_name: emp.full_name || "-",
+          nickname: emp.nickname || "-",
+          branch: brLabel,
+          tier: isH18 ? "H18" : "H13",
+          resigned: isEmployeeResigned(emp),
+          pUsed: qP.totalUsed, pQuota: qP.totalQuota,
+          sUsed: qS.totalUsed, sQuota: qS.totalQuota,
+          aUsed: qA.totalUsed, aRem: qA.remaining,
+          hUsed: qH.totalUsed, hRem: qH.remaining,
+          lwpDays, otherDays
+        };
+      });
+    }
+
+    function renderAnnualSummaryTable() {
+      const tbody = document.getElementById("annualSummaryTableBody");
+      if (!tbody) return;
+      const yearStr = document.getElementById("annualSummaryYear")?.value || "2026";
+      const q = (document.getElementById("annualSummarySearch")?.value || "").trim().toLowerCase();
+      const rows = getAnnualSummaryRows(yearStr).filter((r) =>
+        !q || r.emp_code.toLowerCase().includes(q) || r.full_name.toLowerCase().includes(q) || r.nickname.toLowerCase().includes(q)
+      );
+
+      tbody.innerHTML = rows.length
+        ? rows.map((r) => `<tr class="${r.resigned ? "opacity-60 bg-slate-50" : ""}">
+            <td class="py-2.5 px-3 font-mono font-bold whitespace-nowrap">${r.emp_code}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${r.full_name}${r.resigned ? ` <span class="text-[10px] text-rose-600">(ลาออก)</span>` : ""}</td>
+            <td class="py-2.5 px-3">${r.nickname}</td>
+            <td class="py-2.5 px-3 text-center">${r.branch}</td>
+            <td class="py-2.5 px-3 text-center font-bold">${r.tier}</td>
+            <td class="py-2.5 px-3 text-center">${r.pUsed} / ${r.pQuota}</td>
+            <td class="py-2.5 px-3 text-center">${r.sUsed} / ${r.sQuota}</td>
+            <td class="py-2.5 px-3 text-center">${r.aUsed} / <b class="text-emerald-700">${r.aRem}</b></td>
+            <td class="py-2.5 px-3 text-center">${r.hUsed} / <b class="text-emerald-700">${r.hRem}</b></td>
+            <td class="py-2.5 px-3 text-center">${r.lwpDays + r.otherDays}</td>
+          </tr>`).join("")
+        : `<tr><td colspan="10" class="py-6 text-center text-slate-400">ไม่พบข้อมูล</td></tr>`;
+    }
+
+    function exportAnnualSummaryToExcel() {
+      const yearStr = document.getElementById("annualSummaryYear")?.value || "2026";
+      const rows = getAnnualSummaryRows(yearStr);
+      const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const bodyHtml = rows.map((r) => `<tr>
+        <td>${esc(r.emp_code)}</td><td>${esc(r.full_name)}</td><td>${esc(r.nickname)}</td>
+        <td>${esc(r.branch)}</td><td>${esc(r.tier)}</td>
+        <td>${r.pUsed}</td><td>${r.pQuota}</td>
+        <td>${r.sUsed}</td><td>${r.sQuota}</td>
+        <td>${r.aUsed}</td><td>${r.aRem}</td>
+        <td>${r.hUsed}</td><td>${r.hRem}</td>
+        <td>${r.lwpDays}</td><td>${r.otherDays}</td>
+      </tr>`).join("");
+      const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"/></head><body><table border="1"><thead><tr><th>รหัสพนักงาน</th><th>ชื่อ-นามสกุล</th><th>ชื่อเล่น</th><th>สังกัด</th><th>กลุ่มสิทธิ์</th><th>ลากิจ (ใช้ไป)</th><th>ลากิจ (เต็ม)</th><th>ลาป่วย (ใช้ไป)</th><th>ลาป่วย (เต็ม)</th><th>พักร้อน (ใช้ไป)</th><th>พักร้อน (คงเหลือ)</th><th>วันหยุด H (ใช้ไป)</th><th>วันหยุด H (คงเหลือ)</th><th>LWP</th><th>อื่นๆ</th></tr></thead><tbody>${bodyHtml}</tbody></table></body></html>`;
+      const blob = new Blob(["﻿" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `hivework-annual-leave-summary-${yearStr}.xls`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+
     restoreSessionIfAny();
   </script>
 </body>
