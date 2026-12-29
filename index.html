@@ -2550,8 +2550,52 @@
     }
 
     // ==================== ล็อกวันหยุดประจำสัปดาห์แยกตามเดือน (ไม่แก้ย้อนหลังข้อมูลเก่า) ====================
+    let _empWeeklyOffHistoryCache = null;
+
     function getEmpWeeklyOffHistoryMap() {
+      if (_empWeeklyOffHistoryCache && typeof _empWeeklyOffHistoryCache === "object") {
+        return _empWeeklyOffHistoryCache;
+      }
       try { return JSON.parse(localStorage.getItem("hivework_emp_weekly_off_history") || "{}"); } catch { return {}; }
+    }
+    async function fetchEmpWeeklyOffHistoryFromSupabase() {
+      try {
+        const { data, error } = await sb.from("employee_weekly_off_history").select("*");
+        if (error) {
+          return getEmpWeeklyOffHistoryMap();
+        }
+        const m = getEmpWeeklyOffHistoryMap();
+        (data || []).forEach((row) => {
+          if (!row.employee_id || !row.effective_month) return;
+          if (!m[row.employee_id]) m[row.employee_id] = {};
+          m[row.employee_id][row.effective_month] = Array.isArray(row.off_days) && row.off_days.length ? row.off_days : ["Sun"];
+        });
+        _empWeeklyOffHistoryCache = m;
+        try { localStorage.setItem("hivework_emp_weekly_off_history", JSON.stringify(m)); } catch {}
+        return m;
+      } catch {
+        return getEmpWeeklyOffHistoryMap();
+      }
+    }
+    async function upsertEmpWeeklyOffHistoryToSupabase(empId, yearMonth, offDaysArray) {
+      try {
+        const { error } = await sb
+          .from("employee_weekly_off_history")
+          .upsert(
+            {
+              employee_id: empId,
+              effective_month: yearMonth,
+              off_days: Array.isArray(offDaysArray) && offDaysArray.length ? offDaysArray : ["Sun"],
+              updated_at: new Date().toISOString()
+            },
+            { onConflict: "employee_id,effective_month" }
+          );
+        if (error) {
+          console.warn("employee_weekly_off_history upsert warning:", error.message);
+        }
+      } catch (err) {
+        console.warn("employee_weekly_off_history upsert exception:", err);
+      }
     }
     function saveEmpWeeklyOffHistoryMap(m) {
       try { localStorage.setItem("hivework_emp_weekly_off_history", JSON.stringify(m || {})); } catch {}
@@ -2561,6 +2605,7 @@
       const m = getEmpWeeklyOffHistoryMap();
       if (!m[empId]) m[empId] = {};
       m[empId][yearMonth] = Array.isArray(offDaysArray) && offDaysArray.length ? offDaysArray : ["Sun"];
+      _empWeeklyOffHistoryCache = m;
       saveEmpWeeklyOffHistoryMap(m);
     }
     function getEffectiveWeeklyOffDaysForDate(emp, isoDateStr) {
@@ -3123,7 +3168,9 @@
           setEmpWeeklyOffForMonth(editingEmpId, prevYm, existingEmpObj.weekly_off_days);
         }
       }
-      setEmpWeeklyOffForMonth(editingEmpId, effMonthVal, offDays.length ? offDays : ["Sun"]);
+      const finalOffDaysArr = offDays.length ? offDays : ["Sun"];
+      setEmpWeeklyOffForMonth(editingEmpId, effMonthVal, finalOffDaysArr);
+      await upsertEmpWeeklyOffHistoryToSupabase(editingEmpId, effMonthVal, finalOffDaysArr);
 
       setSupervisorLink(editingEmpId, chosenSupervisorId);
       let { error } = await sb.from("employees").update({ ...baseUpdatePayload, supervisor_id: chosenSupervisorId }).eq("id", editingEmpId);
@@ -3665,7 +3712,10 @@
       schedLeavesData = leaves || [];
       schedAttendanceData = atts || [];
       schedShiftChangesData = shifts || [];
-      await fetchAdminPlannedSchedulesFromSupabase(startIso, endIso);
+      await Promise.all([
+        fetchAdminPlannedSchedulesFromSupabase(startIso, endIso),
+        fetchEmpWeeklyOffHistoryFromSupabase()
+      ]);
       renderVisualSchedule();
     }
 
@@ -5650,6 +5700,7 @@
           .on("postgres_changes", { event: "*", schema: "public", table: "employees" }, () => scheduleRealtimeRefresh("employees"))
           .on("postgres_changes", { event: "*", schema: "public", table: "branches" }, () => scheduleRealtimeRefresh("branches"))
           .on("postgres_changes", { event: "*", schema: "public", table: "admin_planned_schedules" }, () => scheduleRealtimeRefresh("admin_planned_schedules"))
+          .on("postgres_changes", { event: "*", schema: "public", table: "employee_weekly_off_history" }, () => scheduleRealtimeRefresh("admin_planned_schedules"))
           .on("postgres_changes", { event: "*", schema: "public", table: "shift_change_requests" }, () => scheduleRealtimeRefresh("shift_change_requests"))
           .on("postgres_changes", { event: "*", schema: "public", table: "leave_requests" }, () => scheduleRealtimeRefresh("leave_requests"))
           .on("postgres_changes", { event: "*", schema: "public", table: "attendance" }, () => scheduleRealtimeRefresh("attendance"))
