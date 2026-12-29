@@ -1485,9 +1485,14 @@
         </div>
 
         <div class="bg-slate-50 rounded-lg p-2.5 border border-slate-200 space-y-1.5">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-bold text-slate-800">วันหยุดประจำสัปดาห์ (ทำงาน 5 วัน / หยุด 2 วัน) *</span>
             <span id="editEmpOffCounter" class="text-[11px] font-bold text-orange-600">เลือกแล้ว: 0 / 2 วัน</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+            <span class="font-semibold text-slate-800">มีผลตั้งแต่เดือน:</span>
+            <input type="month" id="editEmpOffEffectiveMonth" class="border border-slate-300 rounded px-2 py-0.5 text-xs font-bold bg-white" />
+            <span class="text-emerald-700">✓ ไม่แก้ไขวันหยุดย้อนหลังของเดือนก่อนหน้า</span>
           </div>
           <div id="editEmpWeeklyOffGroup" class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
             <label class="inline-flex items-center justify-center gap-1 bg-white px-2 py-1 rounded border border-slate-300 cursor-pointer"><input type="checkbox" value="Mon" onchange="enforceTwoOffDays('editEmpWeeklyOffGroup','editEmpOffCounter')" class="off-chk" /> จ.</label>
@@ -2544,6 +2549,35 @@
       }
     }
 
+    // ==================== ล็อกวันหยุดประจำสัปดาห์แยกตามเดือน (ไม่แก้ย้อนหลังข้อมูลเก่า) ====================
+    function getEmpWeeklyOffHistoryMap() {
+      try { return JSON.parse(localStorage.getItem("hivework_emp_weekly_off_history") || "{}"); } catch { return {}; }
+    }
+    function saveEmpWeeklyOffHistoryMap(m) {
+      try { localStorage.setItem("hivework_emp_weekly_off_history", JSON.stringify(m || {})); } catch {}
+    }
+    function setEmpWeeklyOffForMonth(empId, yearMonth, offDaysArray) {
+      if (!empId || !yearMonth) return;
+      const m = getEmpWeeklyOffHistoryMap();
+      if (!m[empId]) m[empId] = {};
+      m[empId][yearMonth] = Array.isArray(offDaysArray) && offDaysArray.length ? offDaysArray : ["Sun"];
+      saveEmpWeeklyOffHistoryMap(m);
+    }
+    function getEffectiveWeeklyOffDaysForDate(emp, isoDateStr) {
+      const ym = (isoDateStr || "").slice(0, 7);
+      const histMap = getEmpWeeklyOffHistoryMap();
+      const empHist = histMap[emp.id] || histMap[String(emp.id)] || null;
+      if (empHist && ym) {
+        if (empHist[ym]) return empHist[ym];
+        // ถ้าไม่มีเดือนนั้นตรงๆ ให้หาเดือนล่าสุดที่ <= ym
+        const earlierMonths = Object.keys(empHist).filter((k) => k <= ym).sort();
+        if (earlierMonths.length) {
+          return empHist[earlierMonths[earlierMonths.length - 1]];
+        }
+      }
+      return emp.weekly_off_days && emp.weekly_off_days.length ? emp.weekly_off_days : ["Sun"];
+    }
+
     function getAdminPlannedScheduleMap() {
       let localMap = {};
       try { localMap = JSON.parse(localStorage.getItem("hivework_admin_planned_schedule") || "{}"); } catch { localMap = {}; }
@@ -2679,6 +2713,12 @@
         );
       if (sbPlanErr) {
         console.warn("Supabase admin_planned_schedules upsert warning:", sbPlanErr.message);
+        const msgErrEl = document.getElementById("adminPlanMsg");
+        if (msgErrEl) {
+          msgErrEl.textContent = `⚠️ บันทึกขึ้นฐานข้อมูลกลางไม่สำเร็จ (${sbPlanErr.message}) — ข้อมูลนี้จะเห็นเฉพาะเครื่องนี้เท่านั้น`;
+          msgErrEl.className = "text-xs font-bold text-rose-600";
+        }
+        return;
       }
       if (locVal === "EMERGENCY_SL") {
         const empObj = allEmployeesIncludingResigned.find((x) => String(x.id) === empId);
@@ -3033,7 +3073,10 @@
       if (document.getElementById("editEmpBankName")) document.getElementById("editEmpBankName").value = emp.bank_name || "";
       if (document.getElementById("editEmpBankAccount")) document.getElementById("editEmpBankAccount").value = emp.bank_account || "";
       document.getElementById("editEmpSupervisor").value = getEffectiveSupervisorId(emp) || "";
-      setCheckboxOffDays("editEmpWeeklyOffGroup", "editEmpOffCounter", emp.weekly_off_days || ["Sun"]);
+      const effMoEl = document.getElementById("editEmpOffEffectiveMonth");
+      if (effMoEl) effMoEl.value = toBangkokDateStr(new Date()).slice(0, 7);
+      const curEffDays = getEffectiveWeeklyOffDaysForDate(emp, toBangkokDateStr(new Date()));
+      setCheckboxOffDays("editEmpWeeklyOffGroup", "editEmpOffCounter", curEffDays);
       document.getElementById("editEmpModal").classList.remove("hidden");
     }
     function closeEditEmpModal() { editingEmpId = null; document.getElementById("editEmpModal").classList.add("hidden"); }
@@ -3067,6 +3110,20 @@
         bank_name: (document.getElementById("editEmpBankName")?.value || "").trim() || null,
         bank_account: (document.getElementById("editEmpBankAccount")?.value || "").trim() || null
       };
+
+      // เก็บประวัติวันหยุดประจำสัปดาห์แยกตามเดือน เพื่อไม่ให้กระทบข้อมูลเดือนเก่า
+      const effMonthVal = document.getElementById("editEmpOffEffectiveMonth")?.value || toBangkokDateStr(new Date()).slice(0, 7);
+      const existingEmpObj = allEmployeesIncludingResigned.find((x) => String(x.id) === String(editingEmpId));
+      if (existingEmpObj && existingEmpObj.weekly_off_days) {
+        const [ey, em] = effMonthVal.split("-").map((n) => parseInt(n, 10));
+        const prevDate = new Date(ey, em - 2, 1);
+        const prevYm = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, "0")}`;
+        const histAll = getEmpWeeklyOffHistoryMap();
+        if (!histAll[editingEmpId] || !Object.keys(histAll[editingEmpId]).some((k) => k <= prevYm)) {
+          setEmpWeeklyOffForMonth(editingEmpId, prevYm, existingEmpObj.weekly_off_days);
+        }
+      }
+      setEmpWeeklyOffForMonth(editingEmpId, effMonthVal, offDays.length ? offDays : ["Sun"]);
 
       setSupervisorLink(editingEmpId, chosenSupervisorId);
       let { error } = await sb.from("employees").update({ ...baseUpdatePayload, supervisor_id: chosenSupervisorId }).eq("id", editingEmpId);
@@ -3591,11 +3648,20 @@
         document.getElementById("schedulePeriodLabel").textContent = `${MONTHS_TH[first.monthIdx]} ${first.yearBe}`;
       }
 
-      const [{ data: leaves }, { data: atts }, { data: shifts }] = await Promise.all([
+      const [{ data: leaves }, { data: atts }, { data: shifts }, { data: freshEmps }] = await Promise.all([
         sb.from("leave_requests").select("*").neq("status", "rejected").lte("start_date", endIso).gte("end_date", startIso),
         sb.from("attendance").select("*").gte("work_date", startIso).lte("work_date", endIso),
-        sb.from("shift_change_requests").select("*").gte("target_date", startIso).lte("target_date", endIso)
+        sb.from("shift_change_requests").select("*").gte("target_date", startIso).lte("target_date", endIso),
+        sb.from("employees").select("*").order("emp_code")
       ]);
+      if (Array.isArray(freshEmps) && freshEmps.length) {
+        allEmployeesIncludingResigned = freshEmps;
+        const todayIsoSched = toBangkokDateStr(new Date());
+        employeesData = allEmployeesIncludingResigned.filter((e) => {
+          if (e.termination_date && todayIsoSched <= e.termination_date) return true;
+          return !isEmployeeResignedOnDate(e, todayIsoSched);
+        });
+      }
       schedLeavesData = leaves || [];
       schedAttendanceData = atts || [];
       schedShiftChangesData = shifts || [];
@@ -3653,14 +3719,21 @@
             <div class="text-xs sm:text-sm font-extrabold mt-0.5 ${isToday ? "text-orange-600" : "text-slate-900"}">${d.dayNum}</div>
           </th>`;
         }).join("")}
+        <th class="py-2 px-2 text-center min-w-[58px] bg-emerald-50 text-emerald-900 border-r border-b border-slate-800 text-[10px] sm:text-[11px] font-bold">ทำงาน</th>
+        <th class="py-2 px-2 text-center min-w-[60px] bg-rose-50 text-rose-900 border-r border-b border-slate-800 text-[10px] sm:text-[11px] font-bold">หยุด(W/H)</th>
+        <th class="py-2 px-2 text-center min-w-[54px] bg-purple-50 text-purple-900 border-r border-b border-slate-800 text-[10px] sm:text-[11px] font-bold">ลา</th>
+        <th class="py-2 px-2 text-center min-w-[66px] bg-amber-50 text-amber-950 border-b border-slate-800 text-[10px] sm:text-[11px] font-bold">รวมหยุด</th>
       `;
 
       renderEmergencySlBannerInSchedule();
       document.getElementById("visualScheduleBody").innerHTML = filteredEmps.map((emp) => {
-        const offList = emp.weekly_off_days && emp.weekly_off_days.length ? emp.weekly_off_days : ["Sun"];
-        const offSet = new Set(offList);
+        let sumWorkDays = 0;
+        let sumOffWH = 0;
+        let sumLeaveDays = 0;
 
         const cellsHtml = daysArr.map((d) => {
+          const effOffList = getEffectiveWeeklyOffDaysForDate(emp, d.iso);
+          const offSet = new Set(effOffList);
           const defaultCellMeta = getEmployeeDefaultCellDisplay(emp, d.dayCode);
           const leaveRow = schedLeavesData.find((l) => l.employee_id === emp.id && d.iso >= l.start_date && d.iso <= l.end_date);
           const att = schedAttendanceData.find((a) => a.employee_id === emp.id && a.work_date === d.iso);
@@ -3733,6 +3806,16 @@
             centerLabel = m.label;
           }
 
+          if (centerLabel !== "-" && centerLabel !== "พ้นสภาพ") {
+            if (centerLabel === "W" || centerLabel === "H") {
+              sumOffWH++;
+            } else if (leaveRow || centerLabel === "SL*") {
+              sumLeaveDays++;
+            } else {
+              sumWorkDays++;
+            }
+          }
+
           return `<td class="p-0 border-r border-b border-slate-700 align-stretch">
             <button type="button" onclick="goToShiftChangeForDate('${d.iso}')" style="${styleAttr}" class="w-full h-12 flex items-center justify-center hover:brightness-95 ${blockCls}">
               <span class="text-[10px] sm:text-xs font-extrabold tracking-wide leading-tight">${centerLabel}</span>
@@ -3751,6 +3834,10 @@
             </div>
           </td>
           ${cellsHtml}
+          <td class="py-1.5 px-2 text-center font-extrabold text-emerald-800 bg-emerald-50/50 border-r border-b border-slate-700 text-[11px] sm:text-xs">${sumWorkDays}</td>
+          <td class="py-1.5 px-2 text-center font-extrabold text-rose-700 bg-rose-50/50 border-r border-b border-slate-700 text-[11px] sm:text-xs">${sumOffWH}</td>
+          <td class="py-1.5 px-2 text-center font-extrabold text-purple-800 bg-purple-50/50 border-r border-b border-slate-700 text-[11px] sm:text-xs">${sumLeaveDays}</td>
+          <td class="py-1.5 px-2 text-center font-extrabold text-amber-950 bg-amber-50/70 border-b border-slate-700 text-[11px] sm:text-xs">${sumOffWH + sumLeaveDays}</td>
         </tr>`;
       }).join("");
     }
@@ -5530,7 +5617,60 @@
       document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
     }
 
-    restoreSessionIfAny();
+
+    // ==================== Realtime Sync (ให้เครื่องอื่นเห็นการเปลี่ยนตาราง/พนักงานทันที) ====================
+    let _realtimeChannel = null;
+    let _realtimeRefreshTimer = null;
+
+    function scheduleRealtimeRefresh(tableName) {
+      if (_realtimeRefreshTimer) clearTimeout(_realtimeRefreshTimer);
+      _realtimeRefreshTimer = setTimeout(async () => {
+        if (!currentUserEmp) return;
+        if (tableName === "employees" || tableName === "branches") {
+          await loadMasterData();
+        } else if (tableName === "leave_requests") {
+          await loadLeaveRequests();
+          await loadSchedulePeriodData();
+        } else if (tableName === "admin_planned_schedules" || tableName === "shift_change_requests") {
+          await loadSchedulePeriodData();
+        } else if (tableName === "attendance") {
+          await loadSchedulePeriodData();
+          await loadDashboardData();
+        } else if (tableName === "schedule_notifications") {
+          await loadNotifications();
+        }
+      }, 300);
+    }
+
+    function initRealtimeSync() {
+      if (_realtimeChannel || !sb || typeof sb.channel !== "function") return;
+      try {
+        _realtimeChannel = sb
+          .channel("hivework-live-sync")
+          .on("postgres_changes", { event: "*", schema: "public", table: "employees" }, () => scheduleRealtimeRefresh("employees"))
+          .on("postgres_changes", { event: "*", schema: "public", table: "branches" }, () => scheduleRealtimeRefresh("branches"))
+          .on("postgres_changes", { event: "*", schema: "public", table: "admin_planned_schedules" }, () => scheduleRealtimeRefresh("admin_planned_schedules"))
+          .on("postgres_changes", { event: "*", schema: "public", table: "shift_change_requests" }, () => scheduleRealtimeRefresh("shift_change_requests"))
+          .on("postgres_changes", { event: "*", schema: "public", table: "leave_requests" }, () => scheduleRealtimeRefresh("leave_requests"))
+          .on("postgres_changes", { event: "*", schema: "public", table: "attendance" }, () => scheduleRealtimeRefresh("attendance"))
+          .on("postgres_changes", { event: "*", schema: "public", table: "schedule_notifications" }, () => scheduleRealtimeRefresh("schedule_notifications"))
+          .subscribe();
+      } catch (err) {
+        console.warn("Realtime init warning:", err);
+      }
+    }
+
+    // Fallback polling every 30s when tab is visible in case Realtime replication is not enabled on a table
+    setInterval(async () => {
+      if (!currentUserEmp || document.hidden) return;
+      const schedHidden = document.getElementById("viewSchedule")?.classList.contains("hidden");
+      const dashHidden = document.getElementById("viewDashboard")?.classList.contains("hidden");
+      if (!schedHidden) await loadSchedulePeriodData();
+      if (!dashHidden) await loadDashboardData();
+    }, 30000);
+
+    initRealtimeSync();
+        restoreSessionIfAny();
   </script>
 </body>
 </html>
