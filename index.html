@@ -1842,6 +1842,19 @@
     function isSuperadmin() { return currentUserEmp && currentUserEmp.role === "superadmin"; }
     function isPureHr() { return currentUserEmp && currentUserEmp.role === "hr"; }
     function isExecOrSuperadmin() { return currentUserEmp && ["executive", "superadmin"].includes(currentUserEmp.role); }
+    function canEditPlannedSchedule() {
+      const role = String(currentUserEmp?.role || "").trim().toLowerCase();
+      return ["hr", "executive", "superadmin"].includes(role);
+    }
+
+    function syncPlannedSchedulePermissionUI() {
+      const plannerCard = document.getElementById("superadminSchedulePlannerCard");
+      if (!plannerCard) return;
+      const canEdit = !isMobileDevice() && canEditPlannedSchedule();
+      plannerCard.classList.toggle("hidden", !canEdit);
+      plannerCard.style.display = canEdit ? "" : "none";
+    }
+
     function isHrOrExec() { return currentUserEmp && ["hr", "executive", "superadmin"].includes(currentUserEmp.role); }
     function isManagerRole() {
       const r = String(currentUserEmp?.role || "").trim().toLowerCase();
@@ -1947,8 +1960,7 @@
         }
       }
 
-      const plannerCard = document.getElementById("superadminSchedulePlannerCard");
-      if (plannerCard) plannerCard.classList.toggle("hidden", mobile || !isHrOrExec());
+      syncPlannedSchedulePermissionUI();
 
       const schedToolbar = document.querySelector("#viewSchedule > div.no-print");
       if (schedToolbar) {
@@ -2043,6 +2055,7 @@
       document.getElementById("scEmpDisplay").value = empText;
 
       document.querySelectorAll(".hr-only").forEach((el) => el.classList.toggle("hidden", !isHrOrExec()));
+      syncPlannedSchedulePermissionUI();
       const calTierEl = document.getElementById("calTenureSelect");
       if (calTierEl) {
         calTierEl.classList.toggle("hidden", !isHrOrExec());
@@ -2731,7 +2744,7 @@
 
     document.getElementById("adminAssignScheduleForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!isHrOrExec()) return;
+      if (!canEditPlannedSchedule()) return;
       const empId = String(document.getElementById("planEmpSelect").value || "");
       const workDate = document.getElementById("planWorkDate").value;
       const locVal = document.getElementById("planLocationSelect").value;
@@ -2751,7 +2764,7 @@
             work_date: workDate,
             location_code: locVal,
             note: note || null,
-            created_by: currentUserEmp?.id || null,
+            created_by: currentUserEmp.id,
             updated_at: new Date().toISOString()
           },
           { onConflict: "employee_id,work_date" }
