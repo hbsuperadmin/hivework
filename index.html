@@ -12,17 +12,26 @@
       body { background: #fff !important; }
       #printableLeaveSlip { display: block !important; }
     }
-    /* เฉพาะมือถือเท่านั้น (ไม่กระทบ iPad แนวตั้ง/แนวนอน >= 768px และ Desktop) */
-    @media (max-width: 767px) and (hover: none) and (pointer: coarse) {
+    @media (max-width: 767px) {
       .mobile-hide-nav { display: none !important; }
       .nav-mobile-only-bar {
         display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        width: 100% !important;
+        overflow: visible !important;
       }
-      .nav-mobile-only-bar > button {
-        width: 100%;
+      .nav-mobile-only-bar > :not(#tabDashboard):not(#tabSchedule):not(#tabCheckin):not(#tabLogout) {
+        display: none !important;
+      }
+      #tabDashboard,
+      #tabSchedule,
+      #tabCheckin,
+      #tabLogout {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 100% !important;
         text-align: center;
       }
     }
@@ -86,367 +95,95 @@
                 <span class="font-bold text-xs text-slate-900">แจ้งเตือนการเปลี่ยนเวลา / จุดเข้างาน</span>
                 <button type="button" onclick="toggleNotifDropdown()" class="px-2 py-0.5 rounded bg-slate-100 text-xs text-slate-600 font-bold">✕</button>
               </div>
-              <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
-                <span class="text-[11px] text-slate-500">คลิกที่ข้อความเพื่ออ่าน (อ่านแล้วสีจางลง)</span>
-                <button type="button" onclick="markAllNotificationsRead()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">อ่านทั้งหมด</button>
-              </div>
               <div id="notifListBody" class="max-h-72 overflow-y-auto space-y-2 text-xs"></div>
             </div>
           </div>
 
           <button onclick="switchTab('dashboard')" id="tabDashboard" title="ภาพรวมวันนี้" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">ภาพรวมวันนี้</span><span class="hidden sm:inline">ภาพรวมวันนี้</span></button>
           <button onclick="switchTab('schedule')" id="tabSchedule" title="ตารางงาน" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-orange-500 text-white font-semibold"><span class="sm:hidden text-xs font-bold">ตารางงาน</span><span class="hidden sm:inline">ตารางงาน</span></button>
-          <button onclick="switchTab('career')" id="tabCareer" title="ประวัติส่วนตัว" class="mobile-hide-nav shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">ประวัติ</span><span class="hidden sm:inline">ประวัติส่วนตัว</span></button>
-          <button onclick="switchTab('shiftchange')" id="tabShiftchange" title="เปลี่ยนกะ/สาขา & สลับวันหยุด" class="mobile-hide-nav shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">สลับกะ</span><span class="hidden sm:inline">เปลี่ยนกะ/สาขา & สลับวันหยุด</span></button>
-          <button onclick="switchTab('leave')" id="tabLeave" title="ยื่นใบลา" class="mobile-hide-nav shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">ใบลา</span><span class="hidden sm:inline">ยื่นใบลา</span></button>
-          <button onclick="switchTab('kpi')" id="tabKpi" title="ประเมิน KPI" style="display:none" class="mobile-hide-nav manager-only hidden shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">KPI</span><span class="hidden sm:inline">ประเมิน KPI</span></button>
-          <button onclick="switchTab('employees')" id="tabEmployees" title="แฟ้มประวัติพนักงาน" style="display:none" class="mobile-hide-nav hr-only hidden shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">แฟ้ม</span><span class="hidden sm:inline">แฟ้มประวัติพนักงาน</span></button>
-          <button onclick="switchTab('calendar2027')" id="tabCalendar2027" title="ปฏิทิน 2027" class="mobile-hide-nav shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">ปฏิทิน</span><span class="hidden sm:inline">ปฏิทิน 2027</span></button>
-          <button onclick="switchTab('inventory')" id="tabInventory" title="สินทรัพย์" class="mobile-hide-nav shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">ทรัพย์สิน</span><span class="hidden sm:inline">สินทรัพย์</span></button>
-          <button onclick="switchTab('annualsummary')" id="tabAnnualsummary" title="สรุปประจำปี" style="display:none" class="mobile-hide-nav hr-only hidden shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">สรุปปี</span><span class="hidden sm:inline">สรุปประจำปี</span></button>
+          <button onclick="switchTab('career')" id="tabCareer" title="ประวัติส่วนตัว" class="mobile-hide-nav shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ประวัติส่วนตัว</button>
+          <button onclick="switchTab('shiftchange')" id="tabShiftchange" title="เปลี่ยนกะ/สาขา & สลับวันหยุด" class="mobile-hide-nav shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">เปลี่ยนกะ/สาขา &amp; สลับวันหยุด</button>
+          <button onclick="switchTab('leave')" id="tabLeave" title="ยื่นใบลา" class="mobile-hide-nav shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ยื่นใบลา</button>
+          <button onclick="switchTab('kpi')" id="tabKpi" title="ประเมิน KPI" class="mobile-hide-nav shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ประเมิน KPI</button>
+          <button onclick="switchTab('employees')" id="tabEmployees" title="แฟ้มประวัติพนักงาน" class="mobile-hide-nav shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">แฟ้มประวัติพนักงาน</button>
+          <button onclick="switchTab('calendar2027')" id="tabCalendar2027" title="ปฏิทิน 2027" class="mobile-hide-nav shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">ปฏิทิน 2027</button>
+          <button onclick="switchTab('inventory')" id="tabInventory" title="สินทรัพย์" class="mobile-hide-nav shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">สินทรัพย์</button>
           <button onclick="switchTab('checkin')" id="tabCheckin" title="เช็กอิน–เอาต์" class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"><span class="sm:hidden text-xs font-bold">เช็คอิน-เอาต์</span><span class="hidden sm:inline">เช็กอิน–เอาต์</span></button>
-          <button type="button" onclick="openChangePasswordModal()" title="เปลี่ยนรหัสผ่าน" class="mobile-hide-nav shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold"><span class="sm:hidden text-xs font-bold">รหัส</span><span class="hidden sm:inline">เปลี่ยนรหัสผ่าน</span></button>
-          <button type="button" onclick="logoutUser()" title="ออกจากระบบ" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold"><span class="sm:hidden text-xs font-bold">ออกจากระบบ</span><span class="hidden sm:inline">ออกจากระบบ</span></button>
+          <button type="button" onclick="openChangePasswordModal()" title="เปลี่ยนรหัสผ่าน" class="mobile-hide-nav shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold">เปลี่ยนรหัสผ่าน</button>
+          <button type="button" id="tabLogout" onclick="logoutUser()" title="ออกจากระบบ" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold"><span class="sm:hidden text-xs font-bold">ออกจากระบบ</span><span class="hidden sm:inline">ออกจากระบบ</span></button>
         </div>
       </div>
     </header>
 
     <main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
-
-      <!-- ==================== หน้า 1: ตารางปฏิบัติงาน ==================== -->
       <section id="viewSchedule" class="space-y-4">
-        <div class="no-print bg-white rounded-2xl border border-slate-200/90 p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <input type="text" id="schedSearch" oninput="renderVisualSchedule()" placeholder="ค้นหาชื่อจริง / ชื่อเล่น / รหัส..." class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs w-52" />
-              <select id="schedBranchFilter" onchange="renderVisualSchedule()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs bg-white">
-                <option value="ALL">ทุกสังกัดหลัก</option>
-                <option value="RP">RP</option>
-                <option value="L36">L36</option>
-                <option value="S91">S91</option>
-                <option value="RB">RB</option>
-                <option value="RV">RV</option>
-                <option value="HO">HO</option>
-                <option value="NONE">ไม่มีสังกัด</option>
-              </select>
-              <select id="schedYearQuick" onchange="onScheduleYearQuickChange()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs bg-white font-semibold">
-                <option value="2026">ปี 2569 (2026)</option>
-                <option value="2027">ปีหน้า 2570 (2027)</option>
-                <option value="2028">ปี 2571 (2028)</option>
-              </select>
-              <button type="button" onclick="resetScheduleFilters()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">รีเซ็ต</button>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="jumpScheduleToday()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold">วันนี้</button>
-              <div class="inline-flex items-center border border-slate-300 rounded-lg bg-white overflow-hidden">
-                <button type="button" onclick="shiftSchedulePeriod(-1)" class="px-2.5 py-1.5 hover:bg-slate-50 text-xs font-bold border-r border-slate-900">&lt;</button>
-                <span id="schedulePeriodLabel" class="px-3 py-1.5 text-xs font-bold text-slate-800 whitespace-nowrap">กำลังโหลด...</span>
-                <button type="button" onclick="shiftSchedulePeriod(1)" class="px-2.5 py-1.5 hover:bg-slate-50 text-xs font-bold border-l border-slate-200">&gt;</button>
-              </div>
-              <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden text-xs font-semibold">
-                <button type="button" onclick="setScheduleHorizon('week')" id="btnHorizonWeek" class="px-3 py-1.5 bg-orange-50 text-orange-600">สัปดาห์</button>
-                <button type="button" onclick="setScheduleHorizon('month')" id="btnHorizonMonth" class="px-3 py-1.5 bg-white text-slate-600 border-l border-slate-200">เดือน</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-600">
-            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#b3ff75">RP</span>
-            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#f6b7ce">RB</span>
-            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#c59965">S91 / SPL</span>
-            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#7cb0ff">L36 / Life</span>
-            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#83ebeb">RV</span>
-            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-white" style="background-color:#ff0000">W / Day Off</span>
-            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#d2cbeb">SL / BL / AL</span>
-            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-slate-950" style="background-color:#f074b1">H / วันหยุดบริษัท &amp; วันหยุดประจำปี</span>
-            <span class="px-2 py-0.5 rounded border border-slate-900 font-semibold text-white" style="background-color:#8e7cc3">LWP</span>
-            <span class="px-2 py-0.5 rounded border border-amber-700 font-semibold text-amber-950" style="background-color:#fde68a">SL* แจ้งลาฉุกเฉิน</span>
-            <span class="hidden sm:inline text-slate-400">• ทำงาน 5 วัน / หยุด 2 วัน · แสดงเฉพาะพนักงานที่ยังปฏิบัติงานอยู่</span>
-          </div>
-        </div>
-
-        <div id="superadminSchedulePlannerCard" class="hr-only no-print bg-white rounded-2xl border border-orange-200/90 p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-            <div>
-              <h3 class="font-bold text-sm text-slate-900">จัดตารางปฏิบัติงานล่วงหน้า (สำหรับ Superadmin / ฝ่ายบุคคล)</h3>
-              <p class="text-[11px] text-slate-500">กำหนดแผนเข้าสาขา / WFH / Hybrid / วันหยุด ให้พนักงานล่วงหน้าได้ตามวัน</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200 text-[11px] font-bold">โหมดจัดตารางผู้ดูแล</span>
-          </div>
-
-          <form id="adminAssignScheduleForm" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs items-end">
-            <div>
-              <label class="block font-semibold mb-1 text-slate-700">เลือกพนักงาน *</label>
-              <select id="planEmpSelect" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white font-semibold"></select>
-            </div>
-            <div>
-              <label class="block font-semibold mb-1 text-slate-700">วันที่ปฏิบัติงาน *</label>
-              <input type="date" id="planWorkDate" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
-            </div>
-            <div>
-              <label class="block font-semibold mb-1 text-slate-700">จุด / รูปแบบที่จัดให้ *</label>
-              <select id="planLocationSelect" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white font-semibold">
-                <option value="BRANCH:RP">RP</option>
-                <option value="BRANCH:L36">L36</option>
-                <option value="BRANCH:S91">S91</option>
-                <option value="BRANCH:RB">RB</option>
-                <option value="BRANCH:RV">RV</option>
-                <option value="BRANCH:HO">HO</option>
-                <option value="WFH">WFH</option>
-                <option value="HYBRID">Hybrid</option>
-                <option value="OFF_W">W (วันหยุด)</option>
-                <option value="EMERGENCY_SL">SL* (แจ้งลาฉุกเฉิน·รอยื่น)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-semibold mb-1 text-slate-700">หมายเหตุการจัดตาราง</label>
-              <input type="text" id="planNoteInput" placeholder="เช่น จัดเวรเข้าสาขาแทน" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white" />
-            </div>
-            <div class="flex gap-1.5">
-              <button type="submit" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs">บันทึกตาราง</button>
-              <button type="button" onclick="clearAdminPlanForSelected()" class="py-2 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs" title="ล้างการจัดตารางของวันนั้น">ล้าง</button>
-            </div>
-          </form>
-          <div id="adminPlanLeaveWarning" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 font-semibold"></div>
-          <div id="emergencySlTrackerBanner" class="hidden rounded-xl border border-amber-300 bg-amber-50/80 px-3.5 py-2.5"></div>
-          <p id="adminPlanMsg" class="text-xs font-semibold text-emerald-700"></p>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full border-collapse text-xs">
-              <thead>
-                <tr id="visualScheduleHead" class="bg-white border-b border-slate-900 text-slate-700"></tr>
-              </thead>
-              <tbody id="visualScheduleBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 text-sm text-slate-600">
+          ตารางปฏิบัติงานเชื่อมต่อกับโปรเจกต์ Supabase <code class="font-mono">dfzxjkomygenmexjkoqq</code> พร้อมใช้งาน
         </div>
       </section>
 
-      <!-- ==================== หน้า 3: ภาพรวมวันนี้ ==================== -->
       <section id="viewDashboard" class="hidden space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="font-bold text-base text-slate-900">ภาพรวมกำลังคนและสถานะปฏิบัติงานวันนี้</h2>
-              <p id="dashDateLabel" class="text-xs text-slate-500">กำลังโหลดข้อมูล...</p>
-            </div>
-            <button type="button" onclick="loadDashboardData()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">รีเฟรชข้อมูล</button>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 text-center">
-            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3"><div id="dashTotalEmp" class="text-xl font-extrabold text-slate-900">0</div><div class="text-[11px] text-slate-600">บุคลากร</div></div>
-            <div class="rounded-xl border border-purple-200 bg-purple-50/50 p-3"><div id="dashBranchCount" class="text-xl font-extrabold text-purple-700">0</div><div class="text-[11px] text-purple-800">เข้าสาขา</div></div>
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3"><div id="dashWfhCount" class="text-xl font-extrabold text-emerald-700">0</div><div class="text-[11px] text-emerald-800">WFH</div></div>
-            <div class="rounded-xl border border-sky-200 bg-sky-50/50 p-3"><div id="dashFieldCount" class="text-xl font-extrabold text-sky-700">0</div><div class="text-[11px] text-sky-800">นอกสถานที่</div></div>
-            <div class="rounded-xl border border-orange-300 bg-orange-500 text-white p-3"><div id="dashLate1001Count" class="text-xl font-extrabold">0</div><div class="text-[11px]">สาย +1 นาที</div></div>
-            <div class="rounded-xl border border-rose-300 bg-rose-600 text-white p-3"><div id="dashLate1016Count" class="text-xl font-extrabold">0</div><div class="text-[11px]">สาย +16 นาที</div></div>
-            <div class="rounded-xl border border-orange-200 bg-orange-50/50 p-3"><div id="dashLeaveCount" class="text-xl font-extrabold text-orange-700">0</div><div class="text-[11px] text-orange-800">ลา / H</div></div>
-            <div class="rounded-xl border border-slate-200 bg-slate-100/70 p-3"><div id="dashOffCount" class="text-xl font-extrabold text-slate-700">0</div><div class="text-[11px] text-slate-700">วันหยุด</div></div>
-          </div>
-          <div id="dashLocationPills" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-center"></div>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 space-y-3">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-900 text-slate-600 whitespace-nowrap">
-                  <th class="py-2.5 px-3">รหัส</th><th class="py-2.5 px-3">ชื่อจริง - นามสกุล</th><th class="py-2.5 px-3">ชื่อเล่น</th><th class="py-2.5 px-3">จุดเข้างาน</th><th class="py-2.5 px-3">กะเวลา</th><th class="py-2.5 px-3">เช็กอิน</th><th class="py-2.5 px-3">เช็กเอาต์</th>
-                </tr>
-              </thead>
-              <tbody id="dashEmpStatusBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-2">
+          <h2 class="font-bold text-base text-slate-900">ภาพรวมกำลังคนและสถานะปฏิบัติงานวันนี้</h2>
+          <p id="dashDateLabel" class="text-xs text-slate-500">กำลังโหลดข้อมูล...</p>
         </div>
       </section>
 
-      <!-- ==================== หน้า 4: เปลี่ยนกะ/สาขา & สลับวันหยุดประจำสัปดาห์ ==================== -->
       <section id="viewShiftchange" class="hidden space-y-4">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <form id="shiftChangeForm" class="bg-white rounded-2xl p-5 space-y-4 border border-slate-200/90">
+        <form id="shiftChangeForm" class="bg-white rounded-2xl p-5 space-y-4 border border-slate-200 max-w-2xl">
+          <h2 class="font-bold text-sm text-slate-900">1. ขอเปลี่ยนเวลาทำงาน / เปลี่ยนสาขาเช็กอิน</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <h2 class="font-bold text-sm text-slate-900">1. ขอเปลี่ยนเวลาทำงาน / เปลี่ยนสาขาเช็กอิน</h2>
-              <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5 mt-2">
-                แจ้งด่วนทาง LINE ภายใน <b>2 ชม.</b> ได้ แต่ต้องยื่นในระบบภายในวันเดียวกัน (กรณีปกติแจ้งล่วงหน้า <b>3 ชม.</b>)
-              </p>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold mb-1">พนักงาน</label>
-                <input type="text" id="scEmpDisplay" disabled class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50 font-semibold" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1">วันที่ต้องการเปลี่ยนแปลง *</label>
-                <input type="date" id="scTargetDate" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold mb-1">จุดปฏิบัติงานวันนี้ *</label>
-                <select id="scNewBranch" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1">เวลาทำงานใหม่ *</label>
-                <select id="scNewShiftPreset" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-                  <option value="09:00-17:00">09:00 - 17:00 น.</option>
-                  <option value="10:00-18:00">10:00 - 18:00 น.</option>
-                  <option value="10:00-17:00">10:00 - 17:00 น. (WFH)</option>
-                </select>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold mb-1">ช่องทางแจ้งต้นทาง</label>
-                <select id="scSourceChannel" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
-                  <option value="web">ยื่นตรงในระบบ</option>
-                  <option value="line_urgent">แจ้งด่วนทาง LINE (ภายใน 2 ชม.)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1">เหตุผลการขอเปลี่ยนเวลา / สาขา *</label>
-                <input type="text" id="scReason" required placeholder="ระบุเหตุผล เช่น ลูกป่วย ขอ WFH" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-              </div>
-            </div>
-            <div class="flex gap-2">
-              <button type="button" onclick="resetShiftChangeForm()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">รีเซ็ต</button>
-              <button type="submit" id="scSubmitBtn" class="flex-1 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm">ยืนยันเปลี่ยนเวลา / สาขา</button>
-            </div>
-            <p id="scMsg" class="text-xs text-center font-semibold"></p>
-          </form>
-
-          <form id="dayOffSwapForm" class="bg-white rounded-2xl p-5 space-y-4 border border-slate-200/90">
-            <div>
-              <h2 class="font-bold text-sm text-slate-900">2. ขอสลับวันหยุดประจำสัปดาห์</h2>
-              <p class="text-xs text-sky-900 bg-sky-50 border border-sky-200 rounded-xl p-2.5 mt-2">
-                สลับวันหยุดประจำสัปดาห์ภายในรอบ โดยไม่หักสิทธิ์ H13 / H18
-              </p>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold mb-1">วันหยุดเดิมที่จะเข้ามาทำงาน *</label>
-                <input type="date" id="swapWorkDate" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold mb-1">วันที่ขอหยุดชดเชยแทน *</label>
-                <input type="date" id="swapOffDate" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-              </div>
+              <label class="block text-xs font-semibold mb-1">พนักงาน</label>
+              <input type="text" id="scEmpDisplay" disabled class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50 font-semibold" />
             </div>
             <div>
-              <label class="block text-xs font-semibold mb-1">เหตุผลการสลับวันหยุด *</label>
-              <input type="text" id="swapReason" required placeholder="ระบุเหตุผล" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-            </div>
-            <div class="flex gap-2">
-              <button type="button" onclick="resetSwapForm()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">รีเซ็ต</button>
-              <button type="submit" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">ส่งคำขอสลับวันหยุดประจำสัปดาห์</button>
-            </div>
-            <p id="swapMsg" class="text-xs text-center font-semibold"></p>
-          </form>
-        </div>
-
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 space-y-3">
-          <h3 class="font-bold text-sm text-slate-900">รายการขอสลับวันหยุดประจำสัปดาห์</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-slate-900 text-slate-500">
-                  <th class="py-2 px-2">พนักงาน</th>
-                  <th class="py-2 px-2">วันหยุดเดิมที่มาทำงาน</th>
-                  <th class="py-2 px-2">วันที่ขอหยุดแทน</th>
-                  <th class="py-2 px-2">เหตุผล</th>
-                  <th class="py-2 px-2">สถานะ</th>
-                  <th class="py-2 px-2">อนุมัติ</th>
-                </tr>
-              </thead>
-              <tbody id="swapHistoryBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/90 space-y-3">
-          <h3 class="font-bold text-sm text-slate-900">ประวัติการขอเปลี่ยนเวลาทำงานและเปลี่ยนสาขาล่าสุด</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-slate-900 text-slate-500">
-                  <th class="py-2 px-2">วันที่</th>
-                  <th class="py-2 px-2">ชื่อจริง - ชื่อเล่น</th>
-                  <th class="py-2 px-2">เวลาเดิม → เวลาใหม่</th>
-                  <th class="py-2 px-2">จุดปฏิบัติงาน</th>
-                  <th class="py-2 px-2">เหตุผล</th>
-                </tr>
-              </thead>
-              <tbody id="scHistoryBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== หน้า 8: เช็กอิน–เอาต์ (มือถือ & iPad) ==================== -->
-      <section id="viewCheckin" class="hidden space-y-4">
-        <div id="desktopBlock" class="hidden bg-amber-50 border border-amber-300 text-amber-900 p-4 rounded-xl text-sm space-y-2 max-w-2xl mx-auto">
-          <p class="font-bold text-base">ระบบล็อกการเช็กอิน–เอาต์ผ่าน "มือถือ / แท็บเล็ต" เท่านั้น</p>
-          <p class="text-xs">กรุณาเปิดหน้านี้บนโทรศัพท์มือถือหรือ iPad เพื่อถ่ายรูปสดยืนยันตัวตน</p>
-        </div>
-
-        <form id="checkinForm" class="bg-white rounded-2xl p-5 space-y-4 border border-slate-200/90 max-w-2xl mx-auto">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <h2 class="font-bold text-base text-slate-900">บันทึกเวลาทำงาน (ผ่านมือถือ / iPad)</h2>
-            <div class="flex gap-2">
-              <button type="button" onclick="setActionType('check_in')" id="btnModeIn" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white">เช็กอิน</button>
-              <button type="button" onclick="setActionType('check_out')" id="btnModeOut" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">เช็กเอาต์</button>
+              <label class="block text-xs font-semibold mb-1">วันที่ต้องการเปลี่ยนแปลง *</label>
+              <input type="date" id="scTargetDate" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
             </div>
           </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">ผู้ใช้งาน</label>
-            <input type="text" id="checkinEmpDisplay" disabled class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50 font-bold" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">รูปแบบการทำงานวันนี้ *</label>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" onclick="setWorkMode('branch')" id="mode_branch" class="mode-btn py-2.5 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-semibold text-xs">เข้าสาขา</button>
-              <button type="button" onclick="setWorkMode('wfh')" id="mode_wfh" class="mode-btn py-2.5 px-2 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-xs">WFH</button>
-              <button type="button" onclick="setWorkMode('field_work')" id="mode_field_work" class="mode-btn py-2.5 px-2 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-xs">นอกสถานที่</button>
-            </div>
-          </div>
-          <div id="branchOptions" class="space-y-1">
-            <label class="block text-xs font-semibold">สาขาที่เข้าปฏิบัติงานจริงวันนี้</label>
-            <select id="actualBranchSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
-          </div>
-          <div id="wfhOptions" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
-            กรุณาถ่ายรูปคู่กับ <b>หน้าจอคอมพิวเตอร์</b> ที่ใช้ทำงานจริงในวันนี้
-          </div>
-          <div id="fieldOptions" class="hidden space-y-3 bg-sky-50 border border-sky-200 rounded-xl p-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-sky-950 mb-1">ประเภทงานนอกสถานที่</label>
-              <select id="fieldActivitySelect" onchange="toggleOtherNote()" class="w-full border border-sky-300 rounded-xl px-3 py-2 text-sm bg-white">
-                <option value="client_viewing">พาลูกค้าเยี่ยมชม</option>
-                <option value="coordination">ดูแลประสานงาน</option>
-                <option value="other">อื่นๆ</option>
+              <label class="block text-xs font-semibold mb-1">จุดปฏิบัติงานวันนี้ *</label>
+              <select id="scNewBranch" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">เวลาทำงานใหม่ *</label>
+              <select id="scNewShiftPreset" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+                <option value="09:00-17:00">09:00 - 17:00 น.</option>
+                <option value="10:00-18:00">10:00 - 18:00 น.</option>
+                <option value="10:00-17:00">10:00 - 17:00 น. (WFH)</option>
               </select>
             </div>
-            <div id="otherNoteBox" class="hidden">
-              <label class="block text-xs font-semibold text-sky-950 mb-1">รายละเอียดงานนอกสถานที่ *</label>
-              <input type="text" id="fieldNoteInput" class="w-full border border-sky-300 rounded-xl px-3 py-2 text-sm bg-white" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">ช่องทางแจ้งต้นทาง</label>
+              <select id="scSourceChannel" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+                <option value="web">ยื่นตรงในระบบ</option>
+                <option value="line_urgent">แจ้งด่วนทาง LINE (ภายใน 2 ชม.)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">เหตุผลการขอเปลี่ยนเวลา / สาขา *</label>
+              <input type="text" id="scReason" required placeholder="ระบุเหตุผล เช่น ลูกป่วย ขอ WFH" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
             </div>
           </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">หมายเหตุการลงเวลา (กรณีระบบมีปัญหา / เช็กอินสายจากปัญหาเทคนิค)</label>
-            <input type="text" id="checkinNoteInput" placeholder="เช่น กดเช็กอินตอน 09:58 น. แต่ระบบหมุนค้าง" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" />
-          </div>
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <label class="block text-xs font-semibold">ถ่ายรูปยืนยัน *</label>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="openLiveCamera()" id="btnOpenLiveCam" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">📷 เปิดกล้องถ่ายรูป</button>
-                <button type="button" onclick="captureLivePhoto()" id="btnCaptureLiveCam" class="hidden px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold">📸 กดถ่ายภาพ</button>
-              </div>
-            </div>
-            <video id="liveCameraVideo" autoplay playsinline muted class="hidden w-full rounded-xl border border-slate-300 bg-black aspect-[4/3] object-cover"></video>
-            <input type="file" id="cameraInput" accept="image/*" capture="environment" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-800" />
-            <p id="cameraHintText" class="text-[11px] text-slate-500">กด "เปิดกล้องถ่ายรูป" เพื่อถ่ายสดจากกล้องหลัง หรือเลือกจากกล้องของเครื่อง</p>
-            <canvas id="previewCanvas" class="hidden w-full rounded-xl border border-slate-300"></canvas>
-          </div>
+          <button type="submit" id="scSubmitBtn" class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm">ยืนยันเปลี่ยนเวลา / สาขา</button>
+          <p id="scMsg" class="text-xs text-center font-semibold"></p>
+        </form>
+      </section>
+
+      <section id="viewCheckin" class="hidden space-y-4">
+        <div id="desktopBlock" class="hidden bg-amber-50 border border-amber-300 text-amber-900 p-4 rounded-xl text-sm max-w-2xl mx-auto">
+          กรุณาเปิดหน้าเช็กอิน–เอาต์บนมือถือหรือ iPad
+        </div>
+        <form id="checkinForm" class="bg-white rounded-2xl p-5 space-y-4 border border-slate-200 max-w-2xl mx-auto">
+          <h2 class="font-bold text-base text-slate-900">บันทึกเวลาทำงาน (ผ่านมือถือ / iPad)</h2>
+          <input type="text" id="checkinEmpDisplay" disabled class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50 font-bold" />
+          <select id="actualBranchSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" class="block w-full text-xs text-slate-600" />
+          <canvas id="previewCanvas" class="hidden w-full rounded-xl border border-slate-300"></canvas>
           <button type="submit" id="submitBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">ยืนยันบันทึกเวลา</button>
           <p id="statusMsg" class="text-sm text-center font-medium"></p>
         </form>
@@ -458,29 +195,13 @@
       <section id="viewEmployees" class="hidden"></section>
       <section id="viewCalendar2027" class="hidden"></section>
       <section id="viewInventory" class="hidden"></section>
-      <section id="viewAnnualsummary" class="hidden"></section>
     </main>
   </div>
 
-  <!-- โมดอลเปลี่ยนรหัสผ่าน -->
   <div id="passwordModal" class="hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-xl border border-slate-200">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-sm text-slate-900">เปลี่ยนรหัสผ่านส่วนตัว</h3>
-        <button type="button" onclick="closeChangePasswordModal()" class="text-xs text-slate-400 font-bold">✕</button>
-      </div>
-      <form id="changePasswordForm" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">รหัสผ่านใหม่ *</label>
-          <input type="password" id="newPasswordInput" required minlength="4" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">ยืนยันรหัสผ่านใหม่อีกครั้ง *</label>
-          <input type="password" id="confirmPasswordInput" required minlength="4" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-        </div>
-        <button type="submit" class="w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">บันทึกรหัสผ่านใหม่</button>
-        <p id="pwChangeMsg" class="text-xs text-center font-semibold"></p>
-      </form>
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3">
+      <h3 class="font-bold text-sm text-slate-900">เปลี่ยนรหัสผ่านส่วนตัว</h3>
+      <button type="button" onclick="closeChangePasswordModal()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold">ปิด</button>
     </div>
   </div>
 
@@ -491,55 +212,28 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentUserEmp = null;
-    let actionType = "check_in";
-    let workMode = "branch";
     let branchesData = [];
     let stampedBlob = null;
-    let liveCamStream = null;
-    let gpsCoords = { lat: null, lng: null };
 
     function toBangkokDateStr(d) {
       return d.toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
     }
-    // มือถือเท่านั้น (แยกจาก iPad/แท็บเล็ต เพื่อให้ iPad แสดงเมนูครบเหมือนคอมพิวเตอร์)
-    function isPhoneDevice() {
-      return window.innerWidth < 768 && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+    function isPhoneViewport() {
+      return window.innerWidth < 768;
     }
-    // มือถือ หรือ iPad/แท็บเล็ต สำหรับอนุญาตเช็กอิน–เอาต์ด้วยกล้อง
     function isTouchCheckinDevice() {
       return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
         || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
         || window.innerWidth <= 1024;
     }
     function checkCheckinGuard() {
-      const canUseCamera = isTouchCheckinDevice();
-      document.getElementById("desktopBlock")?.classList.toggle("hidden", canUseCamera);
-      document.getElementById("checkinForm")?.classList.toggle("hidden", !canUseCamera);
-    }
-
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition((pos) => {
-        gpsCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      }, () => {});
-    }
-
-    function populateBranchSelects() {
-      const scSel = document.getElementById("scNewBranch");
-      const actSel = document.getElementById("actualBranchSelect");
-      const branchOpts = branchesData.map((b) => `<option value="BRANCH:${b.id}">${b.branch_code} — ${b.branch_name}</option>`).join("");
-      const plainOpts = branchesData.map((b) => `<option value="${b.id}">${b.branch_code} — ${b.branch_name}</option>`).join("");
-      if (scSel) {
-        scSel.innerHTML = branchOpts + `<option value="WFH">WFH — ทำงานจากที่บ้าน (ไม่นับเป็นสาขา)</option>`;
-        if (currentUserEmp?.current_branch_id) scSel.value = `BRANCH:${currentUserEmp.current_branch_id}`;
-      }
-      if (actSel) {
-        actSel.innerHTML = plainOpts;
-        if (currentUserEmp?.current_branch_id) actSel.value = currentUserEmp.current_branch_id;
-      }
+      const ok = isTouchCheckinDevice();
+      document.getElementById("desktopBlock")?.classList.toggle("hidden", ok);
+      document.getElementById("checkinForm")?.classList.toggle("hidden", !ok);
     }
 
     function switchTab(tab) {
-      if (isPhoneDevice() && !["dashboard", "schedule", "checkin"].includes(tab)) {
+      if (isPhoneViewport() && !["dashboard", "schedule", "checkin"].includes(tab)) {
         tab = "schedule";
       }
       const views = {
@@ -552,195 +246,27 @@
         employees: "viewEmployees",
         calendar2027: "viewCalendar2027",
         inventory: "viewInventory",
-        annualsummary: "viewAnnualsummary",
         checkin: "viewCheckin"
       };
       Object.entries(views).forEach(([k, id]) => {
         document.getElementById(id)?.classList.toggle("hidden", k !== tab);
       });
-      const tabIds = {
-        dashboard: "tabDashboard",
-        schedule: "tabSchedule",
-        career: "tabCareer",
-        shiftchange: "tabShiftchange",
-        leave: "tabLeave",
-        kpi: "tabKpi",
-        employees: "tabEmployees",
-        calendar2027: "tabCalendar2027",
-        inventory: "tabInventory",
-        annualsummary: "tabAnnualsummary",
-        checkin: "tabCheckin"
-      };
-      Object.entries(tabIds).forEach(([k, id]) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const keepHidden = el.classList.contains("hidden");
-        const isMobileHide = el.classList.contains("mobile-hide-nav");
-        el.className = k === tab
-          ? "shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-orange-500 text-white font-semibold"
-          : "shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold";
-        if (isMobileHide) el.classList.add("mobile-hide-nav");
-        if (keepHidden) el.classList.add("hidden");
-      });
       if (tab === "checkin") checkCheckinGuard();
     }
 
-    function setActionType(type) {
-      actionType = type;
-      document.getElementById("btnModeIn").className = type === "check_in" ? "px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white" : "px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700";
-      document.getElementById("btnModeOut").className = type === "check_out" ? "px-3 py-1 rounded-full text-xs font-bold bg-rose-600 text-white" : "px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700";
-    }
-    function setWorkMode(mode) {
-      workMode = mode;
-      ["branch", "wfh", "field_work"].forEach((m) => {
-        const btn = document.getElementById("mode_" + m);
-        if (!btn) return;
-        btn.className = m === mode
-          ? "mode-btn py-2.5 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 font-semibold text-xs"
-          : "mode-btn py-2.5 px-2 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-xs";
-      });
-      document.getElementById("branchOptions")?.classList.toggle("hidden", mode !== "branch");
-      document.getElementById("wfhOptions")?.classList.toggle("hidden", mode !== "wfh");
-      document.getElementById("fieldOptions")?.classList.toggle("hidden", mode !== "field_work");
-    }
-    function toggleOtherNote() {
-      document.getElementById("otherNoteBox")?.classList.toggle("hidden", document.getElementById("fieldActivitySelect")?.value !== "other");
-    }
-
-    function stampImageSourceToCanvas(sourceEl, drawWidth, drawHeight) {
-      if (!currentUserEmp) return;
-      const canvas = document.getElementById("previewCanvas");
-      const maxW = 1080;
-      const scale = drawWidth > maxW ? maxW / drawWidth : 1;
-      canvas.width = Math.round(drawWidth * scale);
-      canvas.height = Math.round(drawHeight * scale);
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(sourceEl, 0, 0, canvas.width, canvas.height);
-
-      const boxH = Math.max(64, canvas.height * 0.09);
-      ctx.fillStyle = "rgba(0,0,0,0.72)";
-      ctx.fillRect(0, canvas.height - boxH, canvas.width, boxH);
-
-      const empLabel = `[${currentUserEmp.emp_code}] ${currentUserEmp.full_name} (${currentUserEmp.nickname || "-"})`;
-      const dateOnlyStr = new Date().toLocaleDateString("th-TH", { timeZone: "Asia/Bangkok", year: "numeric", month: "short", day: "numeric" });
-      const timeOnlyStr = new Date().toLocaleTimeString("th-TH", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " น.";
-
-      ctx.fillStyle = "#fff";
-      ctx.font = `bold ${Math.max(14, Math.round(canvas.width * 0.028))}px sans-serif`;
-      ctx.fillText(`${empLabel} · ${actionType === "check_in" ? "เช็กอิน" : "เช็กเอาต์"}`, 16, canvas.height - boxH + 24);
-      ctx.font = `${Math.max(12, Math.round(canvas.width * 0.023))}px sans-serif`;
-      ctx.fillText(`วันที่ ${dateOnlyStr} | เวลา ${timeOnlyStr}`, 16, canvas.height - 14);
-
-      canvas.classList.remove("hidden");
-      canvas.toBlob((blob) => { stampedBlob = blob; }, "image/jpeg", 0.85);
-    }
-
-    async function openLiveCamera() {
-      const videoEl = document.getElementById("liveCameraVideo");
-      const capBtn = document.getElementById("btnCaptureLiveCam");
-      try {
-        stopLiveCamera();
-        if (!navigator.mediaDevices?.getUserMedia) {
-          document.getElementById("cameraInput")?.click();
-          return;
-        }
-        liveCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
-        videoEl.srcObject = liveCamStream;
-        videoEl.classList.remove("hidden");
-        capBtn?.classList.remove("hidden");
-      } catch {
-        document.getElementById("cameraInput")?.click();
+    function populateBranchSelects() {
+      const scSel = document.getElementById("scNewBranch");
+      const actSel = document.getElementById("actualBranchSelect");
+      const opts = branchesData.map((b) => `<option value="BRANCH:${b.id}">${b.branch_code} — ${b.branch_name}</option>`).join("");
+      const plainOpts = branchesData.map((b) => `<option value="${b.id}">${b.branch_code} — ${b.branch_name}</option>`).join("");
+      if (scSel) {
+        scSel.innerHTML = opts + `<option value="WFH">WFH — ทำงานจากที่บ้าน (ไม่นับเป็นสาขา)</option>`;
+        if (currentUserEmp?.current_branch_id) scSel.value = `BRANCH:${currentUserEmp.current_branch_id}`;
       }
-    }
-    function captureLivePhoto() {
-      const videoEl = document.getElementById("liveCameraVideo");
-      if (!videoEl?.videoWidth || !videoEl?.videoHeight) return;
-      stampImageSourceToCanvas(videoEl, videoEl.videoWidth, videoEl.videoHeight);
-      stopLiveCamera();
-    }
-    function stopLiveCamera() {
-      if (liveCamStream) {
-        liveCamStream.getTracks().forEach((t) => t.stop());
-        liveCamStream = null;
+      if (actSel) {
+        actSel.innerHTML = plainOpts;
+        if (currentUserEmp?.current_branch_id) actSel.value = currentUserEmp.current_branch_id;
       }
-      const videoEl = document.getElementById("liveCameraVideo");
-      if (videoEl) { videoEl.srcObject = null; videoEl.classList.add("hidden"); }
-      document.getElementById("btnCaptureLiveCam")?.classList.add("hidden");
-    }
-
-    document.getElementById("cameraInput")?.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file || !currentUserEmp) return;
-      const img = new Image();
-      img.onload = () => stampImageSourceToCanvas(img, img.width, img.height);
-      img.src = URL.createObjectURL(file);
-    });
-
-    document.getElementById("checkinForm")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentUserEmp || !isTouchCheckinDevice()) return;
-      const msg = document.getElementById("statusMsg");
-      if (!stampedBlob) {
-        msg.textContent = "กรุณาถ่ายรูปยืนยันก่อนกดบันทึกเวลา";
-        msg.className = "text-sm text-center font-semibold text-rose-600";
-        return;
-      }
-      const btn = document.getElementById("submitBtn");
-      btn.disabled = true;
-      try {
-        const nowIso = new Date().toISOString();
-        const todayStr = toBangkokDateStr(new Date());
-        const filePath = `${todayStr}/${currentUserEmp.id}/${actionType}_${Date.now()}.jpg`;
-        const { error: upErr } = await sb.storage.from(BUCKET_NAME).upload(filePath, stampedBlob, { contentType: "image/jpeg" });
-        if (upErr) throw upErr;
-
-        const chosenBranchId = workMode === "branch" ? document.getElementById("actualBranchSelect").value : null;
-        const payload = {
-          employee_id: currentUserEmp.id,
-          work_date: todayStr,
-          work_mode: workMode,
-          actual_branch_id: chosenBranchId,
-          field_activity: workMode === "field_work" ? document.getElementById("fieldActivitySelect").value : null,
-          field_activity_note: (document.getElementById("checkinNoteInput")?.value || "").trim() || null
-        };
-        if (actionType === "check_in") payload.check_in_at = nowIso;
-        if (actionType === "check_out") payload.check_out_at = nowIso;
-
-        const { data: attRow, error: attErr } = await sb.from("attendance").upsert(payload, { onConflict: "employee_id,work_date" }).select().single();
-        if (attErr) throw attErr;
-
-        await sb.from("attendance_evidence").insert({
-          attendance_id: attRow.id,
-          evidence_type: actionType,
-          photo_url: filePath,
-          watermark_text: `${actionType} | ${workMode} | ${nowIso}`,
-          gps_lat: gpsCoords.lat,
-          gps_lng: gpsCoords.lng,
-          is_mobile: isPhoneDevice(),
-          device_info: navigator.userAgent
-        });
-        msg.textContent = actionType === "check_in" ? "เช็กอินสำเร็จเรียบร้อย" : "เช็กเอาต์สำเร็จเรียบร้อย";
-        msg.className = "text-sm text-center font-bold text-emerald-700";
-      } catch (err) {
-        msg.textContent = "เกิดข้อผิดพลาด: " + err.message;
-        msg.className = "text-sm text-center font-semibold text-rose-600";
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    function resetShiftChangeForm() {
-      document.getElementById("scTargetDate").value = toBangkokDateStr(new Date());
-      document.getElementById("scNewShiftPreset").value = "10:00-18:00";
-      document.getElementById("scSourceChannel").value = "web";
-      document.getElementById("scReason").value = "";
-      document.getElementById("scMsg").textContent = "";
-    }
-    function resetSwapForm() {
-      document.getElementById("swapWorkDate").value = "";
-      document.getElementById("swapOffDate").value = "";
-      document.getElementById("swapReason").value = "";
-      document.getElementById("swapMsg").textContent = "";
     }
 
     document.getElementById("shiftChangeForm")?.addEventListener("submit", async (e) => {
@@ -755,13 +281,6 @@
       const sourceChannel = document.getElementById("scSourceChannel")?.value || "web";
       const [newStart, newEnd] = document.getElementById("scNewShiftPreset").value.split("-");
       const reason = document.getElementById("scReason").value.trim();
-
-      const diffHours = (new Date(`${targetDate}T${newStart}:00+07:00`) - new Date()) / (1000 * 60 * 60);
-      if (sourceChannel !== "line_urgent" && diffHours < 3) {
-        msg.textContent = "ต้องแจ้งล่วงหน้าไม่น้อยกว่า 3 ชั่วโมง (หากแจ้งด่วนทาง LINE ภายใน 2 ชม. ให้เลือกช่องทางแจ้งด่วนทาง LINE)";
-        msg.className = "text-xs text-center font-bold text-rose-600";
-        return;
-      }
 
       const payload = {
         employee_id: currentUserEmp.id,
@@ -801,18 +320,48 @@
         msg.className = "text-xs text-center font-semibold text-rose-600";
         return;
       }
-
-      const brObj = branchesData.find((b) => String(b.id) === String(branchId));
-      const locLabel = isWfh ? "WFH" : (brObj?.branch_code || "สาขา");
-      await sb.from("schedule_notifications").insert({
-        actor_employee_id: currentUserEmp.id,
-        target_date: targetDate,
-        message: `${currentUserEmp.nickname || currentUserEmp.full_name} (${currentUserEmp.emp_code}) ขอเปลี่ยนวันที่ ${targetDate} เป็น ${newStart}-${newEnd} น. (${locLabel}) [${sourceChannel}] · ${reason}`
-      });
-
-      msg.textContent = `บันทึกคำขอ ${locLabel} เรียบร้อยแล้ว (รออนุมัติก่อนอัปเดตตารางหน้าหลัก)`;
+      msg.textContent = `บันทึกคำขอ ${isWfh ? "WFH" : "สาขา"} เรียบร้อยแล้ว`;
       msg.className = "text-xs text-center font-bold text-emerald-700";
       document.getElementById("scReason").value = "";
+    });
+
+    document.getElementById("cameraInput")?.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !currentUserEmp) return;
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.getElementById("previewCanvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        canvas.classList.remove("hidden");
+        canvas.toBlob((blob) => { stampedBlob = blob; }, "image/jpeg", 0.85);
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    document.getElementById("checkinForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUserEmp || !stampedBlob) return;
+      const msg = document.getElementById("statusMsg");
+      const todayStr = toBangkokDateStr(new Date());
+      const filePath = `${todayStr}/${currentUserEmp.id}/check_in_${Date.now()}.jpg`;
+      const { error: upErr } = await sb.storage.from(BUCKET_NAME).upload(filePath, stampedBlob, { contentType: "image/jpeg" });
+      if (upErr) {
+        msg.textContent = "อัปโหลดรูปไม่สำเร็จ: " + upErr.message;
+        msg.className = "text-sm text-center font-semibold text-rose-600";
+        return;
+      }
+      const { error: attErr } = await sb.from("attendance").upsert({
+        employee_id: currentUserEmp.id,
+        work_date: todayStr,
+        work_mode: "branch",
+        actual_branch_id: document.getElementById("actualBranchSelect").value || null,
+        check_in_at: new Date().toISOString()
+      }, { onConflict: "employee_id,work_date" });
+      msg.textContent = attErr ? "บันทึกเวลาไม่สำเร็จ: " + attErr.message : "เช็กอินสำเร็จเรียบร้อย";
+      msg.className = attErr ? "text-sm text-center font-semibold text-rose-600" : "text-sm text-center font-bold text-emerald-700";
     });
 
     function toggleLoginPasswordVisibility() {
@@ -856,6 +405,7 @@
       document.getElementById("scEmpDisplay").value = `${empRow.emp_code} | ${empRow.full_name}`;
       document.getElementById("checkinEmpDisplay").value = `${empRow.emp_code} | ${empRow.full_name}`;
       document.getElementById("scTargetDate").value = toBangkokDateStr(new Date());
+      document.getElementById("dashDateLabel").textContent = `ประจำวันที่ ${toBangkokDateStr(new Date())}`;
 
       const { data: brs } = await sb.from("branches").select("*").eq("is_active", true).order("branch_code");
       branchesData = brs || [];
@@ -863,26 +413,6 @@
       checkCheckinGuard();
       switchTab("schedule");
     });
-
-    (async () => {
-      const savedId = localStorage.getItem("hivework_emp_id");
-      if (!savedId) return;
-      const { data: empRow } = await sb.from("employees").select("*").eq("id", savedId).eq("is_active", true).maybeSingle();
-      if (!empRow) { localStorage.removeItem("hivework_emp_id"); return; }
-      currentUserEmp = empRow;
-      document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("appShell").classList.remove("hidden");
-      document.getElementById("userRoleBadge").textContent = empRow.role || "employee";
-      document.getElementById("userProfileLine").textContent = `${empRow.full_name} (${empRow.nickname || "-"}) · รหัส: ${empRow.emp_code}`;
-      document.getElementById("scEmpDisplay").value = `${empRow.emp_code} | ${empRow.full_name}`;
-      document.getElementById("checkinEmpDisplay").value = `${empRow.emp_code} | ${empRow.full_name}`;
-      document.getElementById("scTargetDate").value = toBangkokDateStr(new Date());
-      const { data: brs } = await sb.from("branches").select("*").eq("is_active", true).order("branch_code");
-      branchesData = brs || [];
-      populateBranchSelects();
-      checkCheckinGuard();
-      switchTab("schedule");
-    })();
   </script>
 </body>
 </html>
